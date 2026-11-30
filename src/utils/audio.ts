@@ -188,4 +188,78 @@ export const ArcadeAudio = {
     osc.start();
     osc.stop(ctx.currentTime + 0.38);
   },
+
+  playLandingDescent() {
+    if (isMutedState) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const duration = 2.0;
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(72, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(48, ctx.currentTime + duration);
+
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(14, ctx.currentTime);
+    lfoGain.gain.setValueAtTime(10, ctx.currentTime);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(240, ctx.currentTime);
+    filter.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + duration * 0.8);
+
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.045, ctx.currentTime + 0.25);
+    gain.gain.setValueAtTime(0.045, ctx.currentTime + duration - 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    lfo.start();
+    osc.stop(ctx.currentTime + duration);
+    lfo.stop(ctx.currentTime + duration);
+  },
+
+  playLandingTouchdown() {
+    if (isMutedState) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    // Mechanical landing strut thud
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(110, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(34, ctx.currentTime + 0.26);
+    gain.gain.setValueAtTime(0.14, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.28);
+
+    // Hydraulic hatch chime
+    const chime = ctx.createOscillator();
+    const cGain = ctx.createGain();
+    chime.type = "sine";
+    chime.frequency.setValueAtTime(320, ctx.currentTime + 0.28);
+    chime.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.52);
+    cGain.gain.setValueAtTime(0.001, ctx.currentTime + 0.28);
+    cGain.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 0.32);
+    cGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.54);
+    chime.connect(cGain);
+    cGain.connect(ctx.destination);
+    chime.start(ctx.currentTime + 0.28);
+    chime.stop(ctx.currentTime + 0.54);
+  },
 };

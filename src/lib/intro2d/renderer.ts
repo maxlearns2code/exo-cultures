@@ -21,7 +21,57 @@ export function loadIntro2DAssets(): Intro2DAssets {
   };
 }
 
-/** Renders the parallax volcanic world, landmarks, flower, explorer, and particles. */
+function drawThrusterPlume(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  length: number,
+  angle: number,
+  power: number,
+  time: number,
+  seed: number
+) {
+  if (power <= 0.02 || length <= 2) return;
+  const flicker = 0.82 + 0.34 * Math.sin(time * 48 + seed) * Math.cos(time * 31 + seed * 1.7);
+  const len = length * power * flicker;
+  const w = width * (0.75 + 0.25 * power);
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+
+  // Outer amber/orange exhaust flame
+  ctx.fillStyle = `rgba(249, 115, 22, ${0.58 * power})`;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.65, 0);
+  ctx.lineTo(0, len);
+  ctx.lineTo(w * 0.65, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Mid bright gold flame
+  ctx.fillStyle = `rgba(250, 204, 21, ${0.82 * power})`;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.4, 0);
+  ctx.lineTo(0, len * 0.72);
+  ctx.lineTo(w * 0.4, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Inner hot white-cyan plasma core
+  ctx.fillStyle = `rgba(224, 242, 254, ${0.95 * power})`;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.2, 0);
+  ctx.lineTo(0, len * 0.42);
+  ctx.lineTo(w * 0.2, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/** Renders the parallax volcanic world, descending/landed spaceship, flower, explorer, and particles. */
 export function renderIntro2D(
   ctx: CanvasRenderingContext2D,
   state: Intro2DState,
@@ -31,10 +81,15 @@ export function renderIntro2D(
 ) {
   const { shipW, shipH, bldgW, bldgH, buildingX, doorCenterX, doorCenterY } = getLandmarkMetrics(assets);
   const pulseBeacon = 0.55 + 0.45 * Math.sin(state.time * 3.1);
+  const shakeX = state.shakeAmount > 0.05 ? Math.round((Math.random() - 0.5) * 2 * state.shakeAmount) : 0;
+  const shakeY = state.shakeAmount > 0.05 ? Math.round((Math.random() - 0.5) * 2 * state.shakeAmount) : 0;
 
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = "#0a0d11";
   ctx.fillRect(0, 0, viewW, VIRTUAL_HEIGHT);
+
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
 
   // 1. Parallax Sky (0.08x scroll)
   if (assets.sky.complete && assets.sky.naturalWidth > 0) {
@@ -62,26 +117,65 @@ export function renderIntro2D(
   ctx.save();
   ctx.translate(-Math.round(state.cameraX), 0);
 
-  // 3a. Landed Spaceship
+  // 3a. Descending / Landed Spaceship
   if (assets.ship.complete && assets.ship.naturalWidth > 0) {
-    const sy = GROUND_Y - shipH + 6;
-    ctx.drawImage(assets.ship, SHIP_X, sy, shipW, shipH);
+    const sx = SHIP_X + state.shipOffsetX;
+    const sy = GROUND_Y - shipH + 6 + state.shipOffsetY;
+    const cx = sx + shipW * 0.5;
+    const cy = sy + shipH * 0.5;
 
-    const hatchX = SHIP_X + shipW * 0.60;
-    const hatchY = GROUND_Y - 38;
-    const hatchPulse = 0.24 + 0.08 * Math.sin(state.time * 4.5);
-    const hGrad = ctx.createRadialGradient(hatchX, hatchY, 4, hatchX + 20, GROUND_Y, 84);
-    hGrad.addColorStop(0, `rgba(251, 191, 36, ${hatchPulse})`);
-    hGrad.addColorStop(1, "rgba(217, 119, 6, 0)");
-    ctx.fillStyle = hGrad;
-    ctx.fillRect(hatchX - 60, hatchY - 40, 170, 120);
+    // Ground exhaust illumination as thrusters near the volcanic pad
+    if (state.thrusterPower > 0.02 && state.shipOffsetY > -260) {
+      const proximity = Math.max(0, 1 + state.shipOffsetY / 260);
+      const washRadius = 90 + 75 * proximity;
+      const washAlpha = 0.42 * state.thrusterPower * proximity;
+      const wash = ctx.createRadialGradient(cx, GROUND_Y, 6, cx, GROUND_Y, washRadius);
+      wash.addColorStop(0, `rgba(251, 191, 36, ${washAlpha})`);
+      wash.addColorStop(0.5, `rgba(249, 115, 22, ${washAlpha * 0.55})`);
+      wash.addColorStop(1, "rgba(249, 115, 22, 0)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(cx - washRadius, GROUND_Y - 56, washRadius * 2, 72);
+    }
 
-    if (Math.sin(state.time * 4.2) > 0.25) {
-      ctx.fillStyle = "rgba(239, 68, 68, 0.85)";
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(state.shipTilt);
+
+    // Dual belly VTOL landing thrusters + rear braking thruster
+    if (state.thrusterPower > 0.02) {
+      drawThrusterPlume(ctx, -shipW * 0.24, shipH * 0.37, 26, 68, 0, state.thrusterPower, state.time, 0.3);
+      drawThrusterPlume(ctx, shipW * 0.24, shipH * 0.37, 24, 64, 0, state.thrusterPower, state.time, 2.1);
+      drawThrusterPlume(ctx, -shipW * 0.49, shipH * 0.02, 18, 48, Math.PI * 0.5, state.thrusterPower * 0.75, state.time, 4.2);
+    }
+
+    ctx.drawImage(assets.ship, -shipW * 0.5, -shipH * 0.5, shipW, shipH);
+
+    // Warm amber hatch glow once landed (and ramping in during settle)
+    const hatchLightScale =
+      state.landingPhase === "landed"
+        ? 1
+        : state.landingPhase === "settling"
+        ? Math.max(0, 1 - state.thrusterPower)
+        : 0;
+    if (hatchLightScale > 0.05) {
+      const hatchX = shipW * 0.10;
+      const hatchY = shipH * 0.26;
+      const hatchPulse = (0.24 + 0.08 * Math.sin(state.time * 4.5)) * hatchLightScale;
+      const hGrad = ctx.createRadialGradient(hatchX, hatchY, 4, hatchX + 20, hatchY + 38, 84);
+      hGrad.addColorStop(0, `rgba(251, 191, 36, ${hatchPulse})`);
+      hGrad.addColorStop(1, "rgba(217, 119, 6, 0)");
+      ctx.fillStyle = hGrad;
+      ctx.fillRect(hatchX - 60, hatchY - 40, 170, 120);
+    }
+
+    if (Math.sin(state.time * (state.landingPhase === "landed" ? 4.2 : 11.0)) > 0.15) {
+      ctx.fillStyle = "rgba(239, 68, 68, 0.9)";
       ctx.beginPath();
-      ctx.arc(SHIP_X + shipW * 0.56, sy + 4, 3, 0, Math.PI * 2);
+      ctx.arc(shipW * 0.06, -shipH * 0.47, 3, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    ctx.restore();
   }
 
   // 3b. Jagged Spire Monolith Building + Radiant Phosphor Doorway
@@ -141,8 +235,8 @@ export function renderIntro2D(
     }
   }
 
-  // 3e. Human Explorer Sprite
-  if (assets.explorer.complete && assets.explorer.naturalWidth > 0) {
+  // 3e. Human Explorer Sprite (hidden inside cockpit until spaceship lands)
+  if (state.landingPhase === "landed" && assets.explorer.complete && assets.explorer.naturalWidth > 0) {
     const ew = assets.explorer.naturalWidth / 5;
     const eh = assets.explorer.naturalHeight;
     const drawEH = 92;
@@ -192,5 +286,6 @@ export function renderIntro2D(
   }
   ctx.globalAlpha = 1;
 
+  ctx.restore();
   ctx.restore();
 }

@@ -23,7 +23,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
   const [distanceMeters, setDistanceMeters] = useState<number>(115);
   const [signalStrength, setSignalStrength] = useState<number>(8);
   const [statusBanner, setStatusBanner] = useState<string>(
-    "DISEMBARKING LANDER // UNKNOWN PHOSPHOR BEACON DETECTED EASTWARD"
+    "ORBITAL DESCENT // RETRO-THRUSTERS ENGAGED"
   );
   const [nearDoorway, setNearDoorway] = useState<boolean>(false);
   const [transitioning, setTransitioning] = useState<boolean>(false);
@@ -76,6 +76,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
     const assets = loadIntro2DAssets();
     const state = createInitialIntro2DState();
     const keys: Record<string, boolean> = {};
+    ArcadeAudio.playLandingDescent();
 
     const onKeyDown = (e: KeyboardEvent) => {
       keys[e.code] = true;
@@ -124,6 +125,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
           onFootstep: () => ArcadeAudio.playFootstep(),
           onFlowerChime: (idx) => ArcadeAudio.playFlowerChime(idx),
           onEnterDoor: triggerBuildingEntry,
+          onTouchdown: () => ArcadeAudio.playLandingTouchdown(),
         }
       );
 

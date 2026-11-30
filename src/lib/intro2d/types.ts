@@ -32,12 +32,22 @@ export interface Intro2DInput {
   interact: boolean;
 }
 
+export type LandingPhase = "descending" | "settling" | "landed";
+
 export interface Intro2DState {
   px: number;
   py: number;
   vx: number;
   vy: number;
   grounded: boolean;
+  landingPhase: LandingPhase;
+  landingElapsed: number;
+  shipOffsetX: number;
+  shipOffsetY: number;
+  shipTilt: number;
+  thrusterPower: number;
+  shakeAmount: number;
+  touchdownTriggered: boolean;
   introStepTimer: number;
   facing: 1 | -1;
   runDist: number;

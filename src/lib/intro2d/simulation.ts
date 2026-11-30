@@ -9,6 +9,9 @@ import {
 } from "./constants";
 import { DustMote, Intro2DAssets, Intro2DInput, Intro2DState, Intro2DTelemetry } from "./types";
 
+const LANDING_DESCENT_DURATION = 2.05;
+const LANDING_SETTLE_DURATION = 0.55;
+
 function createDustMotes(): DustMote[] {
   return Array.from({ length: 58 }, (_, i) => ({
     x: Math.random() * WORLD_WIDTH,
@@ -21,7 +24,7 @@ function createDustMotes(): DustMote[] {
   }));
 }
 
-/** Creates initial world state for Part 1 with the explorer at the lander's ramp. */
+/** Creates initial world state for Part 1 starting with orbital spaceship descent. */
 export function createInitialIntro2DState(): Intro2DState {
   return {
     px: RAMP_START_X,
@@ -29,6 +32,14 @@ export function createInitialIntro2DState(): Intro2DState {
     vx: 0,
     vy: 0,
     grounded: false,
+    landingPhase: "descending",
+    landingElapsed: 0,
+    shipOffsetX: -110,
+    shipOffsetY: -360,
+    shipTilt: -0.14,
+    thrusterPower: 0.75,
+    shakeAmount: 0.8,
+    touchdownTriggered: false,
     introStepTimer: 0.75,
     facing: 1,
     runDist: 0,
@@ -71,13 +82,32 @@ function spawnBurst(motes: DustMote[], x: number, y: number, color: string, coun
   }
 }
 
+function spawnGroundShockwave(motes: DustMote[], centerX: number, y: number, spread: number, count: number) {
+  for (let i = 0; i < count; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    motes.push({
+      x: centerX + (Math.random() - 0.5) * spread,
+      y: y - Math.random() * 6,
+      vx: side * (45 + Math.random() * 110),
+      vy: -8 - Math.random() * 28,
+      size: i % 3 === 0 ? 3 : 2,
+      alpha: 0.78,
+      color: i % 5 === 0 ? "#fbbf24" : i % 2 === 0 ? "#94a3b8" : "#64748b",
+    });
+  }
+  if (motes.length > 130) {
+    motes.splice(0, motes.length - 130);
+  }
+}
+
 export interface StepCallbacks {
   onFootstep: () => void;
   onFlowerChime: (index: number) => void;
   onEnterDoor: () => void;
+  onTouchdown?: () => void;
 }
 
-/** Advances Part 1 physics, camera, flowers, and dust motes by `dt` seconds. */
+/** Advances Part 1 landing sequence, physics, camera, flowers, and dust motes by `dt` seconds. */
 export function stepIntro2D(
   state: Intro2DState,
   assets: Intro2DAssets,
@@ -88,9 +118,56 @@ export function stepIntro2D(
   callbacks: StepCallbacks
 ): Intro2DTelemetry {
   state.time += dt;
-  const { buildingX, doorCenterX } = getLandmarkMetrics(assets);
+  const { shipW, buildingX, doorCenterX } = getLandmarkMetrics(assets);
 
-  if (state.introStepTimer > 0 && !entered) {
+  if (state.landingPhase !== "landed" && !entered) {
+    state.landingElapsed += dt;
+
+    if (state.landingElapsed < LANDING_DESCENT_DURATION) {
+      state.landingPhase = "descending";
+      const p = state.landingElapsed / LANDING_DESCENT_DURATION;
+      const ease = 1 - Math.pow(1 - p, 2.6);
+
+      state.shipOffsetX = -110 * Math.pow(1 - p, 2.0);
+      state.shipOffsetY = -360 * (1 - ease);
+      state.shipTilt = -0.14 * Math.pow(1 - p, 2.2);
+      state.thrusterPower = 0.65 + 0.35 * Math.sin(Math.min(1, p * 1.4) * Math.PI * 0.5);
+      state.shakeAmount = p > 0.55 ? (p - 0.55) * 4.2 : 0.65;
+
+      // Kick up volcanic dust & sparks as thruster wash hits the ground
+      if (p > 0.52 && Math.random() < 0.75) {
+        spawnGroundShockwave(
+          state.motes,
+          SHIP_X + state.shipOffsetX + shipW * 0.48,
+          GROUND_Y,
+          shipW * 0.45,
+          3
+        );
+      }
+    } else {
+      state.landingPhase = "settling";
+      if (!state.touchdownTriggered) {
+        state.touchdownTriggered = true;
+        state.shakeAmount = 6.5;
+        spawnGroundShockwave(state.motes, SHIP_X + shipW * 0.48, GROUND_Y, shipW * 0.55, 22);
+        callbacks.onTouchdown?.();
+      }
+
+      const sp = Math.min(1, (state.landingElapsed - LANDING_DESCENT_DURATION) / LANDING_SETTLE_DURATION);
+      state.shipOffsetX = 0;
+      state.shipOffsetY = Math.sin(sp * Math.PI) * 5 * (1 - sp);
+      state.shipTilt = 0;
+      state.thrusterPower = Math.max(0, 1 - sp * 3.2);
+      state.shakeAmount = 6.5 * Math.pow(1 - sp, 2);
+
+      if (sp >= 1) {
+        state.landingPhase = "landed";
+        state.shipOffsetY = 0;
+        state.thrusterPower = 0;
+        state.shakeAmount = 0;
+      }
+    }
+  } else if (state.introStepTimer > 0 && !entered) {
     state.introStepTimer = Math.max(0, state.introStepTimer - dt);
     const progress = 1 - state.introStepTimer / 0.75;
     state.px = RAMP_START_X + (RAMP_END_X - RAMP_START_X) * progress;
@@ -194,7 +271,13 @@ export function stepIntro2D(
 
   let statusBanner: string | undefined;
   if (!entered) {
-    if (state.px > 1050) {
+    if (state.landingPhase === "descending") {
+      statusBanner = "ORBITAL DESCENT // RETRO-THRUSTERS ENGAGED";
+    } else if (state.landingPhase === "settling") {
+      statusBanner = "TOUCHDOWN CONFIRMED // DEPLOYING EXPLORER...";
+    } else if (state.introStepTimer > 0) {
+      statusBanner = "DISEMBARKING LANDER // UNKNOWN PHOSPHOR BEACON DETECTED EASTWARD";
+    } else if (state.px > 1050) {
       statusBanner = "MONOLITH THRESHOLD AHEAD // ENTER PHOSPHOR PORTAL";
     } else if (state.px > 680) {
       statusBanner = "RESONANT FLORA DETECTED // BUILDING AHEAD";
