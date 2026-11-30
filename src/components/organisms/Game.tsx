@@ -12,6 +12,7 @@ import {
   resolvePlayerCollision,
   updateLidarSimulation,
 } from "@/lib/lidar3d/simulation";
+import { LoseReason } from "@/lib/lidar3d/types";
 import {
   createExplorerViewmodel,
   PaintMode,
@@ -29,8 +30,11 @@ export function Game({ onReturnToHub }: GameProps) {
 
   const [isLocked, setIsLocked] = useState<boolean>(false);
   const [gameOver, setGameOver] = useState<"win" | "lose" | null>(null);
+  const [loseReason, setLoseReason] = useState<LoseReason>("flowers");
   const [mappedPoints, setMappedPoints] = useState<number>(0);
   const [lureProgress, setLureProgress] = useState<number>(0);
+  const [suitFilter, setSuitFilter] = useState<number>(100);
+  const [remainingSec, setRemainingSec] = useState<number>(300);
   const [paintMode, setPaintMode] = useState<PaintMode>("idle");
   const [bloomProgress, setBloomProgress] = useState<number>(0);
   const [systemMessage, setSystemMessage] = useState<string>("Click viewport to look around & paint lights with your tool");
@@ -91,7 +95,9 @@ export function Game({ onReturnToHub }: GameProps) {
     scene.add(camera);
 
     const world = buildLidarWorld(scene);
-    world.pointMat.uniforms.uScale.value = height * Math.min(window.devicePixelRatio || 1, 2) * 0.52;
+    const initialScale = height * Math.min(window.devicePixelRatio || 1, 2) * 0.52;
+    world.pointMat.uniforms.uScale.value = initialScale;
+    world.ambientSporeMat.uniforms.uScale.value = initialScale;
     const viewmodel = createExplorerViewmodel(camera);
     const muzzleWorldPos = new THREE.Vector3();
 
@@ -99,6 +105,9 @@ export function Game({ onReturnToHub }: GameProps) {
     let latestBloomProgress = 0;
     let lastUiMode: PaintMode = "idle";
     let lastUiBloom = 0;
+    let lastUiFilter = 100;
+    let lastUiSec = 300;
+    let hasEnteredCave = false;
 
     const callbacks: LidarCallbacks = {
       onMessage: (text) => {
@@ -109,12 +118,24 @@ export function Game({ onReturnToHub }: GameProps) {
       onSelectCue: () => ArcadeAudio.playSelect(),
       onPowerupCue: () => ArcadeAudio.playPowerup(),
       onSporeBurnCue: () => ArcadeAudio.playEnemyDefeat(),
+      onHazardCue: () => ArcadeAudio.playSporeHazard(),
       onPromptVisible: setPromptVisible,
       onLureProgress: setLureProgress,
+      onSuitFilter: (percent, sec) => {
+        if (percent !== lastUiFilter) {
+          lastUiFilter = percent;
+          setSuitFilter(percent);
+        }
+        if (sec !== lastUiSec) {
+          lastUiSec = sec;
+          setRemainingSec(sec);
+        }
+      },
       onBloomProgress: (progress) => {
         latestBloomProgress = progress;
       },
-      onFinish: (win) => {
+      onFinish: (win, reason) => {
+        if (!win && reason) setLoseReason(reason);
         setGameOver(win ? "win" : "lose");
         if (document.exitPointerLock) {
           document.exitPointerLock();
@@ -197,7 +218,9 @@ export function Game({ onReturnToHub }: GameProps) {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
-      world.pointMat.uniforms.uScale.value = height * Math.min(window.devicePixelRatio || 1, 2) * 0.52;
+      const nextScale = height * Math.min(window.devicePixelRatio || 1, 2) * 0.52;
+      world.pointMat.uniforms.uScale.value = nextScale;
+      world.ambientSporeMat.uniforms.uScale.value = nextScale;
     };
 
     document.addEventListener("pointerlockchange", handlePointerLockChange);
@@ -285,7 +308,10 @@ export function Game({ onReturnToHub }: GameProps) {
           !world.ended &&
           (keys.KeyE || mouse[1] || (arc && (arc.action1 || arc.action3)))
       );
-      if (isPointerLocked && !world.ended) {
+      if (isPointerLocked || (arc && (arc.up || arc.down || arc.left || arc.right || arc.action1 || arc.action3 || arc.action4))) {
+        hasEnteredCave = true;
+      }
+      if (hasEnteredCave && !world.ended) {
         updateLidarSimulation(world, px, pz, dt, isHoldingBloom, callbacks);
       }
       if (latestBloomProgress > 0.01) {
@@ -376,6 +402,9 @@ export function Game({ onReturnToHub }: GameProps) {
     }
   };
 
+  const toxicity = Math.max(0, Math.min(1, (100 - suitFilter) / 100));
+  const caveBlurPx = (1.35 + toxicity * 2.65).toFixed(2);
+
   return (
     <div
       ref={containerRef}
@@ -384,17 +413,21 @@ export function Game({ onReturnToHub }: GameProps) {
       <canvas
         ref={canvasRef}
         onClick={handleCanvasClick}
-        className="absolute inset-0 w-full h-full cursor-crosshair z-0"
+        className="absolute inset-0 w-full h-full cursor-crosshair z-0 transition-[filter] duration-300"
+        style={{ filter: `blur(${caveBlurPx}px) contrast(1.05)` }}
       />
 
       <HelmetVisorOverlay
         mode={paintMode}
         isLocked={isLocked}
         bloomProgress={bloomProgress}
+        suitFilter={suitFilter}
       />
 
       <GameHUD
         lureProgress={lureProgress}
+        suitFilter={suitFilter}
+        remainingSec={remainingSec}
         isLocked={isLocked}
         gameOver={gameOver}
         systemMessage={systemMessage}
@@ -406,6 +439,7 @@ export function Game({ onReturnToHub }: GameProps) {
 
       <GameModal
         gameOver={gameOver}
+        loseReason={loseReason}
         onReturnToHub={safeReturnToHub}
         onRestart={() => window.location.reload()}
       />

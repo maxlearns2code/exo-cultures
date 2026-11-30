@@ -3,6 +3,8 @@ import { FlowerState, LevelBox, LidarWorld } from "./types";
 
 export const MAX_LIDAR_POINTS = 220000;
 export const MAX_SPORE_POINTS = 4000;
+export const MAX_AMBIENT_SPORES = 420;
+export const MAX_CAVE_SURVIVAL_SEC = 300; // 5 minutes before viral cave atmosphere breaches suit filter
 export const LIGHTMAP_SIZE = 128;
 export const PAINT_LIFETIME_SEC = 8.0;
 export const FLOWER_NAMES = ["Flower A", "Flower B", "Flower C", "Flower D"] as const;
@@ -200,6 +202,11 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   const floorTex = loadTex("/assets/lidar3d/cave-floor.png");
   const ceilTex = loadTex("/assets/lidar3d/cave-ceiling.png");
   const ribTex = loadTex("/assets/lidar3d/rock-rib.png");
+  const sporeTex = track(loader.load("/assets/lidar3d/cave-spore.png"));
+  sporeTex.colorSpace = THREE.SRGBColorSpace;
+  sporeTex.magFilter = THREE.NearestFilter;
+  sporeTex.minFilter = THREE.NearestFilter;
+  sporeTex.generateMipmaps = false;
 
   const wallMat = track(
     new THREE.MeshStandardMaterial({
@@ -483,7 +490,90 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   pts.frustumCulled = false;
   scene.add(pts);
 
-  // Spore Points (Short-lived viral particles)
+  // Ambient Airborne Cave Spores (concentrated in a 12x4x12m volume around the explorer)
+  const spPos = new Float32Array(MAX_AMBIENT_SPORES * 3);
+  const spCol = new Float32Array(MAX_AMBIENT_SPORES * 3);
+  const spPhase = new Float32Array(MAX_AMBIENT_SPORES);
+  const spSize = new Float32Array(MAX_AMBIENT_SPORES);
+  for (let i = 0; i < MAX_AMBIENT_SPORES; i++) {
+    spPos[i * 3] = Math.random() * 12.0;
+    spPos[i * 3 + 1] = 0.25 + Math.random() * 3.45;
+    spPos[i * 3 + 2] = Math.random() * 12.0;
+    spPhase[i] = Math.random() * Math.PI * 2;
+    spSize[i] = 0.75 + Math.random() * 1.15;
+
+    // Toxic green spore palette (phosphor emerald & mossy lime shades)
+    const shade = 0.7 + Math.random() * 0.3;
+    spCol[i * 3] = (0.22 + Math.random() * 0.22) * shade;
+    spCol[i * 3 + 1] = (0.82 + Math.random() * 0.16) * shade;
+    spCol[i * 3 + 2] = (0.24 + Math.random() * 0.22) * shade;
+  }
+
+  const ambientSporeGeo = track(new THREE.BufferGeometry());
+  ambientSporeGeo.setAttribute("position", new THREE.BufferAttribute(spPos, 3));
+  ambientSporeGeo.setAttribute("aColor", new THREE.BufferAttribute(spCol, 3));
+  ambientSporeGeo.setAttribute("aPhase", new THREE.BufferAttribute(spPhase, 1));
+  ambientSporeGeo.setAttribute("aSize", new THREE.BufferAttribute(spSize, 1));
+
+  const ambientSporeMat = track(
+    new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uToxicity: { value: 0 },
+        uScale: { value: 420 },
+        uSporeMap: { value: sporeTex },
+      },
+      vertexShader: `
+        attribute vec3 aColor;
+        attribute float aPhase;
+        attribute float aSize;
+        varying vec3 vColor;
+        varying float vAlpha;
+        uniform float uTime;
+        uniform float uToxicity;
+        uniform float uScale;
+        void main() {
+          vec3 drift = vec3(
+            sin(uTime * 0.48 + aPhase) * 0.6 + uTime * 0.16,
+            sin(uTime * 0.65 + aPhase * 1.7) * 0.28,
+            cos(uTime * 0.41 + aPhase * 1.3) * 0.6 + uTime * 0.12
+          );
+          vec3 p = position + drift;
+          // Wrap XZ seamlessly in a 12x12m volume around the explorer's camera
+          p.x = mod(p.x - cameraPosition.x + 6.0, 12.0) + cameraPosition.x - 6.0;
+          p.z = mod(p.z - cameraPosition.z + 6.0, 12.0) + cameraPosition.z - 6.0;
+          vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+          float dist = max(0.35, -mvPosition.z);
+          float distFade = 1.0 - smoothstep(4.5, 9.5, dist);
+          float nearFade = smoothstep(0.35, 0.75, dist);
+          float pulse = 0.78 + 0.22 * sin(uTime * 2.1 + aPhase * 3.0);
+          vAlpha = distFade * nearFade * pulse * (0.72 + 0.24 * uToxicity);
+          vColor = mix(aColor, vec3(0.45, 1.0, 0.48), uToxicity * 0.35);
+          gl_PointSize = clamp((0.16 * aSize * uScale) / dist, 5.0, 44.0);
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uSporeMap;
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          vec4 tex = texture2D(uSporeMap, gl_PointCoord);
+          if (tex.a < 0.15) discard;
+          gl_FragColor = vec4(tex.rgb * vColor, tex.a * vAlpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+    })
+  );
+
+  const ambientSpores = new THREE.Points(ambientSporeGeo, ambientSporeMat);
+  ambientSpores.frustumCulled = false;
+  ambientSpores.renderOrder = 4;
+  scene.add(ambientSpores);
+
+  // Spore Points (Short-lived viral particles & drifting viral colony wisps)
   const vpos = new Float32Array(MAX_SPORE_POINTS * 3);
   const vcol = new Float32Array(MAX_SPORE_POINTS * 3);
   const vbirth = new Float32Array(MAX_SPORE_POINTS).fill(-1e9);
@@ -493,7 +583,17 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
 
   const vpts = new THREE.Points(
     vgeo,
-    track(new THREE.PointsMaterial({ size: 0.085, vertexColors: true, sizeAttenuation: true }))
+    track(
+      new THREE.PointsMaterial({
+        size: 0.18,
+        map: sporeTex,
+        vertexColors: true,
+        sizeAttenuation: true,
+        transparent: true,
+        alphaTest: 0.15,
+        depthWrite: false,
+      })
+    )
   );
   vpts.frustumCulled = false;
   scene.add(vpts);
@@ -539,6 +639,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     col,
     birth,
     pointMat,
+    ambientSporeMat,
     vgeo,
     vpos,
     vcol,
@@ -560,6 +661,8 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     totalCount: 0,
     vh: 0,
     lure: 0,
+    suitFilter: 100,
+    toxicityWarnStage: 0,
     spawnT: 0,
     now: 0,
     ended: false,

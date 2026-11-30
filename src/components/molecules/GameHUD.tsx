@@ -8,6 +8,8 @@ export interface FlowerStatusItem {
 
 export interface GameHUDProps {
   lureProgress: number;
+  suitFilter: number;
+  remainingSec: number;
   isLocked: boolean;
   gameOver: "win" | "lose" | null;
   systemMessage?: string;
@@ -17,8 +19,16 @@ export interface GameHUDProps {
   mappedPoints: number;
 }
 
+function formatTimer(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
 export function GameHUD({
   lureProgress,
+  suitFilter,
+  remainingSec,
   isLocked,
   gameOver,
   systemMessage,
@@ -27,9 +37,22 @@ export function GameHUD({
   activeSporesCount,
   mappedPoints,
 }: GameHUDProps) {
+  const isCritical = suitFilter <= 20;
+  const isWarn = suitFilter <= 40 && suitFilter > 20;
+  const filterTextColor = isCritical
+    ? "text-[#fb7185] animate-pulse"
+    : isWarn
+    ? "text-[#fbbf24]"
+    : "text-[#86efac]";
+  const filterBarColor = isCritical
+    ? "from-[#be123c] via-[#f43f5e] to-[#fda4af] shadow-[0_0_10px_rgba(244,63,94,0.65)]"
+    : isWarn
+    ? "from-[#b45309] via-[#f59e0b] to-[#fde047] shadow-[0_0_10px_rgba(245,158,11,0.55)]"
+    : "from-[#15803d] via-[#22c55e] to-[#86efac] shadow-[0_0_10px_rgba(74,222,128,0.6)]";
+
   return (
     <>
-      {/* TOP HUD: Echolocation & Mate Summoning Telemetry */}
+      {/* TOP HUD: Echolocation, Suit Viral Filter & Mate Summoning Telemetry */}
       <div className="relative z-50 flex flex-wrap items-center justify-between gap-2 pt-8 sm:pt-2.5 p-2.5 md:p-3 backdrop-blur-sm select-none bg-[#021207]/90 border-b-2 border-[#22c55e]/60">
         <div className="flex items-center gap-2.5 sm:pl-24">
           <div>
@@ -37,14 +60,32 @@ export function GameHUD({
               <span>ECHOLOCATION ARCHIVE // 3D LIDAR</span>
             </h1>
             <p className="text-[9px] tracking-widest hidden sm:block mt-0.5 text-[#22c55e]/80">
-              3D PHOTONIC LIDAR • 220,000 SCAN POINTS MAX
+              TOXIC SPORE ATMOSPHERE • 5:00 FILTER LIMIT
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3 sm:pr-44">
+          {/* Suit Viral Filter Countdown Meter */}
+          <div className="flex flex-col items-end gap-1 min-w-[108px] md:min-w-[140px]">
+            <div className="flex items-center justify-between w-full text-[9px] font-bold">
+              <span className={isCritical ? "text-[#fb7185]" : isWarn ? "text-[#fbbf24]" : "text-[#4ade80]"}>
+                FILTER:
+              </span>
+              <span className={filterTextColor}>
+                {formatTimer(remainingSec)} ({suitFilter}%)
+              </span>
+            </div>
+            <div className="w-full h-2 rounded border overflow-hidden border-[#22c55e]/60 bg-[#010a04]">
+              <div
+                className={`h-full transition-all duration-200 bg-gradient-to-r ${filterBarColor}`}
+                style={{ width: `${suitFilter}%` }}
+              />
+            </div>
+          </div>
+
           {/* Lure / Mate Summon Progress Meter */}
-          <div className="flex flex-col items-end gap-1 min-w-[120px] md:min-w-[180px]">
+          <div className="flex flex-col items-end gap-1 min-w-[110px] md:min-w-[155px]">
             <div className="flex items-center justify-between w-full text-[9px] font-bold">
               <span className="text-[#4ade80]">
                 <span>MATE SUMMON:</span>

@@ -262,4 +262,24 @@ export const ArcadeAudio = {
     chime.start(ctx.currentTime + 0.28);
     chime.stop(ctx.currentTime + 0.54);
   },
+
+  playSporeHazard() {
+    if (isMutedState) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    [0, 0.16].forEach((delay) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(520, ctx.currentTime + delay);
+      osc.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + delay + 0.11);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.12);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + 0.12);
+    });
+  },
 };

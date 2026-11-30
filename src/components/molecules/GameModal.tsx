@@ -1,14 +1,17 @@
 import React from "react";
 import { ArcadeButton } from "@/components/atoms/Button";
+import { LoseReason } from "@/lib/lidar3d/types";
 
 export interface GameModalProps {
   gameOver: "win" | "lose" | null;
+  loseReason?: LoseReason;
   onReturnToHub: () => void;
   onRestart: () => void;
 }
 
 export function GameModal({
   gameOver,
+  loseReason = "flowers",
   onReturnToHub,
   onRestart,
 }: GameModalProps) {
@@ -34,6 +37,18 @@ export function GameModal({
               </h2>
               <p className="text-xs leading-relaxed mb-6 text-[#bbf7d0]/90">
                 The harmonic pulse carried across the cosmic dark. The blooms burned away the shadow. You are not alone anymore.
+              </p>
+            </>
+          ) : loseReason === "virus" ? (
+            <>
+              <div className="inline-block px-4 py-1.5 font-bold text-xs tracking-widest uppercase mb-4 border-2 bg-[#4c0519] text-[#fda4af] border-[#fb7185]">
+                [SUIT CONTAMINATED]
+              </div>
+              <h2 className="text-lg md:text-xl font-bold mb-3 uppercase tracking-wider leading-relaxed arcade-text text-[#fda4af]">
+                OVERRUN BY SPORES
+              </h2>
+              <p className="text-xs leading-relaxed mb-6 text-[#bbf7d0]/90">
+                The cave&apos;s toxic viral spore atmosphere breached your helmet filter before your mate could arrive.
               </p>
             </>
           ) : (

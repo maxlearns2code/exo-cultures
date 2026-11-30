@@ -5,13 +5,17 @@ export interface HelmetVisorOverlayProps {
   mode: PaintMode;
   isLocked: boolean;
   bloomProgress: number;
+  suitFilter: number;
 }
 
 export function HelmetVisorOverlay({
   mode,
   isLocked,
   bloomProgress,
+  suitFilter,
 }: HelmetVisorOverlayProps) {
+  const toxicity = Math.max(0, Math.min(1, (100 - suitFilter) / 100));
+  const hazardAlpha = 0.06 + toxicity * 0.28;
   const modeLabel =
     mode === "focus"
       ? "FOCUSED BEAM"
@@ -50,11 +54,25 @@ export function HelmetVisorOverlay({
         }}
       />
 
+      {/* Toxic Cave Spore Haze & Contamination Vignette */}
+      <div
+        className={`absolute inset-0 ${suitFilter <= 25 ? "animate-pulse" : ""}`}
+        style={{
+          background: `radial-gradient(ellipse 68% 62% at 50% 50%, rgba(163, 230, 53, ${0.03 + toxicity * 0.04}) 0%, rgba(132, 204, 22, ${0.04 + toxicity * 0.05}) 45%, rgba(190, 18, 60, ${hazardAlpha}) 88%, rgba(88, 12, 36, ${hazardAlpha * 1.45}) 100%)`,
+        }}
+      />
+
       {/* Inside-Visor Corner AR Micro-Telemetry */}
       <div className="hidden sm:flex absolute top-16 left-5 flex-col gap-1 text-[8px] font-mono tracking-widest text-[#fbbf24]/70">
         <div className="flex items-center gap-1.5">
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-pulse" />
-          <span>HELMET SEAL: NOMINAL</span>
+          <span
+            className={`inline-block w-1.5 h-1.5 rounded-full animate-pulse ${
+              suitFilter <= 20 ? "bg-[#f43f5e]" : suitFilter <= 45 ? "bg-[#f59e0b]" : "bg-[#4ade80]"
+            }`}
+          />
+          <span className={suitFilter <= 20 ? "text-[#fb7185]" : ""}>
+            {suitFilter <= 25 ? `SPORE HAZARD // FILTER ${suitFilter}%` : `HELMET FILTER: ${suitFilter}%`}
+          </span>
         </div>
         <span className="text-[#4ade80]/60">VISOR: PHOTONIC AR-04</span>
       </div>

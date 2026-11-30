@@ -1,5 +1,7 @@
 import * as THREE from "three";
 
+export type LoseReason = "flowers" | "virus";
+
 export interface LevelBox {
   min: number[];
   max: number[];
@@ -51,6 +53,7 @@ export interface LidarWorld {
   col: Float32Array;
   birth: Float32Array;
   pointMat: THREE.ShaderMaterial;
+  ambientSporeMat: THREE.ShaderMaterial;
   vgeo: THREE.BufferGeometry;
   vpos: Float32Array;
   vcol: Float32Array;
@@ -65,6 +68,8 @@ export interface LidarWorld {
   totalCount: number;
   vh: number;
   lure: number;
+  suitFilter: number;
+  toxicityWarnStage: number;
   spawnT: number;
   now: number;
   ended: boolean;

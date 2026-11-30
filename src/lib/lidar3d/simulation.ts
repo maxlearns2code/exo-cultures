@@ -1,16 +1,18 @@
 import * as THREE from "three";
-import { FLOWER_NAMES, MAX_LIDAR_POINTS, MAX_SPORE_POINTS, VENT_POSITIONS } from "./level";
-import { FlowerState, LevelBox, LidarWorld } from "./types";
+import { FLOWER_NAMES, MAX_CAVE_SURVIVAL_SEC, MAX_LIDAR_POINTS, MAX_SPORE_POINTS, VENT_POSITIONS } from "./level";
+import { FlowerState, LevelBox, LidarWorld, LoseReason } from "./types";
 
 export interface LidarCallbacks {
   onMessage: (text: string) => void;
   onSelectCue: () => void;
   onPowerupCue: () => void;
   onSporeBurnCue: () => void;
+  onHazardCue?: () => void;
   onPromptVisible: (visible: boolean) => void;
   onLureProgress: (progress: number) => void;
+  onSuitFilter?: (percent: number, remainingSec: number) => void;
   onBloomProgress?: (progress: number) => void;
-  onFinish: (win: boolean) => void;
+  onFinish: (win: boolean, reason?: LoseReason) => void;
 }
 
 const rayOrigin = [0, 0, 0];
@@ -364,15 +366,24 @@ export function updateLidarSimulation(
     }
   }
 
-  // Spores Movement & Infection
+  // Spores Movement, Infection & Direct Explorer Proximity Exposure
+  let closeSporeExposure = 0;
   for (let i = world.viruses.length - 1; i >= 0; i--) {
     const v = world.viruses[i];
     if (v.hp <= 0) {
       world.viruses.splice(i, 1);
+      world.suitFilter = Math.min(100, world.suitFilter + 2.5);
       callbacks.onSporeBurnCue();
-      callbacks.onMessage("Spore burned away!");
+      callbacks.onMessage("Spore burned away! (+Filter relief)");
       continue;
     }
+
+    const pdx = px - v.p[0];
+    const pdz = pz - v.p[2];
+    if (pdx * pdx + pdz * pdz < 5.76) {
+      closeSporeExposure += 2.2;
+    }
+
     let tg: FlowerState | null = null;
     let bd = 1e9;
     for (const f of world.flowers) {
@@ -409,6 +420,27 @@ export function updateLidarSimulation(
     }
   }
 
+  // Airborne Cave Virus Contamination (5:00 baseline survival inside the cave)
+  const baseDrainPerSec = 100 / MAX_CAVE_SURVIVAL_SEC;
+  const activeColonyDrain = world.viruses.length * 0.06;
+  world.suitFilter = Math.max(0, world.suitFilter - (baseDrainPerSec + activeColonyDrain + closeSporeExposure) * dt);
+  const remainingSec = Math.max(0, Math.ceil((world.suitFilter / 100) * MAX_CAVE_SURVIVAL_SEC));
+  callbacks.onSuitFilter?.(Math.max(0, Math.round(world.suitFilter)), remainingSec);
+
+  if (world.suitFilter <= 10 && world.toxicityWarnStage < 3) {
+    world.toxicityWarnStage = 3;
+    callbacks.onHazardCue?.();
+    callbacks.onMessage("CRITICAL: Helmet filter failing! Viral spores entering suit!");
+  } else if (world.suitFilter <= 25 && world.toxicityWarnStage < 2) {
+    world.toxicityWarnStage = 2;
+    callbacks.onHazardCue?.();
+    callbacks.onMessage("WARNING: Toxic cave atmosphere! 25% helmet filter left.");
+  } else if (world.suitFilter <= 50 && world.toxicityWarnStage < 1) {
+    world.toxicityWarnStage = 1;
+    callbacks.onHazardCue?.();
+    callbacks.onMessage("Spore buildup detected — 50% helmet filter remaining.");
+  }
+
   // Lure Meter Progress
   world.lure = Math.min(100, world.lure + bloom * 1.2 * dt);
   callbacks.onLureProgress(Math.round(world.lure));
@@ -420,9 +452,12 @@ export function updateLidarSimulation(
   if (world.lure >= 100) {
     world.ended = true;
     callbacks.onFinish(true);
+  } else if (world.suitFilter <= 0) {
+    world.ended = true;
+    callbacks.onFinish(false, "virus");
   } else if (world.flowers.every((f) => f.state === 3)) {
     world.ended = true;
-    callbacks.onFinish(false);
+    callbacks.onFinish(false, "flowers");
   }
 }
 
@@ -464,6 +499,22 @@ export function animateLidarWorld(world: LidarWorld, dt = 0.016) {
   }
 
   world.pointMat.uniforms.uNow.value = world.now;
+  world.ambientSporeMat.uniforms.uTime.value = t;
+  world.ambientSporeMat.uniforms.uToxicity.value = Math.min(
+    1,
+    (100 - world.suitFilter) / 100 + world.viruses.length * 0.08
+  );
+
+  // Subtle airborne spore wisps drifting off active viral colonies
+  for (let i = 0; i < world.viruses.length; i++) {
+    const v = world.viruses[i];
+    const j = world.vh * 3;
+    world.vpos[j] = v.p[0] + (Math.random() - 0.5) * 0.45;
+    world.vpos[j + 1] = v.p[1] + (Math.random() - 0.5) * 0.45;
+    world.vpos[j + 2] = v.p[2] + (Math.random() - 0.5) * 0.45;
+    world.vbirth[world.vh] = world.now - 350;
+    world.vh = (world.vh + 1) % MAX_SPORE_POINTS;
+  }
 
   // Fade painted lightmap back down to pitch darkness over time
   const fdata = world.lightMapFloat;
