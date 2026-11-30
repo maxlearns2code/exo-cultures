@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { Intro2DHUD } from "@/components/molecules";
+import { Intro2DHUD, TouchControlKey } from "@/components/molecules";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
 import { VIRTUAL_HEIGHT } from "@/lib/intro2d/constants";
 import { loadIntro2DAssets, renderIntro2D } from "@/lib/intro2d/renderer";
@@ -17,6 +17,12 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const arcadeInputsRef = useRef<ArcadeInputs | null>(null);
+  const touchControlsRef = useRef<Record<TouchControlKey, boolean>>({
+    moveLeft: false,
+    moveRight: false,
+    jump: false,
+    interact: false,
+  });
   const enteredRef = useRef<boolean>(false);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -108,15 +114,16 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
       lastTime = now;
 
       const arc = arcadeInputsRef.current;
+      const touch = touchControlsRef.current;
       const telemetry = stepIntro2D(
         state,
         assets,
         {
-          moveLeft: Boolean(keys.KeyA || keys.ArrowLeft || arc?.left),
-          moveRight: Boolean(keys.KeyD || keys.ArrowRight || arc?.right),
-          jump: Boolean(keys.Space || keys.KeyW || keys.ArrowUp || arc?.action1),
+          moveLeft: Boolean(keys.KeyA || keys.ArrowLeft || arc?.left || touch.moveLeft),
+          moveRight: Boolean(keys.KeyD || keys.ArrowRight || arc?.right || touch.moveRight),
+          jump: Boolean(keys.Space || keys.KeyW || keys.ArrowUp || arc?.action1 || touch.jump),
           sprint: Boolean(keys.ShiftLeft || keys.ShiftRight || arc?.action3),
-          interact: Boolean(keys.KeyE || keys.Enter || arc?.action1),
+          interact: Boolean(keys.KeyE || keys.Enter || arc?.action1 || touch.interact),
         },
         dt,
         viewW,
@@ -152,10 +159,14 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
     };
   }, [triggerBuildingEntry]);
 
+  const handleTouchControl = useCallback((control: TouchControlKey, pressed: boolean) => {
+    touchControlsRef.current[control] = pressed;
+  }, []);
+
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full select-none overflow-hidden font-mono flex flex-col justify-between bg-[#080a0d] text-[#4ade80]"
+      className="relative w-full h-full select-none overflow-hidden font-mono flex flex-col justify-between bg-[#080a0d] text-[#4ade80] touch-none"
     >
       <canvas
         ref={canvasRef}
@@ -170,6 +181,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
         nearDoorway={nearDoorway}
         transitioning={transitioning}
         onSkipTo3D={triggerBuildingEntry}
+        onTouchControl={handleTouchControl}
       />
     </div>
   );
