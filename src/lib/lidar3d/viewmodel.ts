@@ -56,18 +56,11 @@ export function createExplorerViewmodel(camera: THREE.PerspectiveCamera): Explor
   root.add(flashlight.target);
 
   // ============================================================================
-  // 1. INSIDE THE EXPLORER HELMET (Charcoal shell + amber visor rim + breather)
+  // 1. INSIDE THE EXPLORER HELMET (Translucent visor dome; pixel frame rendered in HUD layer)
   // ============================================================================
   const helmetGroup = new THREE.Group();
   root.add(helmetGroup);
 
-  const shellMat = trackMat(
-    new THREE.MeshStandardMaterial({
-      color: 0x1b242b,
-      roughness: 0.62,
-      metalness: 0.45,
-    })
-  );
   const trimMat = trackMat(
     new THREE.MeshStandardMaterial({
       color: 0x2e3b46,
@@ -75,135 +68,9 @@ export function createExplorerViewmodel(camera: THREE.PerspectiveCamera): Explor
       metalness: 0.6,
     })
   );
-  const gasketMat = trackMat(
-    new THREE.MeshStandardMaterial({
-      color: 0x11171b,
-      roughness: 0.85,
-      metalness: 0.15,
-    })
-  );
-  const amberAccentMat = trackMat(
-    new THREE.MeshStandardMaterial({
-      color: 0xd97706,
-      emissive: 0x7c2d12,
-      emissiveIntensity: 0.45,
-      roughness: 0.3,
-      metalness: 0.65,
-    })
-  );
   const hudLedGreenMat = trackMat(
     new THREE.MeshBasicMaterial({ color: 0x4ade80 })
   );
-  const hudLedAmberMat = trackMat(
-    new THREE.MeshBasicMaterial({ color: 0xf59e0b })
-  );
-
-  // Outer perimeter helmet aperture ring (frames the viewport edges cleanly)
-  const visorRim = new THREE.Mesh(
-    trackGeo(new THREE.TorusGeometry(0.24, 0.036, 12, 32)),
-    shellMat
-  );
-  visorRim.scale.set(1.38, 1.02, 0.7);
-  visorRim.position.set(0, 0, -0.22);
-  helmetGroup.add(visorRim);
-
-  // Inner rubberized seal gasket + warm amber inner trim (echoes explorer's orange visor)
-  const innerGasket = new THREE.Mesh(
-    trackGeo(new THREE.TorusGeometry(0.215, 0.012, 10, 32)),
-    gasketMat
-  );
-  innerGasket.scale.set(1.36, 1.0, 0.7);
-  innerGasket.position.set(0, 0, -0.205);
-  helmetGroup.add(innerGasket);
-
-  const amberRimAccent = new THREE.Mesh(
-    trackGeo(new THREE.TorusGeometry(0.206, 0.004, 8, 32)),
-    amberAccentMat
-  );
-  amberRimAccent.scale.set(1.36, 1.0, 0.7);
-  amberRimAccent.position.set(0, 0, -0.202);
-  helmetGroup.add(amberRimAccent);
-
-  // Top brow visor hood & sensor module
-  const browShield = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(0.46, 0.06, 0.14)),
-    shellMat
-  );
-  browShield.position.set(0, 0.21, -0.24);
-  browShield.rotation.x = 0.28;
-  helmetGroup.add(browShield);
-
-  const browSensor = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(0.14, 0.022, 0.04)),
-    trimMat
-  );
-  browSensor.position.set(0, 0.185, -0.22);
-  browSensor.rotation.x = 0.18;
-  helmetGroup.add(browSensor);
-
-  // Tiny helmet brow indicator diodes (top-left inside visor)
-  const browLed1 = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.0035, 6, 6)), hudLedGreenMat);
-  browLed1.position.set(-0.055, 0.184, -0.202);
-  helmetGroup.add(browLed1);
-
-  const browLed2 = new THREE.Mesh(trackGeo(new THREE.SphereGeometry(0.0035, 6, 6)), hudLedAmberMat);
-  browLed2.position.set(-0.043, 0.184, -0.202);
-  helmetGroup.add(browLed2);
-
-  // Left & Right Comms / Cheek Pods
-  for (const side of [-1, 1] as const) {
-    const pod = new THREE.Group();
-    pod.position.set(side * 0.265, -0.025, -0.225);
-    pod.rotation.y = side * -0.35;
-
-    const podBody = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.055, 0.15, 0.1)),
-      trimMat
-    );
-    pod.add(podBody);
-
-    const grille = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.015, 0.08, 0.05)),
-      gasketMat
-    );
-    grille.position.set(-side * 0.024, -0.01, 0.01);
-    pod.add(grille);
-
-    const sideLed = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.006, 0.016, 0.006)),
-      side < 0 ? hudLedGreenMat : hudLedAmberMat
-    );
-    sideLed.position.set(-side * 0.028, 0.045, 0.015);
-    pod.add(sideLed);
-
-    helmetGroup.add(pod);
-  }
-
-  // Bottom Chin Respirator Guard & Airflow Slits
-  const chinGuard = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(0.32, 0.065, 0.12)),
-    shellMat
-  );
-  chinGuard.position.set(0, -0.215, -0.22);
-  chinGuard.rotation.x = -0.36;
-  helmetGroup.add(chinGuard);
-
-  const breatherVent = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(0.11, 0.028, 0.03)),
-    trimMat
-  );
-  breatherVent.position.set(0, -0.188, -0.195);
-  breatherVent.rotation.x = -0.3;
-  helmetGroup.add(breatherVent);
-
-  for (let s = -2; s <= 2; s++) {
-    const slit = new THREE.Mesh(
-      trackGeo(new THREE.BoxGeometry(0.012, 0.004, 0.008)),
-      hudLedGreenMat
-    );
-    slit.position.set(s * 0.018, -0.184, -0.182);
-    helmetGroup.add(slit);
-  }
 
   // Curved Translucent Amber-Tinted Visor Glass Dome (catches reflections from the light tool!)
   const visorGlassMat = trackMat(
@@ -552,10 +419,10 @@ export function createExplorerViewmodel(camera: THREE.PerspectiveCamera): Explor
       helmetGroup.position.set(-smoothYaw * 0.07 + bobX * 0.3, -smoothPitch * 0.06 - bobY * 0.35 + breathY * 0.4, 0);
       helmetGroup.rotation.set(smoothPitch * 0.12, -smoothYaw * 0.14, smoothYaw * 0.08);
 
-      // Responsive horizontal framing so hand+tool fit both 4:3 CRT and 16:9 desktop
+      // Responsive horizontal framing so hand+tool sit comfortably inside the rounded 4:3 visor
       const aspectOffset = THREE.MathUtils.clamp((s.aspect - 1.33) * 0.06, -0.04, 0.06);
-      const baseX = 0.215 + aspectOffset;
-      const baseY = -0.195;
+      const baseX = 0.192 + aspectOffset;
+      const baseY = -0.182;
       const baseZ = -0.36;
 
       // Mode-specific pose & color response

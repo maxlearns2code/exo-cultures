@@ -4,6 +4,7 @@ import { PaintMode } from "@/lib/lidar3d/viewmodel";
 export interface HelmetVisorOverlayProps {
   mode: PaintMode;
   isLocked: boolean;
+  isMenuOpen: boolean;
   bloomProgress: number;
   suitFilter: number;
 }
@@ -11,6 +12,7 @@ export interface HelmetVisorOverlayProps {
 export function HelmetVisorOverlay({
   mode,
   isLocked,
+  isMenuOpen,
   bloomProgress,
   suitFilter,
 }: HelmetVisorOverlayProps) {
@@ -45,15 +47,6 @@ export function HelmetVisorOverlay({
         }}
       />
 
-      {/* Top Visor Glint Arc */}
-      <div
-        className="absolute top-12 left-[14%] right-[14%] h-10 rounded-[100%] opacity-25"
-        style={{
-          borderTop: "1.5px solid rgba(251, 191, 36, 0.45)",
-          boxShadow: "inset 0 6px 14px rgba(251, 191, 36, 0.08)",
-        }}
-      />
-
       {/* Toxic Cave Spore Haze & Contamination Vignette */}
       <div
         className={`absolute inset-0 ${suitFilter <= 25 ? "animate-pulse" : ""}`}
@@ -62,8 +55,21 @@ export function HelmetVisorOverlay({
         }}
       />
 
+      {/* Pixel-Art Explorer Helmet Frame Asset (inspired by 2D explorer's orange-visored helmet) */}
+      <img
+        src="/assets/lidar3d/helmet-interior.png"
+        alt=""
+        draggable={false}
+        className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
+        style={{ imageRendering: "pixelated" }}
+      />
+
       {/* Inside-Visor Corner AR Micro-Telemetry */}
-      <div className="hidden sm:flex absolute top-16 left-5 flex-col gap-1 text-[8px] font-mono tracking-widest text-[#fbbf24]/70">
+      <div
+        className={`hidden sm:flex absolute left-[22%] flex-col gap-1 text-[8px] font-mono tracking-widest text-[#fbbf24]/75 transition-all ${
+          isMenuOpen ? "top-16" : "top-12"
+        }`}
+      >
         <div className="flex items-center gap-1.5">
           <span
             className={`inline-block w-1.5 h-1.5 rounded-full animate-pulse ${
@@ -77,7 +83,11 @@ export function HelmetVisorOverlay({
         <span className="text-[#4ade80]/60">VISOR: PHOTONIC AR-04</span>
       </div>
 
-      <div className="hidden sm:flex absolute top-16 right-5 flex-col items-end gap-1 text-[8px] font-mono tracking-widest">
+      <div
+        className={`hidden sm:flex absolute right-[22%] flex-col items-end gap-1 text-[8px] font-mono tracking-widest transition-all ${
+          isMenuOpen ? "top-16" : "top-12"
+        }`}
+      >
         <div className={`px-2 py-0.5 rounded border bg-[#020c06]/65 ${modeColor}`}>
           BRUSH: {modeLabel}
         </div>
@@ -87,7 +97,11 @@ export function HelmetVisorOverlay({
       </div>
 
       {/* Subtle Bottom-Right Tool Action Legend near the Hand Tool */}
-      <div className="hidden md:flex absolute bottom-12 right-5 flex-col items-end gap-0.5 text-[8px] font-mono tracking-wider text-[#86efac]/65">
+      <div
+        className={`hidden md:flex absolute right-[22%] flex-col items-end gap-0.5 text-[8px] font-mono tracking-wider text-[#86efac]/65 transition-all ${
+          isMenuOpen ? "bottom-14" : "bottom-12"
+        }`}
+      >
         <span>[LMB / SPACE] PAINT WIDE LIGHT</span>
         <span>[RMB / Q] FOCUSED BURN BEAM</span>
       </div>

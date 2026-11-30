@@ -29,6 +29,7 @@ export function Game({ onReturnToHub }: GameProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const [isLocked, setIsLocked] = useState<boolean>(false);
+  const [isHudMenuOpen, setIsHudMenuOpen] = useState<boolean>(false);
   const [gameOver, setGameOver] = useState<"win" | "lose" | null>(null);
   const [loseReason, setLoseReason] = useState<LoseReason>("flowers");
   const [mappedPoints, setMappedPoints] = useState<number>(0);
@@ -194,6 +195,11 @@ export function Game({ onReturnToHub }: GameProps) {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       keys[e.code] = true;
+      if (!e.repeat && (e.code === "KeyM" || e.code === "KeyH")) {
+        ArcadeAudio.playSelect();
+        setIsHudMenuOpen((prev) => !prev);
+        return;
+      }
       if (
         e.key === "Escape" ||
         e.code === "Escape" ||
@@ -420,6 +426,7 @@ export function Game({ onReturnToHub }: GameProps) {
       <HelmetVisorOverlay
         mode={paintMode}
         isLocked={isLocked}
+        isMenuOpen={isHudMenuOpen}
         bloomProgress={bloomProgress}
         suitFilter={suitFilter}
       />
@@ -429,6 +436,11 @@ export function Game({ onReturnToHub }: GameProps) {
         suitFilter={suitFilter}
         remainingSec={remainingSec}
         isLocked={isLocked}
+        isMenuOpen={isHudMenuOpen}
+        onToggleMenu={() => {
+          ArcadeAudio.playSelect();
+          setIsHudMenuOpen((prev) => !prev);
+        }}
         gameOver={gameOver}
         systemMessage={systemMessage}
         promptVisible={promptVisible}
