@@ -49,11 +49,18 @@ export interface LidarWorld {
   geo: THREE.BufferGeometry;
   pos: Float32Array;
   col: Float32Array;
+  birth: Float32Array;
+  pointMat: THREE.ShaderMaterial;
   vgeo: THREE.BufferGeometry;
   vpos: Float32Array;
   vcol: Float32Array;
   vbirth: Float32Array;
   beamFX: PaintBeamFX;
+  lightMapTex: THREE.DataTexture;
+  lightMapData: Uint8Array;
+  lightMapFloat: Float32Array;
+  lightMapSize: number;
+  lightMapDirty: boolean;
   headIdx: number;
   totalCount: number;
   vh: number;
@@ -61,4 +68,5 @@ export interface LidarWorld {
   spawnT: number;
   now: number;
   ended: boolean;
+  dispose: () => void;
 }

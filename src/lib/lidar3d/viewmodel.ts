@@ -21,6 +21,7 @@ export interface ExplorerViewmodel {
   muzzleAnchor: THREE.Object3D;
   muzzleLight: THREE.PointLight;
   visorLight: THREE.PointLight;
+  flashlight: THREE.SpotLight;
   dispose: () => void;
 }
 
@@ -42,10 +43,17 @@ export function createExplorerViewmodel(camera: THREE.PerspectiveCamera): Explor
   const root = new THREE.Group();
   camera.add(root);
 
-  // Subtle helmet-interior bounce light so the visor rim & glove always read in the abyss
-  const visorLight = new THREE.PointLight(0x4ade80, 0.28, 1.4, 1.5);
+  // Subtle helmet-interior bounce light (tight distance so distant bunker walls remain pitch-black)
+  const visorLight = new THREE.PointLight(0x4ade80, 0.72, 0.95, 1.5);
   visorLight.position.set(-0.08, 0.06, -0.14);
   root.add(visorLight);
+
+  // Survival-horror flashlight cone attached to the explorer's tool aim
+  const flashlight = new THREE.SpotLight(0xdff7ec, 3.6, 16, 0.44, 0.68, 1.5);
+  flashlight.position.set(0.16, -0.14, -0.35);
+  flashlight.target.position.set(0, -0.05, -6);
+  root.add(flashlight);
+  root.add(flashlight.target);
 
   // ============================================================================
   // 1. INSIDE THE EXPLORER HELMET (Charcoal shell + amber visor rim + breather)
@@ -519,6 +527,7 @@ export function createExplorerViewmodel(camera: THREE.PerspectiveCamera): Explor
     muzzleAnchor,
     muzzleLight,
     visorLight,
+    flashlight,
     dispose: () => {
       camera.remove(root);
       disposables.forEach((d) => d.dispose());
@@ -592,6 +601,8 @@ export function createExplorerViewmodel(camera: THREE.PerspectiveCamera): Explor
         sprayConeMat.color.setHex(0xfbbf24);
         muzzleLight.color.setHex(0xfbbf24);
         visorLight.color.setHex(0xf59e0b);
+        flashlight.color.setHex(0xfef08a);
+        flashlight.angle = 0.24;
         sprayCone.scale.set(0.32, 0.32, 1.45);
       } else if (s.mode === "bloom") {
         emitterGlowMat.color.setHex(0xf472b6);
@@ -599,6 +610,8 @@ export function createExplorerViewmodel(camera: THREE.PerspectiveCamera): Explor
         sprayConeMat.color.setHex(0xf472b6);
         muzzleLight.color.setHex(0xff5fa8);
         visorLight.color.setHex(0xf472b6);
+        flashlight.color.setHex(0xfbcfe8);
+        flashlight.angle = 0.5;
         sprayCone.scale.set(0.8, 0.8, 0.75);
       } else {
         emitterGlowMat.color.setHex(0x4ade80);
@@ -606,13 +619,21 @@ export function createExplorerViewmodel(camera: THREE.PerspectiveCamera): Explor
         sprayConeMat.color.setHex(0x38bdf8);
         muzzleLight.color.setHex(0x38bdf8);
         visorLight.color.setHex(0x4ade80);
+        flashlight.color.setHex(0xdff7ec);
+        flashlight.angle = 0.44;
         sprayCone.scale.set(1.15, 1.15, 0.95);
       }
 
       sprayConeMat.opacity = activeGlow * (s.mode === "focus" ? 0.22 : 0.13);
-      muzzleLight.intensity = 0.35 + activeGlow * (s.mode === "focus" ? 2.6 : 1.6);
-      muzzleLight.distance = 4.5 + activeGlow * 5.0;
-      visorLight.intensity = 0.24 + activeGlow * 0.4;
+      muzzleLight.intensity = 0.35 + activeGlow * (s.mode === "focus" ? 2.4 : 1.5);
+      muzzleLight.distance = 3.5 + activeGlow * 4.5;
+      visorLight.intensity = 0.62 + activeGlow * 0.45;
+      flashlight.intensity = 3.6 + activeGlow * (s.mode === "focus" ? 4.2 : 2.2);
+      flashlight.target.position.set(
+        bobX * 1.4 - smoothYaw * 0.8,
+        -0.05 - bobY * 1.2 + smoothPitch * 0.8,
+        -6
+      );
       visorGlassMat.emissiveIntensity = 0.12 + activeGlow * 0.22;
       emitterLens.scale.setScalar(1 + activeGlow * 0.45 + 0.1 * Math.sin(s.time * 12));
     },

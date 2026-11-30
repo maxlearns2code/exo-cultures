@@ -56,11 +56,53 @@ function castRay(boxes: LevelBox[]): { t: number; box: LevelBox | null; axis: nu
   return { t: best, box: bb, axis: ba };
 }
 
+function paintLightMap(
+  world: LidarWorld,
+  wx: number,
+  wz: number,
+  r: number,
+  g: number,
+  b: number,
+  radiusTexels: number,
+  strength: number
+) {
+  const size = world.lightMapSize;
+  const cx = Math.floor(((wx + 13) / 26) * size);
+  const cz = Math.floor(((wz + 13) / 26) * size);
+  const fdata = world.lightMapFloat;
+  const data = world.lightMapData;
+  const radSq = radiusTexels * radiusTexels;
+
+  for (let dz = -radiusTexels; dz <= radiusTexels; dz++) {
+    const gz = cz + dz;
+    if (gz < 0 || gz >= size) continue;
+    for (let dx = -radiusTexels; dx <= radiusTexels; dx++) {
+      const gx = cx + dx;
+      if (gx < 0 || gx >= size) continue;
+      const d2 = dx * dx + dz * dz;
+      if (d2 > radSq) continue;
+
+      const falloff = (1 - Math.sqrt(d2) / (radiusTexels + 0.35)) * strength;
+      const fIdx = (gz * size + gx) * 3;
+      const dIdx = (gz * size + gx) * 4;
+      fdata[fIdx] = Math.min(255, fdata[fIdx] + r * falloff);
+      fdata[fIdx + 1] = Math.min(255, fdata[fIdx + 1] + g * falloff);
+      fdata[fIdx + 2] = Math.min(255, fdata[fIdx + 2] + b * falloff);
+      data[dIdx] = Math.round(fdata[fIdx]);
+      data[dIdx + 1] = Math.round(fdata[fIdx + 1]);
+      data[dIdx + 2] = Math.round(fdata[fIdx + 2]);
+    }
+  }
+  world.lightMapDirty = true;
+}
+
 function addLidarPoint(world: LidarWorld, t: number, b: LevelBox, ax: number, isFocus: boolean): [number, number, number] {
   const i = world.headIdx * 3;
-  const px = rayOrigin[0] + rayDir[0] * t;
-  const py = rayOrigin[1] + rayDir[1] * t;
-  const pz = rayOrigin[2] + rayDir[2] * t;
+  // Offset slightly back toward ray origin to prevent z-fighting against solid wall meshes
+  const ptT = Math.max(0.05, t - 0.012);
+  const px = rayOrigin[0] + rayDir[0] * ptT;
+  const py = rayOrigin[1] + rayDir[1] * ptT;
+  const pz = rayOrigin[2] + rayDir[2] * ptT;
   world.pos[i] = px;
   world.pos[i + 1] = py;
   world.pos[i + 2] = pz;
@@ -103,6 +145,7 @@ function addLidarPoint(world: LidarWorld, t: number, b: LevelBox, ax: number, is
   world.col[i] = r;
   world.col[i + 1] = g;
   world.col[i + 2] = bl;
+  world.birth[world.headIdx] = world.now;
 
   world.headIdx = (world.headIdx + 1) % MAX_LIDAR_POINTS;
   if (world.totalCount < MAX_LIDAR_POINTS) world.totalCount++;
@@ -133,6 +176,7 @@ export function emitLidarScan(
 
   const { beamFX } = world;
   const beamStride = Math.max(1, Math.floor(rays / (isFocus ? 14 : 24)));
+  const lightStride = isFocus ? 4 : 9;
   let beamCount = 0;
 
   for (let k = 0; k < rays; k++) {
@@ -176,6 +220,14 @@ export function emitLidarScan(
 
     if (hit.box) {
       const [hx, hy, hz] = addLidarPoint(world, hit.t, hit.box, hit.axis, isFocus);
+
+      if (k % lightStride === 0) {
+        if (isFocus) {
+          paintLightMap(world, hx, hz, 255, 205, 115, 3, 0.42);
+        } else {
+          paintLightMap(world, hx, hz, 75, 205, 175, 4, 0.24);
+        }
+      }
 
       if (k % beamStride === 0 && beamCount < beamFX.maxBeams) {
         const bi = beamCount * 6;
@@ -226,7 +278,8 @@ export function emitLidarScan(
   }
 
   world.geo.attributes.position.needsUpdate = true;
-  world.geo.attributes.color.needsUpdate = true;
+  world.geo.attributes.aColor.needsUpdate = true;
+  world.geo.attributes.aBirth.needsUpdate = true;
   world.geo.setDrawRange(0, world.totalCount);
 }
 
@@ -284,6 +337,7 @@ export function updateLidarSimulation(
         near.g.visible = true;
         near.bloomT = 0;
         world.spawnT = Math.min(world.spawnT, 4);
+        paintLightMap(world, near.x, near.z, 255, 110, 185, 8, 0.72);
         callbacks.onBloomProgress?.(0);
         callbacks.onPowerupCue();
         callbacks.onMessage(`${FLOWER_NAMES[near.i]} blooms! The scent calls your mate, but attracts viral spores.`);
@@ -407,6 +461,41 @@ export function animateLidarWorld(world: LidarWorld, dt = 0.016) {
     if (world.beamFX.fadeAlpha <= 0.001) {
       world.beamFX.lineGeo.setDrawRange(0, 0);
     }
+  }
+
+  world.pointMat.uniforms.uNow.value = world.now;
+
+  // Fade painted lightmap back down to pitch darkness over time
+  const fdata = world.lightMapFloat;
+  const data = world.lightMapData;
+  const texelCount = world.lightMapSize * world.lightMapSize;
+  const expDecay = Math.exp(-0.24 * dt);
+  const linDecay = 8.5 * dt;
+  let anyChanged = world.lightMapDirty;
+
+  for (let tIdx = 0; tIdx < texelCount; tIdx++) {
+    const fBase = tIdx * 3;
+    const fr = fdata[fBase];
+    const fg = fdata[fBase + 1];
+    const fb = fdata[fBase + 2];
+    if (fr > 0 || fg > 0 || fb > 0) {
+      const nr = Math.max(0, fr * expDecay - linDecay);
+      const ng = Math.max(0, fg * expDecay - linDecay);
+      const nb = Math.max(0, fb * expDecay - linDecay);
+      fdata[fBase] = nr;
+      fdata[fBase + 1] = ng;
+      fdata[fBase + 2] = nb;
+      const dBase = tIdx * 4;
+      data[dBase] = Math.round(nr);
+      data[dBase + 1] = Math.round(ng);
+      data[dBase + 2] = Math.round(nb);
+      anyChanged = true;
+    }
+  }
+
+  if (anyChanged) {
+    world.lightMapTex.needsUpdate = true;
+    world.lightMapDirty = false;
   }
 
   for (let i = 0; i < MAX_SPORE_POINTS; i++) {

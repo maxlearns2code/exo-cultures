@@ -91,6 +91,7 @@ export function Game({ onReturnToHub }: GameProps) {
     scene.add(camera);
 
     const world = buildLidarWorld(scene);
+    world.pointMat.uniforms.uScale.value = height * Math.min(window.devicePixelRatio || 1, 2) * 0.52;
     const viewmodel = createExplorerViewmodel(camera);
     const muzzleWorldPos = new THREE.Vector3();
 
@@ -196,6 +197,7 @@ export function Game({ onReturnToHub }: GameProps) {
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      world.pointMat.uniforms.uScale.value = height * Math.min(window.devicePixelRatio || 1, 2) * 0.52;
     };
 
     document.addEventListener("pointerlockchange", handlePointerLockChange);
@@ -359,10 +361,7 @@ export function Game({ onReturnToHub }: GameProps) {
       window.removeEventListener("resize", handleResize);
 
       viewmodel.dispose();
-      world.geo.dispose();
-      world.vgeo.dispose();
-      world.beamFX.lineGeo.dispose();
-      world.beamFX.lineMat.dispose();
+      world.dispose();
       renderer.dispose();
     };
   }, []);
