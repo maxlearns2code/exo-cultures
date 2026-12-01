@@ -18,6 +18,7 @@ const ALIEN_GLYPHS = ["⍙", "⟒", "⌰", "☊", "⍜", "⋔", "⎎", "⏁", "�
 export default function ArcadeLauncherHub() {
   // Navigation state: "welcome" (Title Hero) | "intro2d" (Part 1 Surface) | "game" (Active 3D Engine)
   const [viewMode, setViewMode] = useState<"welcome" | "intro2d" | "game">("welcome");
+  const [sessionKey, setSessionKey] = useState<number>(0);
   const [isDossierOpen, setIsDossierOpen] = useState<boolean>(false);
 
   // Attraction Eye-Catcher FX Mode ("dual" | "flash" | "glitch" | "off")
@@ -249,14 +250,20 @@ export default function ArcadeLauncherHub() {
       {/* 1. PART 1: 2D SURFACE EXPEDITION (Organism) */}
       {viewMode === "intro2d" && (
         <Intro2DGame
+          key={`intro-${sessionKey}`}
           onEnterBuilding={enter3DGame}
           onReturnToHub={returnToWelcome}
+          onRestart={() => setSessionKey((k) => k + 1)}
         />
       )}
 
       {/* 2. PART 2: ACTIVE 3D LIDAR GAME (Organism) */}
       {viewMode === "game" && (
-        <Game onReturnToHub={returnToWelcome} />
+        <Game
+          key={`game-${sessionKey}`}
+          onReturnToHub={returnToWelcome}
+          onRestart={() => setSessionKey((k) => k + 1)}
+        />
       )}
 
       {/* 2. EXHIBITION PRESENTATION WELCOME HERO (Organism) */}

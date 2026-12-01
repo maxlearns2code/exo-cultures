@@ -36,9 +36,10 @@ export interface CaveMapData {
 
 interface GameProps {
   onReturnToHub: () => void;
+  onRestart?: () => void;
 }
 
-export function Game({ onReturnToHub }: GameProps) {
+export function Game({ onReturnToHub, onRestart }: GameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -452,9 +453,18 @@ export function Game({ onReturnToHub }: GameProps) {
     };
   }, []);
 
+  const handleRestart = useCallback(() => {
+    ArcadeAudio.playSelect();
+    if (onRestart) {
+      onRestart();
+    } else {
+      window.location.reload();
+    }
+  }, [onRestart]);
+
   const handleCanvasClick = () => {
     if (gameOver) {
-      window.location.reload();
+      handleRestart();
       return;
     }
     if (containerRef.current && canvasRef.current) {
@@ -511,7 +521,7 @@ export function Game({ onReturnToHub }: GameProps) {
         gameOver={gameOver}
         loseReason={loseReason}
         onReturnToHub={safeReturnToHub}
-        onRestart={() => window.location.reload()}
+        onRestart={handleRestart}
       />
     </div>
   );

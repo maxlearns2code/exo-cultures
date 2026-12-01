@@ -9,6 +9,7 @@ import { useIdleTimeout } from "@/hooks/useIdleTimeout";
 export default function GamePage() {
   const router = useRouter();
   const [stage, setStage] = useState<"intro2d" | "game">("intro2d");
+  const [sessionKey, setSessionKey] = useState<number>(0);
 
   const handleReturnToHub = useCallback(() => {
     if (typeof document !== "undefined" && document.exitPointerLock) {
@@ -44,11 +45,17 @@ export default function GamePage() {
     >
       {stage === "intro2d" ? (
         <Intro2DGame
+          key={`intro-${sessionKey}`}
           onEnterBuilding={() => setStage("game")}
           onReturnToHub={handleReturnToHub}
+          onRestart={() => setSessionKey((k) => k + 1)}
         />
       ) : (
-        <Game onReturnToHub={handleReturnToHub} />
+        <Game
+          key={`game-${sessionKey}`}
+          onReturnToHub={handleReturnToHub}
+          onRestart={() => setSessionKey((k) => k + 1)}
+        />
       )}
     </CRTOverlay>
   );

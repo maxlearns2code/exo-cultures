@@ -12,9 +12,10 @@ import { ArcadeAudio } from "@/utils/audio";
 interface Intro2DGameProps {
   onEnterBuilding: () => void;
   onReturnToHub: () => void;
+  onRestart?: () => void;
 }
 
-export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps) {
+export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro2DGameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const arcadeInputsRef = useRef<ArcadeInputs | null>(null);
@@ -220,7 +221,11 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
                 <ArcadeButton
                   variant="phosphor-primary"
                   size="md"
-                  onClick={() => window.location.reload()}
+                  onClick={() => {
+                    ArcadeAudio.playSelect();
+                    if (onRestart) onRestart();
+                    else window.location.reload();
+                  }}
                   className="flex-1 py-2.5 arcade-text text-[10px]"
                 >
                   <span className="inline-flex items-center justify-center gap-2">
