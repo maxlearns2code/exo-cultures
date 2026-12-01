@@ -123,7 +123,6 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
     let lastUiSec = 300;
     let lastUiEnergy = 100;
     let uiFrameCount = 0;
-    let hasEnteredCave = false;
 
     const callbacks: LidarCallbacks = {
       onMessage: (text) => {
@@ -357,10 +356,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
         !world.ended &&
           (keys.KeyE || keys.Enter || mouse[1] || (arc && arc.action1))
       );
-      if (isPointerLocked || (arc && (arc.up || arc.down || arc.left || arc.right || arc.action1 || arc.action3 || arc.action4))) {
-        hasEnteredCave = true;
-      }
-      if (hasEnteredCave && !world.ended) {
+      if (!world.ended) {
         const isPainting = frameMode === "wide" || frameMode === "focus";
         updateLidarSimulation(
           world,

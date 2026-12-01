@@ -92,6 +92,7 @@ export interface LidarWorld {
   headIdx: number;
   totalCount: number;
   energy: number;
+  suitHealth: number;
   isHiddenInDark: boolean;
   isSprinting: boolean;
   cureApplied: boolean;

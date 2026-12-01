@@ -344,7 +344,7 @@ export function updateLidarSimulation(
   callbacks.onPromptText?.(promptText);
   callbacks.onInteractProgress?.(interactProgress);
 
-  // === INFECTED ALIEN PATROLS & STEALTH ===
+  // === INFECTED ALIEN PATROLS & PROXIMITY HAZARD ===
   let alertedCount = 0;
   for (let i = 0; i < world.aliens.length; i++) {
     const alien = world.aliens[i];
@@ -354,16 +354,16 @@ export function updateLidarSimulation(
     const dzP = pz - alien.z;
     const distToPlayer = Math.hypot(dxP, dzP);
 
-    const detectRange = world.isHiddenInDark ? 1.55 : isSprinting ? 10.0 : 8.5;
-    const canSee = distToPlayer < detectRange && hasLineOfSight(world.boxes, alien.x, alien.z, px, pz);
+    const warnRange = world.isHiddenInDark ? 1.6 : 2.6;
+    const isNear = distToPlayer < warnRange && hasLineOfSight(world.boxes, alien.x, alien.z, px, pz);
 
-    if (canSee) {
+    if (isNear) {
       if (!alien.alerted) {
         callbacks.onHazardCue?.();
-        callbacks.onMessage("INFECTED ALIEN SPOTTED YOU! Stop painting & hide in the dark!");
+        callbacks.onMessage("INFECTED ALIEN NEARBY! Keep your distance and hide in the dark!");
       }
       alien.alerted = true;
-      alien.alertTimer = 4.2;
+      alien.alertTimer = 1.5;
     } else if (alien.alerted) {
       alien.alertTimer -= dt;
       if (alien.alertTimer <= 0) {
@@ -373,22 +373,13 @@ export function updateLidarSimulation(
 
     if (alien.alerted) alertedCount++;
 
-    let targetX: number;
-    let targetZ: number;
-    let moveSpeed: number;
-
-    if (alien.alerted) {
-      targetX = px;
-      targetZ = pz;
-      moveSpeed = alien.speed * 1.45;
-    } else {
-      const wp = alien.waypoints[alien.wpIndex];
-      targetX = wp[0];
-      targetZ = wp[1];
-      moveSpeed = alien.speed;
-      if (Math.hypot(targetX - alien.x, targetZ - alien.z) < 0.45) {
-        alien.wpIndex = (alien.wpIndex + 1) % alien.waypoints.length;
-      }
+    // Aliens stay on their patrol routes (they do not chase the player)
+    const wp = alien.waypoints[alien.wpIndex];
+    const targetX = wp[0];
+    const targetZ = wp[1];
+    const moveSpeed = alien.speed;
+    if (Math.hypot(targetX - alien.x, targetZ - alien.z) < 0.45) {
+      alien.wpIndex = (alien.wpIndex + 1) % alien.waypoints.length;
     }
 
     const mdx = targetX - alien.x;
@@ -406,14 +397,20 @@ export function updateLidarSimulation(
 
     alien.mesh.position.set(alien.x, 0, alien.z);
     alien.mesh.rotation.y = alien.yaw;
-    alien.eyeLight.intensity = alien.alerted ? 2.6 : 1.1;
+    alien.eyeLight.intensity = alien.alerted ? 2.4 : 1.1;
 
-    // Attack if close while alerted
-    if (alien.alerted && distToPlayer < 1.15 && alien.attackCooldown <= 0 && !world.cureApplied) {
-      alien.attackCooldown = 2.4;
-      world.suitFilter = Math.max(0, world.suitFilter - 10);
+    // Only attack if the player walks right up to the alien
+    if (distToPlayer < 1.25 && alien.attackCooldown <= 0 && !world.cureApplied) {
+      alien.attackCooldown = 3.0;
+      world.suitHealth = Math.max(0, world.suitHealth - 34);
+      world.energy = Math.max(0, world.energy - 30);
       callbacks.onHazardCue?.();
-      callbacks.onMessage("INFECTED ALIEN ATTACKED! (-30s) Retreat and hide in the dark!");
+      if (world.suitHealth <= 0 && !world.ended) {
+        world.ended = true;
+        callbacks.onFinish(false, "alien");
+        return;
+      }
+      callbacks.onMessage("TOO CLOSE TO INFECTED ALIEN! Back away and hide in the dark!");
     }
   }
 

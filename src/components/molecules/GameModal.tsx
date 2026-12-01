@@ -28,9 +28,6 @@ export function GameModal({
         <div className="relative z-10">
           {gameOver === "win" ? (
             <>
-              <div className="inline-block px-4 py-1.5 font-bold text-xs tracking-widest uppercase mb-3 border-2 bg-[#4ade80] text-[#021206] border-[#86efac]">
-                [VIRUS TRAPPED • CURE APPLIED]
-              </div>
               <h2 className="text-base md:text-lg font-bold mb-2 uppercase tracking-wider leading-relaxed arcade-text phosphor-text-glow">
                 VISION CLEARED — MISSION COMPLETE
               </h2>

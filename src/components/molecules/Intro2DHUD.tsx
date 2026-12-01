@@ -1,15 +1,12 @@
 import React, { useEffect, useState } from "react";
 
-export type TouchControlKey = "moveLeft" | "moveRight" | "interact";
+export type TouchControlKey = "moveLeft" | "moveRight";
 
 export interface Intro2DHUDProps {
   distanceMeters: number;
   signalStrength: number;
   statusBanner: string;
   statusLines?: string[];
-  nearDoorway: boolean;
-  nearShip?: boolean;
-  shipDeparting?: boolean;
   transitioning: boolean;
   onTouchControl?: (control: TouchControlKey, pressed: boolean) => void;
 }
@@ -19,7 +16,6 @@ export function Intro2DHUD({
   signalStrength,
   statusBanner,
   statusLines = [],
-  nearDoorway,
   transitioning,
   onTouchControl,
 }: Intro2DHUDProps) {
@@ -119,20 +115,6 @@ export function Intro2DHUD({
             >
               ▶
             </button>
-          </div>
-
-          {/* Right Thumb: Enter Cave (when near) */}
-          <div className="flex items-center gap-2.5 pointer-events-auto touch-none">
-            {nearDoorway && (
-              <button
-                type="button"
-                aria-label="Enter Cave"
-                {...bindTouchButton("interact")}
-                className="h-14 px-4 rounded-lg border-2 border-[#86efac] bg-[#15803d]/90 active:bg-[#4ade80] active:text-[#021206] text-[#ecfdf5] font-bold text-xs tracking-wider uppercase flex items-center justify-center shadow-[0_0_18px_rgba(74,222,128,0.55)] animate-pulse touch-none"
-              >
-                ENTER
-              </button>
-            )}
           </div>
         </div>
       )}

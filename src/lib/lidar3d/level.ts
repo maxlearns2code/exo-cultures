@@ -761,6 +761,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     headIdx: 0,
     totalCount: 0,
     energy: 100,
+    suitHealth: 100,
     isHiddenInDark: true,
     isSprinting: false,
     cureApplied: false,

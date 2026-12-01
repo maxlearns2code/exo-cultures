@@ -22,7 +22,6 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
   const touchControlsRef = useRef<Record<TouchControlKey, boolean>>({
     moveLeft: false,
     moveRight: false,
-    interact: false,
   });
   const enteredRef = useRef<boolean>(false);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -31,8 +30,6 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
   const [signalStrength, setSignalStrength] = useState<number>(8);
   const [statusBanner, setStatusBanner] = useState<string>("");
   const [statusLines, setStatusLines] = useState<string[]>([]);
-  const [nearDoorway, setNearDoorway] = useState<boolean>(false);
-  const [nearShip, setNearShip] = useState<boolean>(false);
   const [shipDeparting, setShipDeparting] = useState<boolean>(false);
   const [abandonedPlanet, setAbandonedPlanet] = useState<boolean>(false);
   const [transitioning, setTransitioning] = useState<boolean>(false);
@@ -125,7 +122,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
           moveLeft: Boolean(keys.KeyA || keys.ArrowLeft || arc?.left || touch.moveLeft),
           moveRight: Boolean(keys.KeyD || keys.ArrowRight || arc?.right || touch.moveRight),
           sprint: Boolean(keys.ShiftLeft || keys.ShiftRight || arc?.action3),
-          interact: Boolean(keys.KeyE || keys.Enter || arc?.action1 || touch.interact),
+          interact: Boolean(keys.KeyE || keys.Enter || arc?.action1),
         },
         dt,
         viewW,
@@ -148,8 +145,6 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
       if (uiTick % 5 === 0) {
         setDistanceMeters(telemetry.distanceMeters);
         setSignalStrength(telemetry.signalStrength);
-        setNearDoorway(telemetry.nearDoorway);
-        setNearShip(telemetry.nearShip);
         if (telemetry.statusBanner) {
           setStatusBanner(telemetry.statusBanner);
         }
@@ -196,9 +191,6 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         signalStrength={signalStrength}
         statusBanner={statusBanner}
         statusLines={statusLines}
-        nearDoorway={nearDoorway}
-        nearShip={nearShip}
-        shipDeparting={shipDeparting}
         transitioning={transitioning}
         onTouchControl={handleTouchControl}
       />
