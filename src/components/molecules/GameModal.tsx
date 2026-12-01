@@ -49,9 +49,6 @@ export function GameModal({
             </>
           ) : (
             <>
-              <div className="inline-block px-4 py-1.5 font-bold text-xs tracking-widest uppercase mb-4 border-2 bg-[#4c0519] text-[#fda4af] border-[#fb7185]">
-                [MISSION FAILED]
-              </div>
               <h2 className="text-lg md:text-xl font-bold mb-3 uppercase tracking-wider leading-relaxed arcade-text text-[#fda4af]">
                 {loseReason === "alien" ? "OVERRUN IN THE DARK" : "THE VIRUS TOOK HOLD"}
               </h2>

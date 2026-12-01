@@ -109,59 +109,29 @@ function createInfectedAlienMesh(
   z: number,
   waypoints: Array<[number, number]>,
   speed: number,
+  alienTex: THREE.Texture,
   track: <T extends { dispose: () => void }>(item: T) => T
 ): AlienPatrol {
   const mesh = new THREE.Group();
   mesh.position.set(x, 0, z);
 
-  const bodyMat = track(
-    new THREE.MeshStandardMaterial({
-      color: 0x1b0b16,
-      emissive: 0x3b0722,
-      emissiveIntensity: 0.45,
-      roughness: 0.75,
+  // Pixel-art alien sprite restored from /assets/lidar3d/alien-creature.png
+  const spriteMat = track(
+    new THREE.SpriteMaterial({
+      map: alienTex,
+      transparent: true,
+      alphaTest: 0.25,
+      color: 0xe2e8f0,
     })
   );
-  const eyeMat = track(new THREE.MeshBasicMaterial({ color: 0xff2a5f }));
-  const spineMat = track(new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+  const sprite = new THREE.Sprite(spriteMat);
+  sprite.scale.set(1.95, 1.4, 1);
+  sprite.position.set(0, 0.72, 0);
+  mesh.add(sprite);
 
-  // Hunched torso
-  const torso = new THREE.Mesh(track(new THREE.SphereGeometry(0.42, 10, 8)), bodyMat);
-  torso.scale.set(0.95, 1.35, 1.15);
-  torso.position.y = 1.05;
-  mesh.add(torso);
-
-  // Head
-  const head = new THREE.Mesh(track(new THREE.SphereGeometry(0.28, 10, 8)), bodyMat);
-  head.scale.set(0.9, 0.85, 1.25);
-  head.position.set(0, 1.62, 0.24);
-  mesh.add(head);
-
-  // Glowing infected eyes (facing +Z in local space)
-  const leftEye = new THREE.Mesh(track(new THREE.SphereGeometry(0.055, 6, 6)), eyeMat);
-  leftEye.position.set(-0.1, 1.66, 0.48);
-  const rightEye = new THREE.Mesh(track(new THREE.SphereGeometry(0.055, 6, 6)), eyeMat);
-  rightEye.position.set(0.1, 1.66, 0.48);
-  mesh.add(leftEye, rightEye);
-
-  // Infected glowing dorsal spines
-  for (let s = 0; s < 3; s++) {
-    const spine = new THREE.Mesh(track(new THREE.ConeGeometry(0.06, 0.24, 5)), spineMat);
-    spine.position.set(0, 1.38 - s * 0.2, -0.22 - s * 0.08);
-    spine.rotation.x = -0.6;
-    mesh.add(spine);
-  }
-
-  // Legs
-  for (const lx of [-0.22, 0.22]) {
-    const leg = new THREE.Mesh(track(new THREE.CylinderGeometry(0.07, 0.05, 0.75, 6)), bodyMat);
-    leg.position.set(lx, 0.38, 0);
-    mesh.add(leg);
-  }
-
-  // Subtle crimson eye glow so players can spot patrolling aliens in the pitch dark
-  const eyeLight = new THREE.PointLight(0xff2a5f, 1.35, 5.5, 1.8);
-  eyeLight.position.set(0, 1.65, 0.55);
+  // Bioluminescent blue glow visible in the pitch-black cave
+  const eyeLight = new THREE.PointLight(0x38bdf8, 1.5, 6.0, 1.7);
+  eyeLight.position.set(0, 1.25, 0);
   mesh.add(eyeLight);
 
   return {
@@ -228,6 +198,11 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   const floorTex = loadTex("/assets/lidar3d/cave-floor.png");
   const ceilTex = loadTex("/assets/lidar3d/cave-ceiling.png");
   const ribTex = loadTex("/assets/lidar3d/rock-rib.png");
+  const alienTex = track(loader.load("/assets/lidar3d/alien-creature.png"));
+  alienTex.colorSpace = THREE.SRGBColorSpace;
+  alienTex.magFilter = THREE.NearestFilter;
+  alienTex.minFilter = THREE.NearestFilter;
+  alienTex.generateMipmaps = false;
   const sporeTex = track(loader.load("/assets/lidar3d/cave-spore.png"));
   sporeTex.colorSpace = THREE.SRGBColorSpace;
   sporeTex.magFilter = THREE.NearestFilter;
@@ -542,6 +517,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
         [-9.5, 4.0],
       ],
       1.65,
+      alienTex,
       track
     ),
     createInfectedAlienMesh(
@@ -556,6 +532,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
         [-1.8, -0.2],
       ],
       1.8,
+      alienTex,
       track
     ),
     createInfectedAlienMesh(
@@ -571,6 +548,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
         [1.2, -4.8],
       ],
       1.95,
+      alienTex,
       track
     ),
   ];
