@@ -30,9 +30,8 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
 
   const [distanceMeters, setDistanceMeters] = useState<number>(115);
   const [signalStrength, setSignalStrength] = useState<number>(8);
-  const [statusBanner, setStatusBanner] = useState<string>(
-    "APPROACHING PLANET ØRGÄÆ // RETRO-THRUSTERS ENGAGED"
-  );
+  const [statusBanner, setStatusBanner] = useState<string>("");
+  const [statusLines, setStatusLines] = useState<string[]>([]);
   const [nearDoorway, setNearDoorway] = useState<boolean>(false);
   const [nearShip, setNearShip] = useState<boolean>(false);
   const [shipDeparting, setShipDeparting] = useState<boolean>(false);
@@ -157,6 +156,14 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         if (telemetry.statusBanner) {
           setStatusBanner(telemetry.statusBanner);
         }
+        if (telemetry.statusLines) {
+          setStatusLines((prev) =>
+            prev.length === telemetry.statusLines!.length &&
+            prev.every((v, i) => v === telemetry.statusLines![i])
+              ? prev
+              : telemetry.statusLines!
+          );
+        }
       }
 
       renderIntro2D(ctx, state, assets, viewW, enteredRef.current);
@@ -191,6 +198,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         distanceMeters={distanceMeters}
         signalStrength={signalStrength}
         statusBanner={statusBanner}
+        statusLines={statusLines}
         nearDoorway={nearDoorway}
         nearShip={nearShip}
         shipDeparting={shipDeparting}

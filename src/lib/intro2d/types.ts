@@ -53,6 +53,7 @@ export interface Intro2DState {
   grounded: boolean;
   landingPhase: LandingPhase;
   landingElapsed: number;
+  landedElapsed: number;
   shipOffsetX: number;
   shipOffsetY: number;
   shipTilt: number;
@@ -80,4 +81,5 @@ export interface Intro2DTelemetry {
   nearShip: boolean;
   shipDeparting: boolean;
   statusBanner?: string;
+  statusLines?: string[];
 }

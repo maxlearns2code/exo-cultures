@@ -129,7 +129,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       onMessage: (text) => {
         setSystemMessage(text);
         if (sayTimeout) clearTimeout(sayTimeout);
-        sayTimeout = setTimeout(() => setSystemMessage(""), 4200);
+        sayTimeout = setTimeout(() => setSystemMessage(""), 6000);
       },
       onSelectCue: () => ArcadeAudio.playSelect(),
       onPowerupCue: () => ArcadeAudio.playPowerup(),

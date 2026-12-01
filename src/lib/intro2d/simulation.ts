@@ -34,6 +34,7 @@ export function createInitialIntro2DState(): Intro2DState {
     grounded: false,
     landingPhase: "descending",
     landingElapsed: 0,
+    landedElapsed: 0,
     shipOffsetX: -110,
     shipOffsetY: -360,
     shipTilt: -0.14,
@@ -168,6 +169,7 @@ export function stepIntro2D(
 
       if (sp >= 1) {
         state.landingPhase = "landed";
+        state.landedElapsed = 0;
         state.shipOffsetY = 0;
         state.thrusterPower = 0;
         state.shakeAmount = 0;
@@ -320,22 +322,28 @@ export function stepIntro2D(
     }
   }
 
+  if (state.landingPhase === "landed" && !state.shipDeparting && !entered) {
+    state.landedElapsed += dt;
+  }
+
   let statusBanner: string | undefined;
+  let statusLines: string[] = [];
   if (!entered) {
     if (state.shipDeparting) {
-      statusBanner = "SPACESHIP LAUNCHING // LEAVING PLANET ØRGÄÆ...";
-    } else if (state.landingPhase === "descending") {
-      statusBanner = "APPROACHING PLANET ØRGÄÆ // RETRO-THRUSTERS ENGAGED";
-    } else if (state.landingPhase === "settling") {
-      statusBanner = "TOUCHDOWN ON ØRGÄÆ // PREPARING TO DISEMBARK...";
-    } else if (state.introStepTimer > 0) {
-      statusBanner = "HEAD EAST ACROSS THE ROCKY GROUND TOWARD THE MOUNTAIN";
-    } else if (state.px > 1050) {
-      statusBanner = "MOUNTAIN CAVE ENTRANCE AHEAD // STEP INSIDE";
-    } else if (state.px > 760) {
-      statusBanner = "APPROACHING THE TALL MOUNTAIN ROCK";
-    } else if (state.px > 480) {
-      statusBanner = "CROSSING THE SURFACE OF ØRGÄÆ // KEEP MOVING EAST";
+      statusLines = ["SPACESHIP LAUNCHING // LEAVING PLANET ØRGÄÆ..."];
+    } else if (state.landingPhase === "landed") {
+      if (state.px > 950) {
+        statusLines = ["MOUNTAIN CAVE ENTRANCE AHEAD — STEP INSIDE."];
+      } else {
+        statusLines.push("YOU LANDED ON PLANET ØRGÄÆ.");
+        if (state.landedElapsed >= 2.0) {
+          statusLines.push("A DANGEROUS VIRUS IS SPREADING INSIDE THE MOUNTAIN.");
+        }
+        if (state.landedElapsed >= 4.2) {
+          statusLines.push("RUN EAST [A/D] AND JUMP [SPACE] TO REACH THE CAVE ENTRANCE.");
+        }
+      }
+      statusBanner = statusLines[statusLines.length - 1];
     }
   }
 
@@ -346,5 +354,6 @@ export function stepIntro2D(
     nearShip,
     shipDeparting: state.shipDeparting,
     statusBanner,
+    statusLines,
   };
 }

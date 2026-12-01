@@ -6,6 +6,7 @@ export interface Intro2DHUDProps {
   distanceMeters: number;
   signalStrength: number;
   statusBanner: string;
+  statusLines?: string[];
   nearDoorway: boolean;
   nearShip?: boolean;
   shipDeparting?: boolean;
@@ -18,6 +19,7 @@ export function Intro2DHUD({
   distanceMeters,
   signalStrength,
   statusBanner,
+  statusLines = [],
   nearDoorway,
   nearShip = false,
   shipDeparting = false,
@@ -82,12 +84,19 @@ export function Intro2DHUD({
         </div>
       </div>
 
-      {/* SYSTEM STATUS BANNER */}
-      <div className="absolute top-20 sm:top-16 left-0 right-0 z-20 pointer-events-none flex justify-center px-4">
-        <div className="px-4 py-1.5 rounded text-[10px] md:text-xs font-bold border bg-[#021509]/90 border-[#4ade80]/70 text-[#86efac] shadow-[0_0_16px_rgba(74,222,128,0.28)]">
-          {statusBanner}
+      {/* SYSTEM STATUS LINES (appear slowly line-by-line after landing) */}
+      {(statusLines.length > 0 || statusBanner) && (
+        <div className="absolute top-24 sm:top-24 left-0 right-0 z-20 pointer-events-none flex flex-col items-center gap-1.5 px-4 text-center">
+          {(statusLines.length > 0 ? statusLines : [statusBanner]).map((line) => (
+            <div
+              key={line}
+              className="animate-slow-text text-[10px] md:text-xs font-bold tracking-wider text-[#86efac] phosphor-text-glow drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]"
+            >
+              {line}
+            </div>
+          ))}
         </div>
-      </div>
+      )}
 
       {/* NEAR DOORWAY PROMPT */}
       {nearDoorway && !transitioning && !shipDeparting && (

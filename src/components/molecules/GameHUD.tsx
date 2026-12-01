@@ -175,8 +175,11 @@ export function GameHUD({
 
       {/* SYSTEM ANNOUNCEMENT BANNER */}
       {systemMessage && (
-        <div className="absolute top-14 left-0 right-0 z-20 pointer-events-none flex justify-center px-4">
-          <div className="px-4 py-1.5 rounded text-xs font-bold shadow-lg backdrop-blur-sm border bg-[#021509]/92 border-[#4ade80]/70 text-[#86efac]">
+        <div className="absolute top-20 left-0 right-0 z-20 pointer-events-none flex justify-center px-4 text-center">
+          <div
+            key={systemMessage}
+            className="animate-slow-text text-xs font-bold tracking-wider text-[#86efac] phosphor-text-glow drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]"
+          >
             {systemMessage}
           </div>
         </div>
