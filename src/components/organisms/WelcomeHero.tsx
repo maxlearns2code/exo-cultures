@@ -1,6 +1,6 @@
 "use client";
 
-import { ArcadeButton } from "@/components/atoms/Button";
+import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
 
 interface WelcomeHeroProps {
   displayTitle: string;
@@ -29,7 +29,10 @@ export function WelcomeHero({
             onClick={onStartGame}
             className="w-full py-3.5 arcade-text text-[11px] sm:text-xs tracking-wider"
           >
-            <span>▶ PLAY GAME</span>
+            <span className="inline-flex items-center justify-center gap-2">
+              <PlayArrowIcon />
+              <span>PLAY GAME</span>
+            </span>
           </ArcadeButton>
 
           <ArcadeButton

@@ -30,7 +30,7 @@ export function CalibrationBar({
       {/* Gamepad status indicator */}
       {hasGamepad && (
         <div className="hidden sm:flex items-center gap-1 px-2 py-0.5 text-[9px] border font-bold uppercase bg-[#021509]/85 border-[#22c55e]/60 text-[#4ade80]">
-          <span>[STICK ACTIVE]</span>
+          <span>STICK ACTIVE</span>
         </div>
       )}
 
@@ -51,7 +51,7 @@ export function CalibrationBar({
         className={`px-2 py-0.5 text-[9px] font-bold border transition-colors cursor-pointer ${buttonClass}`}
         title={isMuted ? "Unmute audio" : "Mute audio"}
       >
-        <span>{isMuted ? "[MUTED]" : "[AUDIO ON]"}</span>
+        <span>{isMuted ? "MUTED" : "AUDIO ON"}</span>
       </button>
     </div>
   );

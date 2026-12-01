@@ -55,7 +55,7 @@ export function CRTOverlay({
               className="px-2 py-0.5 text-[9px] font-bold border transition-all cursor-pointer bg-[#021509]/85 hover:bg-[#4ade80] hover:text-[#021206] text-[#4ade80] border-[#22c55e]/60 shadow-[0_0_10px_rgba(34,197,94,0.2)]"
               title="Close"
             >
-              <span>[✕ CLOSE]</span>
+              <span>✕ CLOSE</span>
             </button>
           </div>
         )}
