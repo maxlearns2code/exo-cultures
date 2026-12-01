@@ -399,18 +399,19 @@ export function updateLidarSimulation(
     alien.mesh.rotation.y = alien.yaw;
     alien.eyeLight.intensity = alien.alerted ? 2.4 : 1.1;
 
-    // Only attack if the player walks right up to the alien
+    // Only attack if the player walks right up to the alien (5 touches = killed)
     if (distToPlayer < 1.25 && alien.attackCooldown <= 0 && !world.cureApplied) {
       alien.attackCooldown = 3.0;
-      world.suitHealth = Math.max(0, world.suitHealth - 34);
-      world.energy = Math.max(0, world.energy - 30);
+      world.suitHealth = Math.max(0, world.suitHealth - 20);
+      world.energy = Math.max(0, world.energy - 25);
       callbacks.onHazardCue?.();
       if (world.suitHealth <= 0 && !world.ended) {
         world.ended = true;
         callbacks.onFinish(false, "alien");
         return;
       }
-      callbacks.onMessage("TOO CLOSE TO INFECTED ALIEN! Back away and hide in the dark!");
+      const touchesLeft = Math.ceil(world.suitHealth / 20);
+      callbacks.onMessage(`INFECTED ALIEN TOUCHED YOU! (${touchesLeft} left) Hide in the dark!`);
     }
   }
 

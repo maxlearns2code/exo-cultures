@@ -48,14 +48,19 @@ export function GameModal({
               </div>
             </>
           ) : (
-            <>
-              <h2 className="text-lg md:text-xl font-bold mb-3 uppercase tracking-wider leading-relaxed arcade-text text-[#fda4af]">
-                {loseReason === "alien" ? "OVERRUN IN THE DARK" : "THE VIRUS TOOK HOLD"}
-              </h2>
-              <p className="text-xs leading-relaxed mb-6 text-[#bbf7d0]/90">
-                The 5-minute window ran out before you could lock the main door and reach the cure in the locker. Try hiding in the dark when infected aliens patrol nearby.
-              </p>
-            </>
+            <h2 className="text-sm md:text-base font-bold mb-6 uppercase tracking-wider leading-loose arcade-text text-[#fda4af] flex flex-col gap-1">
+              {loseReason === "alien" ? (
+                <>
+                  <span>KILLED.</span>
+                  <span>MAYBE DON&apos;T HUG THE INFECTED ALIENS.</span>
+                </>
+              ) : (
+                <>
+                  <span>TOO SLOW.</span>
+                  <span>NOW YOU&apos;RE PART OF THE CAVE.</span>
+                </>
+              )}
+            </h2>
           )}
 
           <div className="flex flex-col sm:flex-row gap-3 w-full mt-2">
