@@ -399,9 +399,9 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       viewmodel.muzzleAnchor.getWorldPosition(muzzleWorldPos);
 
       if (frameMode === "focus") {
-        emitLidarScan(world, camera, Math.ceil(4500 * dt), 0.05, 1, callbacks, muzzleWorldPos);
+        emitLidarScan(world, camera, Math.ceil(4500 * dt), 0.05, 1, muzzleWorldPos);
       } else if (frameMode === "wide") {
-        emitLidarScan(world, camera, Math.ceil(11000 * dt), 0.24, 0.12, callbacks, muzzleWorldPos);
+        emitLidarScan(world, camera, Math.ceil(11000 * dt), 0.24, 0.12, muzzleWorldPos);
       }
 
       if (frameMode !== lastUiMode) {

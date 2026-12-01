@@ -50,8 +50,6 @@ export function createInitialIntro2DState(): Intro2DState {
     lastStepFrame: -1,
     cameraX: 0,
     time: 0,
-    flowers: [],
-    creatures: [],
     motes: createDustMotes(),
   };
 }
@@ -107,7 +105,6 @@ function spawnGroundShockwave(motes: DustMote[], centerX: number, y: number, spr
 
 export interface StepCallbacks {
   onFootstep: () => void;
-  onFlowerChime: (index: number) => void;
   onEnterDoor: () => void;
   onTouchdown?: () => void;
   onBoardShip?: () => void;
@@ -267,15 +264,6 @@ export function stepIntro2D(
   const targetCamX = Math.max(0, Math.min(WORLD_WIDTH - viewW, state.px - viewW * 0.34));
   state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 7.5);
 
-  for (let i = 0; i < state.flowers.length; i++) {
-    const fl = state.flowers[i];
-    if (Math.abs(state.px - fl.x) < 75 && !fl.chimed) {
-      fl.chimed = true;
-      callbacks.onFlowerChime(i);
-      spawnBurst(state.motes, fl.x, GROUND_Y - 38, "#f472b6", 6);
-    }
-  }
-
   if (state.landingPhase === "landed" && state.introStepTimer === 0 && state.px > RAMP_END_X + 75) {
     state.hasLeftShip = true;
   }
@@ -298,11 +286,6 @@ export function stepIntro2D(
     if (distToDoor < 24 || (input.interact && Math.abs(state.vx) < 250 && distToDoor < 64 && state.px > buildingX + 60)) {
       callbacks.onEnterDoor();
     }
-  }
-
-  for (let i = 0; i < state.creatures.length; i++) {
-    const c = state.creatures[i];
-    c.x = c.baseX + Math.sin(state.time * c.speed + c.phase) * c.range;
   }
 
   for (let i = 0; i < state.motes.length; i++) {

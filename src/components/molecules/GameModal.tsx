@@ -1,5 +1,5 @@
 import React from "react";
-import { ArcadeButton } from "@/components/atoms/Button";
+import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
 import { LoseReason } from "@/lib/lidar3d/types";
 
 export interface GameModalProps {
@@ -81,14 +81,7 @@ export function GameModal({
             >
               <span className="inline-flex items-center justify-center gap-2">
                 <span>PLAY AGAIN</span>
-                <svg
-                  viewBox="0 0 9 10"
-                  className="w-[9px] h-[10px] shrink-0 -translate-y-[1px]"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <polygon points="0,0 9,5 0,10" />
-                </svg>
+                <PlayArrowIcon />
               </span>
             </ArcadeButton>
           </div>

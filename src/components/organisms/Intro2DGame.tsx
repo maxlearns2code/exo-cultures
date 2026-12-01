@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { ArcadeButton } from "@/components/atoms/Button";
+import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
 import { Intro2DHUD, TouchControlKey } from "@/components/molecules";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
 import { VIRTUAL_HEIGHT } from "@/lib/intro2d/constants";
@@ -132,7 +132,6 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         enteredRef.current,
         {
           onFootstep: () => ArcadeAudio.playFootstep(),
-          onFlowerChime: (idx) => ArcadeAudio.playFlowerChime(idx),
           onEnterDoor: triggerBuildingEntry,
           onTouchdown: () => ArcadeAudio.playLandingTouchdown(),
           onBoardShip: () => {
@@ -236,14 +235,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
                 >
                   <span className="inline-flex items-center justify-center gap-2">
                     <span>PLAY AGAIN</span>
-                    <svg
-                      viewBox="0 0 9 10"
-                      className="w-[9px] h-[10px] shrink-0 -translate-y-[1px]"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <polygon points="0,0 9,5 0,10" />
-                    </svg>
+                    <PlayArrowIcon />
                   </span>
                 </ArcadeButton>
               </div>

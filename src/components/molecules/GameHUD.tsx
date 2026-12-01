@@ -1,5 +1,6 @@
 import React from "react";
 import type { CaveMapData } from "@/components/organisms/Game";
+import { formatTimer } from "@/utils/format";
 
 export interface GameHUDProps {
   suitFilter: number;
@@ -14,12 +15,6 @@ export interface GameHUDProps {
   doorLocked: boolean;
   cureApplied: boolean;
   mapData: CaveMapData | null;
-}
-
-function formatTimer(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
 export function GameHUD({

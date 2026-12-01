@@ -165,7 +165,6 @@ export function emitLidarScan(
   rays: number,
   cone: number,
   weight: number,
-  _callbacks: Pick<LidarCallbacks, "onMessage" | "onSelectCue">,
   muzzlePos?: THREE.Vector3
 ) {
   camera.updateMatrixWorld();

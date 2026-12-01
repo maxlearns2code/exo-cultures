@@ -14,6 +14,5 @@ export const INTRO_2D_ASSET_PATHS = {
   ground: "/assets/intro-2d/fg-ground.png",
   ship: "/assets/intro-2d/spaceship.png",
   building: "/assets/intro-2d/alien-building.png",
-  flower: "/assets/intro-2d/alien-flower.png",
   explorer: "/assets/intro-2d/human-explorer.png",
 } as const;

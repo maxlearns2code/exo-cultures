@@ -1,5 +1,6 @@
 import React from "react";
 import { PaintMode } from "@/lib/lidar3d/viewmodel";
+import { formatTimer } from "@/utils/format";
 
 export interface HelmetVisorOverlayProps {
   mode: PaintMode;
@@ -12,12 +13,6 @@ export interface HelmetVisorOverlayProps {
   isHiddenInDark: boolean;
   alertedAliens: number;
   cureApplied: boolean;
-}
-
-function formatTimer(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
 export function HelmetVisorOverlay({

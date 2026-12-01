@@ -8,30 +8,12 @@ export interface DustMote {
   color: string;
 }
 
-export interface FlowerSpot {
-  x: number;
-  phaseOffset: number;
-  chimed: boolean;
-}
-
-export interface AlienCreature {
-  x: number;
-  baseX: number;
-  y: number;
-  range: number;
-  speed: number;
-  phase: number;
-  infected: boolean;
-  kind: "crawler" | "stalker";
-}
-
 export interface Intro2DAssets {
   sky: HTMLImageElement;
   ridges: HTMLImageElement;
   ground: HTMLImageElement;
   ship: HTMLImageElement;
   building: HTMLImageElement;
-  flower: HTMLImageElement;
   explorer: HTMLImageElement;
 }
 
@@ -68,8 +50,6 @@ export interface Intro2DState {
   lastStepFrame: number;
   cameraX: number;
   time: number;
-  flowers: FlowerSpot[];
-  creatures: AlienCreature[];
   motes: DustMote[];
 }
 

@@ -16,7 +16,6 @@ export function loadIntro2DAssets(): Intro2DAssets {
     ground: loadImg(INTRO_2D_ASSET_PATHS.ground),
     ship: loadImg(INTRO_2D_ASSET_PATHS.ship),
     building: loadImg(INTRO_2D_ASSET_PATHS.building),
-    flower: loadImg(INTRO_2D_ASSET_PATHS.flower),
     explorer: loadImg(INTRO_2D_ASSET_PATHS.explorer),
   };
 }
@@ -210,32 +209,7 @@ export function renderIntro2D(
     }
   }
 
-  // 3d. Pulsing Resonant Alien Flower
-  if (assets.flower.complete && assets.flower.naturalWidth > 0) {
-    const fw = assets.flower.naturalWidth / 4;
-    const fh = assets.flower.naturalHeight;
-    const drawFH = 66;
-    const drawFW = Math.round((fw / fh) * drawFH);
-    const seq = [0, 1, 2, 3, 2, 1];
-
-    for (let i = 0; i < state.flowers.length; i++) {
-      const fl = state.flowers[i];
-      const nearBoost = Math.abs(state.px - fl.x) < 110 ? 1.8 : 1.0;
-      const idx = seq[Math.floor((state.time * 4.5 * nearBoost + fl.phaseOffset) % seq.length)];
-      const fx = Math.round(fl.x - drawFW / 2);
-      const fy = GROUND_Y - drawFH + 5;
-
-      const glow = ctx.createRadialGradient(fl.x, fy + 22, 2, fl.x, fy + 22, 36);
-      glow.addColorStop(0, "rgba(244, 114, 182, 0.22)");
-      glow.addColorStop(1, "rgba(244, 114, 182, 0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(fl.x - 36, fy - 14, 72, 72);
-
-      ctx.drawImage(assets.flower, idx * fw, 0, fw, fh, fx, fy, drawFW, drawFH);
-    }
-  }
-
-  // 3e. Human Explorer Sprite (hidden inside cockpit until spaceship lands or after boarding to leave)
+  // 3d. Human Explorer Sprite (hidden inside cockpit until spaceship lands or after boarding to leave)
   if (
     state.landingPhase === "landed" &&
     !state.shipDeparting &&

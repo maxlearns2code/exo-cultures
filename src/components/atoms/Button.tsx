@@ -21,6 +21,19 @@ const SIZE_CLASSES = {
   lg: "px-6 py-3 text-xs md:text-sm tracking-wider",
 };
 
+export function PlayArrowIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 9 10"
+      className={`w-[9px] h-[10px] shrink-0 -translate-y-[1px] ${className}`}
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <polygon points="0,0 9,5 0,10" />
+    </svg>
+  );
+}
+
 export function ArcadeButton({
   variant = "phosphor-primary",
   size = "md",
