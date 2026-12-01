@@ -178,12 +178,12 @@ export function renderIntro2D(
     ctx.restore();
   }
 
-  // 3b. Jagged Spire Monolith Building + Radiant Phosphor Doorway
+  // 3b. Tall Mountain Rock & Cave Entrance with Green Halo
   if (assets.building.complete && assets.building.naturalWidth > 0) {
     const by = GROUND_Y - bldgH + 5;
     ctx.drawImage(assets.building, buildingX, by, bldgW, bldgH);
 
-    const portalGlow = ctx.createRadialGradient(
+    const entranceHalo = ctx.createRadialGradient(
       doorCenterX,
       doorCenterY,
       8,
@@ -191,10 +191,10 @@ export function renderIntro2D(
       doorCenterY,
       175 + 25 * pulseBeacon
     );
-    portalGlow.addColorStop(0, `rgba(187, 247, 208, ${0.42 + 0.18 * pulseBeacon})`);
-    portalGlow.addColorStop(0.35, `rgba(74, 222, 128, ${0.24 + 0.1 * pulseBeacon})`);
-    portalGlow.addColorStop(1, "rgba(34, 197, 94, 0)");
-    ctx.fillStyle = portalGlow;
+    entranceHalo.addColorStop(0, `rgba(187, 247, 208, ${0.42 + 0.18 * pulseBeacon})`);
+    entranceHalo.addColorStop(0.35, `rgba(74, 222, 128, ${0.24 + 0.1 * pulseBeacon})`);
+    entranceHalo.addColorStop(1, "rgba(34, 197, 94, 0)");
+    ctx.fillStyle = entranceHalo;
     ctx.fillRect(doorCenterX - 200, doorCenterY - 190, 400, 260);
   }
 
@@ -235,8 +235,13 @@ export function renderIntro2D(
     }
   }
 
-  // 3e. Human Explorer Sprite (hidden inside cockpit until spaceship lands)
-  if (state.landingPhase === "landed" && assets.explorer.complete && assets.explorer.naturalWidth > 0) {
+  // 3e. Human Explorer Sprite (hidden inside cockpit until spaceship lands or after boarding to leave)
+  if (
+    state.landingPhase === "landed" &&
+    !state.shipDeparting &&
+    assets.explorer.complete &&
+    assets.explorer.naturalWidth > 0
+  ) {
     const ew = assets.explorer.naturalWidth / 5;
     const eh = assets.explorer.naturalHeight;
     const drawEH = 92;

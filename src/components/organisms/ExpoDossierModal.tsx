@@ -224,15 +224,15 @@ export function ExpoDossierModal({
                 </div>
 
                 <div className="p-4 bg-[#021208]/90 border-2 border-[#4ade80]/80">
-                  <h4 className="font-bold text-[#4ade80] text-xs uppercase mb-2">Our Playable Game: Echoes in the Dark (2D Intro → 3D Building)</h4>
+                  <h4 className="font-bold text-[#4ade80] text-xs uppercase mb-2">Our Playable Game: Planet Ørgäæ (2D Surface → 3D Dark Cave)</h4>
                   <p className="text-xs text-[#bbf7d0]/85 mb-2">
-                    <strong className="text-[#86efac]">Act I — Surface Expedition (2D):</strong> The human explorer disembarks the lander across pixel-art alien ridges, passing bioluminescent flora before entering the monolith doorway.
+                    <strong className="text-[#86efac]">Part 1 — Across the Planet Surface (2D Pixel Art):</strong> A father lands his spaceship on planet Ørgäæ under a starry sky. Running and jumping across the rocky ground, he heads toward a tall mountain rock and steps through the cave entrance.
                   </p>
                   <p className="text-xs text-[#bbf7d0]/85 mb-2">
-                    <strong className="text-[#86efac]">Act II — Inside the Helmet (3D):</strong> Viewed from inside the explorer&apos;s amber-rimmed visor, you see his gloved hand wielding a photonic light-painting tool. Sweeping beams paint up to 220,000 luminous points onto pitch-black arches, ceiling trusses, pilasters, and vents.
+                    <strong className="text-[#86efac]">Part 2 — Inside the Dark Cave (First-Person 3D):</strong> Viewed from inside his space helmet with energy and remaining time on screen, he uses a light-painting gun that sprays glowing white dots onto the pitch-black walls and floor to mark his path.
                   </p>
                   <p className="text-xs text-[#bbf7d0]/85">
-                    Four dormant floral beacons must be uncovered, charged with a focused beam, and bloomed into resonant blossoms—calling your distant counterpart while burning away incoming viral spores.
+                    Having breathed in the virus, you have 5 minutes as your vision grows blurrier. Check the cave map, manage running energy, and hide in the dark from patrolling infected aliens—then lock the heavy main door at the virus source and open the locker beside it for the cure and a letter from your twin sons.
                   </p>
                 </div>
               </div>

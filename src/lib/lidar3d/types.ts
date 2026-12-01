@@ -1,36 +1,64 @@
 import * as THREE from "three";
 
-export type LoseReason = "flowers" | "virus";
+export type LoseReason = "virus" | "alien";
 
 export interface LevelBox {
   min: number[];
   max: number[];
-  t: number; // 0: architecture, 1: beacon, 2: flower, 3: architectural trim/accent
+  t: number; // 0: rock/wall, 3: rock rib/trim, 4: main door, 5: locker
   hits: number;
-  flower?: number;
   collide?: boolean;
 }
 
-export interface FlowerState {
+export interface MainDoorState {
   x: number;
   z: number;
-  i: number;
-  state: number; // 0: uncharged, 1: charged, 2: blooming, 3: withered
-  hp: number;
-  bloomT: number;
-  charge: number;
-  g: THREE.Group;
-  head: THREE.Group;
-  pm: THREE.MeshBasicMaterial;
-  light: THREE.PointLight;
-  warned: boolean;
-  box: LevelBox;
+  locked: boolean;
+  lockProgress: number;
+  mesh: THREE.Group;
+  doorPanel: THREE.Mesh;
+  statusLight: THREE.PointLight;
+  indicatorMat: THREE.MeshBasicMaterial;
 }
 
-export interface Virus {
-  p: number[];
-  hp: number;
-  ph: number;
+export interface LockerState {
+  x: number;
+  z: number;
+  opened: boolean;
+  openProgress: number;
+  mesh: THREE.Group;
+  doorMesh: THREE.Mesh;
+  light: THREE.PointLight;
+  indicatorMat: THREE.MeshBasicMaterial;
+}
+
+export interface VirusSourceState {
+  x: number;
+  z: number;
+  core: THREE.Mesh;
+  light: THREE.PointLight;
+}
+
+export interface AlienPatrol {
+  id: number;
+  x: number;
+  z: number;
+  yaw: number;
+  waypoints: Array<[number, number]>;
+  wpIndex: number;
+  speed: number;
+  alerted: boolean;
+  alertTimer: number;
+  attackCooldown: number;
+  mesh: THREE.Group;
+  eyeLight: THREE.PointLight;
+}
+
+export interface MapWallRect {
+  minX: number;
+  minZ: number;
+  maxX: number;
+  maxZ: number;
 }
 
 export interface PaintBeamFX {
@@ -44,20 +72,17 @@ export interface PaintBeamFX {
 
 export interface LidarWorld {
   boxes: LevelBox[];
-  flowers: FlowerState[];
-  viruses: Virus[];
-  mate: THREE.Mesh;
-  mateLight: THREE.PointLight;
+  mapWalls: MapWallRect[];
+  mainDoor: MainDoorState;
+  locker: LockerState;
+  virusSource: VirusSourceState;
+  aliens: AlienPatrol[];
   geo: THREE.BufferGeometry;
   pos: Float32Array;
   col: Float32Array;
   birth: Float32Array;
   pointMat: THREE.ShaderMaterial;
   ambientSporeMat: THREE.ShaderMaterial;
-  vgeo: THREE.BufferGeometry;
-  vpos: Float32Array;
-  vcol: Float32Array;
-  vbirth: Float32Array;
   beamFX: PaintBeamFX;
   lightMapTex: THREE.DataTexture;
   lightMapData: Uint8Array;
@@ -66,11 +91,12 @@ export interface LidarWorld {
   lightMapDirty: boolean;
   headIdx: number;
   totalCount: number;
-  vh: number;
-  lure: number;
+  energy: number;
+  isHiddenInDark: boolean;
+  isSprinting: boolean;
+  cureApplied: boolean;
   suitFilter: number;
   toxicityWarnStage: number;
-  spawnT: number;
   now: number;
   ended: boolean;
   dispose: () => void;

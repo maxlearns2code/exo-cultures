@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
+import { ArcadeButton } from "@/components/atoms/Button";
 import { Intro2DHUD, TouchControlKey } from "@/components/molecules";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
 import { VIRTUAL_HEIGHT } from "@/lib/intro2d/constants";
@@ -29,9 +30,12 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
   const [distanceMeters, setDistanceMeters] = useState<number>(115);
   const [signalStrength, setSignalStrength] = useState<number>(8);
   const [statusBanner, setStatusBanner] = useState<string>(
-    "ORBITAL DESCENT // RETRO-THRUSTERS ENGAGED"
+    "APPROACHING PLANET ØRGÄÆ // RETRO-THRUSTERS ENGAGED"
   );
   const [nearDoorway, setNearDoorway] = useState<boolean>(false);
+  const [nearShip, setNearShip] = useState<boolean>(false);
+  const [shipDeparting, setShipDeparting] = useState<boolean>(false);
+  const [abandonedPlanet, setAbandonedPlanet] = useState<boolean>(false);
   const [transitioning, setTransitioning] = useState<boolean>(false);
 
   const safeReturnToHub = useCallback(() => {
@@ -43,7 +47,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
     if (enteredRef.current) return;
     enteredRef.current = true;
     setTransitioning(true);
-    setStatusBanner("ENTERING MONOLITH // INITIALIZING 3D PHOTONIC LIDAR...");
+    setStatusBanner("ENTERING MOUNTAIN CAVE // SEALING SPACE HELMET...");
     ArcadeAudio.playPhosphorFlash();
     ArcadeAudio.playPowerup();
     transitionTimerRef.current = setTimeout(() => {
@@ -133,6 +137,13 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
           onFlowerChime: (idx) => ArcadeAudio.playFlowerChime(idx),
           onEnterDoor: triggerBuildingEntry,
           onTouchdown: () => ArcadeAudio.playLandingTouchdown(),
+          onBoardShip: () => {
+            setShipDeparting(true);
+            ArcadeAudio.playLandingDescent();
+          },
+          onShipDeparted: () => {
+            setAbandonedPlanet(true);
+          },
         }
       );
 
@@ -141,6 +152,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
         setDistanceMeters(telemetry.distanceMeters);
         setSignalStrength(telemetry.signalStrength);
         setNearDoorway(telemetry.nearDoorway);
+        setNearShip(telemetry.nearShip);
         if (telemetry.statusBanner) {
           setStatusBanner(telemetry.statusBanner);
         }
@@ -179,10 +191,55 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub }: Intro2DGameProps
         signalStrength={signalStrength}
         statusBanner={statusBanner}
         nearDoorway={nearDoorway}
+        nearShip={nearShip}
+        shipDeparting={shipDeparting}
         transitioning={transitioning}
         onSkipTo3D={triggerBuildingEntry}
         onTouchControl={handleTouchControl}
       />
+
+      {abandonedPlanet && (
+        <div className="absolute inset-0 z-50 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-6 text-center select-none font-mono bg-[#010803]/92">
+          <div className="relative w-full max-w-md p-6 text-center overflow-hidden phosphor-crt-screen border-2 border-[#4ade80] shadow-[0_0_32px_rgba(74,222,128,0.3)]">
+            <div className="absolute inset-0 phosphor-crt-scanlines pointer-events-none opacity-45" />
+            <div className="relative z-10">
+              <h2 className="text-sm md:text-base font-bold mb-6 uppercase tracking-wider leading-loose arcade-text phosphor-text-glow flex flex-col gap-1">
+                <span>YOU SURVIVED.</span>
+                <span>THE PLANET DIDN&apos;T.</span>
+                <span>ENJOY THE PANCAKES.</span>
+              </h2>
+              <div className="flex flex-col sm:flex-row gap-3 w-full mt-4">
+                <ArcadeButton
+                  variant="phosphor-secondary"
+                  size="md"
+                  onClick={safeReturnToHub}
+                  className="flex-1 py-2.5 arcade-text text-[10px]"
+                >
+                  <span>X CLOSE</span>
+                </ArcadeButton>
+                <ArcadeButton
+                  variant="phosphor-primary"
+                  size="md"
+                  onClick={() => window.location.reload()}
+                  className="flex-1 py-2.5 arcade-text text-[10px]"
+                >
+                  <span className="inline-flex items-center justify-center gap-2">
+                    <span>PLAY AGAIN</span>
+                    <svg
+                      viewBox="0 0 9 10"
+                      className="w-[9px] h-[10px] shrink-0 -translate-y-[1px]"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <polygon points="0,0 9,5 0,10" />
+                    </svg>
+                  </span>
+                </ArcadeButton>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

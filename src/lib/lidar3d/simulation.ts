@@ -1,17 +1,24 @@
 import * as THREE from "three";
-import { FLOWER_NAMES, MAX_CAVE_SURVIVAL_SEC, MAX_LIDAR_POINTS, MAX_SPORE_POINTS, VENT_POSITIONS } from "./level";
-import { FlowerState, LevelBox, LidarWorld, LoseReason } from "./types";
+import { MAX_CAVE_SURVIVAL_SEC, MAX_LIDAR_POINTS } from "./level";
+import { LevelBox, LidarWorld, LoseReason } from "./types";
 
 export interface LidarCallbacks {
   onMessage: (text: string) => void;
   onSelectCue: () => void;
   onPowerupCue: () => void;
-  onSporeBurnCue: () => void;
   onHazardCue?: () => void;
-  onPromptVisible: (visible: boolean) => void;
-  onLureProgress: (progress: number) => void;
-  onSuitFilter?: (percent: number, remainingSec: number) => void;
-  onBloomProgress?: (progress: number) => void;
+  onPromptText?: (text: string | null) => void;
+  onInteractProgress?: (progress: number) => void;
+  onTelemetry?: (data: {
+    suitFilter: number;
+    remainingSec: number;
+    blurPx: number;
+    energy: number;
+    isHiddenInDark: boolean;
+    doorLocked: boolean;
+    cureApplied: boolean;
+    alertedAliens: number;
+  }) => void;
   onFinish: (win: boolean, reason?: LoseReason) => void;
 }
 
@@ -58,6 +65,21 @@ function castRay(boxes: LevelBox[]): { t: number; box: LevelBox | null; axis: nu
   return { t: best, box: bb, axis: ba };
 }
 
+function hasLineOfSight(boxes: LevelBox[], x0: number, z0: number, x1: number, z1: number): boolean {
+  const dx = x1 - x0;
+  const dz = z1 - z0;
+  const dist = Math.hypot(dx, dz);
+  if (dist < 0.1) return true;
+  rayOrigin[0] = x0;
+  rayOrigin[1] = 1.25;
+  rayOrigin[2] = z0;
+  rayDir[0] = dx / dist;
+  rayDir[1] = 0;
+  rayDir[2] = dz / dist;
+  const hit = castRay(boxes);
+  return hit.t >= dist - 0.25;
+}
+
 function paintLightMap(
   world: LidarWorld,
   wx: number,
@@ -98,9 +120,8 @@ function paintLightMap(
   world.lightMapDirty = true;
 }
 
-function addLidarPoint(world: LidarWorld, t: number, b: LevelBox, ax: number, isFocus: boolean): [number, number, number] {
+function addWhitePaintPoint(world: LidarWorld, t: number, b: LevelBox, ax: number): [number, number, number] {
   const i = world.headIdx * 3;
-  // Offset slightly back toward ray origin to prevent z-fighting against solid wall meshes
   const ptT = Math.max(0.05, t - 0.012);
   const px = rayOrigin[0] + rayDir[0] * ptT;
   const py = rayOrigin[1] + rayDir[1] * ptT;
@@ -109,59 +130,42 @@ function addLidarPoint(world: LidarWorld, t: number, b: LevelBox, ax: number, is
   world.pos[i + 1] = py;
   world.pos[i + 2] = pz;
 
-  let r: number;
-  let g: number;
-  let bl: number;
-  if (b.t === 1) {
-    // Beacon: Gold / Amber
-    r = 1;
-    g = 0.72;
-    bl = 0.18;
-  } else if (b.t === 2) {
-    // Flower: Magenta
-    r = 1;
-    g = 0.35;
-    bl = 0.72;
-  } else if (b.t === 3) {
-    // Architectural Trims (arches, ribs, trusses, vents): Luminous Phosphor Mint / Teal
-    const f = Math.min(1, t / 24);
-    const sh = ax === 1 ? 1.0 : 0.78;
-    r = (0.35 - 0.22 * f) * sh;
-    g = (1.0 - 0.38 * f) * sh;
-    bl = (0.76 - 0.32 * f) * sh;
+  // Glowing white dots onto walls and floor, with subtle depth/angle shading
+  const depthFade = 1.0 - Math.min(0.45, t / 32);
+  const normalShade = ax === 1 ? 1.0 : 0.86;
+  const w = depthFade * normalShade;
+
+  if (b.t === 4) {
+    // Main Door frame highlight
+    world.col[i] = 1.0 * w;
+    world.col[i + 1] = 0.85 * w;
+    world.col[i + 2] = 0.85 * w;
+  } else if (b.t === 5) {
+    // Locker highlight
+    world.col[i] = 0.85 * w;
+    world.col[i + 1] = 0.98 * w;
+    world.col[i + 2] = 1.0 * w;
   } else {
-    // Building Walls & Floors: Cyan / Blue depth attenuation with warm tint if painted by focused beam
-    const f = Math.min(1, t / 24);
-    const sh = ax === 1 ? 1 : 0.68;
-    if (isFocus) {
-      r = (0.95 - 0.55 * f) * sh;
-      g = (0.98 - 0.45 * f) * sh;
-      bl = (0.65 - 0.4 * f) * sh;
-    } else {
-      r = (0.75 - 0.65 * f) * sh;
-      g = (1 - 0.65 * f) * sh;
-      bl = (1 - 0.1 * f) * sh;
-    }
+    // Pure glowing white dots
+    world.col[i] = w;
+    world.col[i + 1] = w;
+    world.col[i + 2] = w;
   }
 
-  world.col[i] = r;
-  world.col[i + 1] = g;
-  world.col[i + 2] = bl;
   world.birth[world.headIdx] = world.now;
-
   world.headIdx = (world.headIdx + 1) % MAX_LIDAR_POINTS;
   if (world.totalCount < MAX_LIDAR_POINTS) world.totalCount++;
   return [px, py, pz];
 }
 
-/** Casts a conical LiDAR paint pulse or focused beam from the camera aim, visually projecting from the tool nozzle. */
+/** Sprays glowing white dots from the light-painting gun onto cave walls and floor. */
 export function emitLidarScan(
   world: LidarWorld,
   camera: THREE.PerspectiveCamera,
   rays: number,
   cone: number,
   weight: number,
-  callbacks: Pick<LidarCallbacks, "onMessage" | "onSelectCue">,
+  _callbacks: Pick<LidarCallbacks, "onMessage" | "onSelectCue">,
   muzzlePos?: THREE.Vector3
 ) {
   camera.updateMatrixWorld();
@@ -198,37 +202,11 @@ export function emitLidarScan(
 
     const hit = castRay(world.boxes);
 
-    for (let v = 0; v < world.viruses.length; v++) {
-      const vi = world.viruses[v];
-      const ox = rayOrigin[0] - vi.p[0];
-      const oy = rayOrigin[1] - vi.p[1];
-      const oz = rayOrigin[2] - vi.p[2];
-
-      const bq = ox * rayDir[0] + oy * rayDir[1] + oz * rayDir[2];
-      const disc = bq * bq - (ox * ox + oy * oy + oz * oz - 0.12);
-      if (disc > 0) {
-        const ts = -bq - Math.sqrt(disc);
-        if (ts > 0 && ts < hit.t) {
-          const j = world.vh * 3;
-          world.vpos[j] = rayOrigin[0] + rayDir[0] * ts;
-          world.vpos[j + 1] = rayOrigin[1] + rayDir[1] * ts;
-          world.vpos[j + 2] = rayOrigin[2] + rayDir[2] * ts;
-          world.vbirth[world.vh] = world.now;
-          world.vh = (world.vh + 1) % MAX_SPORE_POINTS;
-          vi.hp -= weight;
-        }
-      }
-    }
-
     if (hit.box) {
-      const [hx, hy, hz] = addLidarPoint(world, hit.t, hit.box, hit.axis, isFocus);
+      const [hx, hy, hz] = addWhitePaintPoint(world, hit.t, hit.box, hit.axis);
 
       if (k % lightStride === 0) {
-        if (isFocus) {
-          paintLightMap(world, hx, hz, 255, 205, 115, 3, 0.42);
-        } else {
-          paintLightMap(world, hx, hz, 75, 205, 175, 4, 0.24);
-        }
+        paintLightMap(world, hx, hz, 235, 242, 255, isFocus ? 3 : 4, isFocus ? 0.34 : 0.22);
       }
 
       if (k % beamStride === 0 && beamCount < beamFX.maxBeams) {
@@ -240,40 +218,19 @@ export function emitLidarScan(
         beamFX.linePos[bi + 4] = hy;
         beamFX.linePos[bi + 5] = hz;
 
-        if (isFocus) {
-          beamFX.lineCol[bi] = 1.0;
-          beamFX.lineCol[bi + 1] = 0.85;
-          beamFX.lineCol[bi + 2] = 0.25;
-          beamFX.lineCol[bi + 3] = 1.0;
-          beamFX.lineCol[bi + 4] = 0.95;
-          beamFX.lineCol[bi + 5] = 0.6;
-        } else {
-          beamFX.lineCol[bi] = 0.22;
-          beamFX.lineCol[bi + 1] = 0.88;
-          beamFX.lineCol[bi + 2] = 0.95;
-          beamFX.lineCol[bi + 3] = 0.3;
-          beamFX.lineCol[bi + 4] = 1.0;
-          beamFX.lineCol[bi + 5] = 0.65;
-        }
+        beamFX.lineCol[bi] = 0.92;
+        beamFX.lineCol[bi + 1] = 0.96;
+        beamFX.lineCol[bi + 2] = 1.0;
+        beamFX.lineCol[bi + 3] = 1.0;
+        beamFX.lineCol[bi + 4] = 1.0;
+        beamFX.lineCol[bi + 5] = 1.0;
         beamCount++;
-      }
-
-      if (hit.box.t === 1 && hit.box.flower !== undefined) {
-        const fl = world.flowers[hit.box.flower];
-        if (fl.state === 0) {
-          hit.box.hits += weight;
-          if (hit.box.hits >= 90) {
-            fl.state = 1;
-            callbacks.onSelectCue();
-            callbacks.onMessage(`${FLOWER_NAMES[fl.i]} is charged! Stand near it and hold [E] / [A] to bloom.`);
-          }
-        }
       }
     }
   }
 
   if (beamCount > 0) {
-    beamFX.fadeAlpha = isFocus ? 0.85 : 0.48;
+    beamFX.fadeAlpha = isFocus ? 0.78 : 0.48;
     beamFX.lineGeo.attributes.position.needsUpdate = true;
     beamFX.lineGeo.attributes.color.needsUpdate = true;
     beamFX.lineGeo.setDrawRange(0, beamCount * 2);
@@ -285,7 +242,7 @@ export function emitLidarScan(
   world.geo.setDrawRange(0, world.totalCount);
 }
 
-/** Resolves circle-vs-AABB horizontal player collision against solid level geometry. */
+/** Resolves circle-vs-AABB horizontal player collision against solid cave geometry. */
 export function resolvePlayerCollision(boxes: LevelBox[], px: number, pz: number): [number, number] {
   const radius = 0.35;
   let nx = px;
@@ -293,7 +250,7 @@ export function resolvePlayerCollision(boxes: LevelBox[], px: number, pz: number
 
   for (let i = 0; i < boxes.length; i++) {
     const b = boxes[i];
-    if (b.collide === false || b.t || b.max[1] < 0.5 || b.min[1] > 1.2) continue;
+    if (b.collide === false || (b.t !== 0 && b.t !== 4 && b.t !== 5) || b.max[1] < 0.5 || b.min[1] > 1.2) continue;
     const cx = Math.max(b.min[0], Math.min(nx, b.max[0]));
     const cz = Math.max(b.min[2], Math.min(nz, b.max[2]));
     const dx = nx - cx;
@@ -308,187 +265,218 @@ export function resolvePlayerCollision(boxes: LevelBox[], px: number, pz: number
   return [nx, nz];
 }
 
-/** Advances flower blooming, viral spore attacks, mate summon meter, and win/loss checks. */
+/** Advances alien patrols, stealth-in-the-dark detection, 5-minute virus blur, Main Door, and Locker. */
 export function updateLidarSimulation(
   world: LidarWorld,
   px: number,
   pz: number,
   dt: number,
-  isHoldingBloom: boolean,
+  isHoldingInteract: boolean,
+  isPainting: boolean,
+  isSprinting: boolean,
   callbacks: LidarCallbacks
 ) {
-  let bloom = 0;
-  let near: FlowerState | null = null;
+  // Stealth: Hidden in the dark when not spraying light and not sprinting
+  world.isHiddenInDark = !isPainting && !isSprinting;
+  world.isSprinting = isSprinting;
 
-  for (const f of world.flowers) {
-    if (f.state === 2 && f.hp > 0) bloom++;
-    const dx = px - f.x;
-    const dz = pz - f.z;
-    if (f.state === 1 && dx * dx + dz * dz < 2.6) {
-      near = f;
-    }
-  }
+  // === MAIN DOOR & LOCKER INTERACTION ===
+  const distToDoor = Math.hypot(px - world.mainDoor.x, pz - world.mainDoor.z);
+  const distToLocker = Math.hypot(px - world.locker.x, pz - world.locker.z);
 
-  if (near) {
-    callbacks.onPromptVisible(true);
-    if (isHoldingBloom) {
-      near.bloomT += dt;
-      callbacks.onBloomProgress?.(Math.min(1, near.bloomT / 2));
-      if (near.bloomT >= 2) {
-        near.state = 2;
-        near.g.visible = true;
-        near.bloomT = 0;
-        world.spawnT = Math.min(world.spawnT, 4);
-        paintLightMap(world, near.x, near.z, 255, 110, 185, 8, 0.72);
-        callbacks.onBloomProgress?.(0);
+  let promptText: string | null = null;
+  let interactProgress = 0;
+
+  if (!world.mainDoor.locked && distToDoor < 2.65) {
+    promptText = "HOLD [E] / [A] TO CLOSE & LOCK HEAVY MAIN DOOR";
+    if (isHoldingInteract) {
+      world.mainDoor.lockProgress = Math.min(1, world.mainDoor.lockProgress + dt / 1.15);
+      interactProgress = world.mainDoor.lockProgress;
+      if (world.mainDoor.lockProgress >= 1) {
+        world.mainDoor.locked = true;
+        world.mainDoor.doorPanel.position.x = 0;
+        world.mainDoor.indicatorMat.color.setHex(0x22c55e);
+        world.mainDoor.statusLight.color.setHex(0x22c55e);
+        // Add solid door collision so virus is sealed inside
+        world.boxes.push({
+          min: [7.15, 0, -8.6],
+          max: [9.25, 3.0, -8.2],
+          t: 4,
+          hits: 0,
+          collide: true,
+        });
         callbacks.onPowerupCue();
-        callbacks.onMessage(`${FLOWER_NAMES[near.i]} blooms! The scent calls your mate, but attracts viral spores.`);
+        callbacks.onMessage("MAIN DOOR LOCKED! Virus trapped inside. Open the LOCKER next to the door!");
       }
     } else {
-      near.bloomT = 0;
-      callbacks.onBloomProgress?.(0);
+      world.mainDoor.lockProgress = Math.max(0, world.mainDoor.lockProgress - dt * 2);
+    }
+  } else if (!world.locker.opened && distToLocker < 2.5) {
+    if (!world.mainDoor.locked) {
+      promptText = "LOCK THE MAIN DOOR FIRST TO TRAP THE VIRUS";
+    } else {
+      promptText = "HOLD [E] / [A] TO OPEN LOCKER (CURE & TWIN SONS' LETTER)";
+      if (isHoldingInteract) {
+        world.locker.openProgress = Math.min(1, world.locker.openProgress + dt / 0.95);
+        interactProgress = world.locker.openProgress;
+        if (world.locker.openProgress >= 1) {
+          world.locker.opened = true;
+          world.cureApplied = true;
+          world.locker.doorMesh.rotation.y = -1.35;
+          world.locker.doorMesh.position.set(-0.38, 0.925, 0.72);
+          world.locker.indicatorMat.color.setHex(0x4ade80);
+          world.locker.light.color.setHex(0x4ade80);
+          callbacks.onPowerupCue();
+          callbacks.onMessage("CURE ADMINISTERED! Vision cleared. Reading letter from your twin sons...");
+          world.ended = true;
+          setTimeout(() => {
+            callbacks.onFinish(true);
+          }, 900);
+        }
+      } else {
+        world.locker.openProgress = Math.max(0, world.locker.openProgress - dt * 2);
+      }
     }
   } else {
-    callbacks.onPromptVisible(false);
-    callbacks.onBloomProgress?.(0);
+    world.mainDoor.lockProgress = 0;
+    world.locker.openProgress = 0;
   }
 
-  // Spore Spawning
-  if (bloom > 0) {
-    world.spawnT -= dt;
-    if (world.spawnT <= 0 && world.viruses.length < 5) {
-      world.spawnT = Math.max(6, 15 - 2.5 * bloom);
-      const vt = VENT_POSITIONS[Math.floor(Math.random() * 4)];
-      world.viruses.push({ p: [vt[0], vt[1], vt[2]], hp: 70, ph: Math.random() * 6 });
-      callbacks.onMessage(
-        `A viral spore drifts in from the ${vt[2] < 0 ? "north" : "south"}-${vt[0] > 0 ? "east" : "west"} vent!`
-      );
-    }
-  }
+  callbacks.onPromptText?.(promptText);
+  callbacks.onInteractProgress?.(interactProgress);
 
-  // Spores Movement, Infection & Direct Explorer Proximity Exposure
-  let closeSporeExposure = 0;
-  for (let i = world.viruses.length - 1; i >= 0; i--) {
-    const v = world.viruses[i];
-    if (v.hp <= 0) {
-      world.viruses.splice(i, 1);
-      world.suitFilter = Math.min(100, world.suitFilter + 2.5);
-      callbacks.onSporeBurnCue();
-      callbacks.onMessage("Spore burned away! (+Filter relief)");
-      continue;
-    }
+  // === INFECTED ALIEN PATROLS & STEALTH ===
+  let alertedCount = 0;
+  for (let i = 0; i < world.aliens.length; i++) {
+    const alien = world.aliens[i];
+    if (alien.attackCooldown > 0) alien.attackCooldown = Math.max(0, alien.attackCooldown - dt);
 
-    const pdx = px - v.p[0];
-    const pdz = pz - v.p[2];
-    if (pdx * pdx + pdz * pdz < 5.76) {
-      closeSporeExposure += 2.2;
-    }
+    const dxP = px - alien.x;
+    const dzP = pz - alien.z;
+    const distToPlayer = Math.hypot(dxP, dzP);
 
-    let tg: FlowerState | null = null;
-    let bd = 1e9;
-    for (const f of world.flowers) {
-      if (f.state === 2 && f.hp > 0) {
-        const q = (f.x - v.p[0]) * (f.x - v.p[0]) + (f.z - v.p[2]) * (f.z - v.p[2]);
-        if (q < bd) {
-          bd = q;
-          tg = f;
-        }
+    const detectRange = world.isHiddenInDark ? 1.55 : isSprinting ? 10.0 : 8.5;
+    const canSee = distToPlayer < detectRange && hasLineOfSight(world.boxes, alien.x, alien.z, px, pz);
+
+    if (canSee) {
+      if (!alien.alerted) {
+        callbacks.onHazardCue?.();
+        callbacks.onMessage("INFECTED ALIEN SPOTTED YOU! Stop painting & hide in the dark!");
+      }
+      alien.alerted = true;
+      alien.alertTimer = 4.2;
+    } else if (alien.alerted) {
+      alien.alertTimer -= dt;
+      if (alien.alertTimer <= 0) {
+        alien.alerted = false;
       }
     }
 
-    if (tg) {
-      const dx = tg.x - v.p[0];
-      const dy = 1.1 - v.p[1];
-      const dz = tg.z - v.p[2];
-      const len = Math.hypot(dx, dy, dz);
-      if (len > 0.6) {
-        const sp = (0.9 * dt) / len;
-        v.p[0] += dx * sp;
-        v.p[1] += dy * sp;
-        v.p[2] += dz * sp;
-      } else {
-        tg.hp -= 9 * dt;
-        if (!tg.warned) {
-          tg.warned = true;
-          callbacks.onMessage(`${FLOWER_NAMES[tg.i]} is being infected! Burn the spore!`);
-        }
-        if (tg.hp <= 0) {
-          tg.state = 3;
-          callbacks.onMessage(`${FLOWER_NAMES[tg.i]} has withered.`);
-        }
+    if (alien.alerted) alertedCount++;
+
+    let targetX: number;
+    let targetZ: number;
+    let moveSpeed: number;
+
+    if (alien.alerted) {
+      targetX = px;
+      targetZ = pz;
+      moveSpeed = alien.speed * 1.45;
+    } else {
+      const wp = alien.waypoints[alien.wpIndex];
+      targetX = wp[0];
+      targetZ = wp[1];
+      moveSpeed = alien.speed;
+      if (Math.hypot(targetX - alien.x, targetZ - alien.z) < 0.45) {
+        alien.wpIndex = (alien.wpIndex + 1) % alien.waypoints.length;
       }
+    }
+
+    const mdx = targetX - alien.x;
+    const mdz = targetZ - alien.z;
+    const mlen = Math.hypot(mdx, mdz);
+    if (mlen > 0.05) {
+      const step = Math.min(mlen, moveSpeed * dt);
+      const nx = alien.x + (mdx / mlen) * step;
+      const nz = alien.z + (mdz / mlen) * step;
+      const [rx, rz] = resolvePlayerCollision(world.boxes, nx, nz);
+      alien.x = rx;
+      alien.z = rz;
+      alien.yaw = Math.atan2(mdx, mdz);
+    }
+
+    alien.mesh.position.set(alien.x, 0, alien.z);
+    alien.mesh.rotation.y = alien.yaw;
+    alien.eyeLight.intensity = alien.alerted ? 2.6 : 1.1;
+
+    // Attack if close while alerted
+    if (alien.alerted && distToPlayer < 1.15 && alien.attackCooldown <= 0 && !world.cureApplied) {
+      alien.attackCooldown = 2.4;
+      world.suitFilter = Math.max(0, world.suitFilter - 10);
+      callbacks.onHazardCue?.();
+      callbacks.onMessage("INFECTED ALIEN ATTACKED! (-30s) Retreat and hide in the dark!");
     }
   }
 
-  // Airborne Cave Virus Contamination (5:00 baseline survival inside the cave)
-  const baseDrainPerSec = 100 / MAX_CAVE_SURVIVAL_SEC;
-  const activeColonyDrain = world.viruses.length * 0.06;
-  world.suitFilter = Math.max(0, world.suitFilter - (baseDrainPerSec + activeColonyDrain + closeSporeExposure) * dt);
+  // === 5-MINUTE VIRUS TIMER & PROGRESSIVE VISION BLUR ===
+  if (!world.cureApplied) {
+    const baseDrainPerSec = 100 / MAX_CAVE_SURVIVAL_SEC;
+    world.suitFilter = Math.max(0, world.suitFilter - baseDrainPerSec * dt);
+  }
   const remainingSec = Math.max(0, Math.ceil((world.suitFilter / 100) * MAX_CAVE_SURVIVAL_SEC));
-  callbacks.onSuitFilter?.(Math.max(0, Math.round(world.suitFilter)), remainingSec);
+  const virusProgress = world.cureApplied ? 0 : (100 - world.suitFilter) / 100;
+  // Progressive blur: subtle early on, up to 8.5px as 5:00 runs out
+  const blurPx = world.cureApplied ? 0 : Number((Math.pow(virusProgress, 1.35) * 8.5).toFixed(2));
 
-  if (world.suitFilter <= 10 && world.toxicityWarnStage < 3) {
-    world.toxicityWarnStage = 3;
-    callbacks.onHazardCue?.();
-    callbacks.onMessage("CRITICAL: Helmet filter failing! Viral spores entering suit!");
-  } else if (world.suitFilter <= 25 && world.toxicityWarnStage < 2) {
-    world.toxicityWarnStage = 2;
-    callbacks.onHazardCue?.();
-    callbacks.onMessage("WARNING: Toxic cave atmosphere! 25% helmet filter left.");
-  } else if (world.suitFilter <= 50 && world.toxicityWarnStage < 1) {
-    world.toxicityWarnStage = 1;
-    callbacks.onHazardCue?.();
-    callbacks.onMessage("Spore buildup detected — 50% helmet filter remaining.");
+  callbacks.onTelemetry?.({
+    suitFilter: Math.max(0, Math.round(world.suitFilter)),
+    remainingSec,
+    blurPx,
+    energy: Math.round(world.energy),
+    isHiddenInDark: world.isHiddenInDark,
+    doorLocked: world.mainDoor.locked,
+    cureApplied: world.cureApplied,
+    alertedAliens: alertedCount,
+  });
+
+  if (!world.cureApplied) {
+    if (world.suitFilter <= 15 && world.toxicityWarnStage < 3) {
+      world.toxicityWarnStage = 3;
+      callbacks.onHazardCue?.();
+      callbacks.onMessage("CRITICAL: Vision failing! Lock the Main Door & grab the Cure!");
+    } else if (world.suitFilter <= 35 && world.toxicityWarnStage < 2) {
+      world.toxicityWarnStage = 2;
+      callbacks.onHazardCue?.();
+      callbacks.onMessage("WARNING: Virus blurring your vision — check the Map [M]!");
+    } else if (world.suitFilter <= 60 && world.toxicityWarnStage < 1) {
+      world.toxicityWarnStage = 1;
+      callbacks.onHazardCue?.();
+      callbacks.onMessage("The breathed-in virus is spreading — 3 minutes left.");
+    }
   }
 
-  // Lure Meter Progress
-  world.lure = Math.min(100, world.lure + bloom * 1.2 * dt);
-  callbacks.onLureProgress(Math.round(world.lure));
-
-  const p = world.lure / 100;
-  world.mate.position.set(-32 + 32 * p, 2 - 0.4 * p, -32 + 34 * p);
-  world.mate.scale.setScalar(1 + 0.25 * Math.sin(world.now * 0.004));
-
-  if (world.lure >= 100) {
-    world.ended = true;
-    callbacks.onFinish(true);
-  } else if (world.suitFilter <= 0) {
+  if (world.suitFilter <= 0 && !world.ended) {
     world.ended = true;
     callbacks.onFinish(false, "virus");
-  } else if (world.flowers.every((f) => f.state === 3)) {
-    world.ended = true;
-    callbacks.onFinish(false, "flowers");
   }
 }
 
-/** Updates flower swaying/withering animations, dynamic lights, paint beams, and fades expired spore flashes. */
+/** Updates virus source pulse, alien bobbing, lightmap decay, and paint beam fade. */
 export function animateLidarWorld(world: LidarWorld, dt = 0.016) {
   const t = world.now / 1000;
-  world.flowers.forEach((f) => {
-    const g = f.g;
-    if (f.state === 2) {
-      const sick = 1 - f.hp / 100;
-      g.rotation.z = 0.14 * Math.sin(t * 1.3 + f.i) + sick * 0.25;
-      g.rotation.x = 0.09 * Math.cos(t * 1.1 + f.i);
-      const pu = 1 + 0.2 * Math.sin(t * 3.2 + f.i * 1.3);
-      f.head.scale.setScalar(pu);
-      f.pm.color.setHSL(
-        0.92 - 0.62 * sick,
-        0.9 - 0.3 * sick,
-        0.5 + 0.12 * Math.sin(t * 3.2 + f.i * 1.3) - 0.15 * sick
-      );
-      f.head.rotation.x = sick * 0.9;
-      f.light.intensity = (1.6 + 0.55 * Math.sin(t * 3.2 + f.i * 1.3)) * (1 - 0.7 * sick);
-    } else if (f.state === 3) {
-      g.visible = true;
-      g.rotation.z = 0.5;
-      f.head.scale.setScalar(0.7);
-      f.pm.color.setHex(0x3a2f33);
-      f.light.intensity = 0;
-    } else {
-      f.light.intensity = 0;
-    }
-  });
+
+  // Pulse Virus Source Core
+  const vPulse = 1 + 0.16 * Math.sin(t * 3.4);
+  world.virusSource.core.scale.setScalar(vPulse);
+  world.virusSource.core.rotation.y += dt * 0.9;
+  world.virusSource.core.rotation.x += dt * 0.5;
+  world.virusSource.light.intensity = world.mainDoor.locked ? 0.5 : 2.2 + 0.8 * Math.sin(t * 3.4);
+
+  // Subtle Alien bobbing
+  for (let i = 0; i < world.aliens.length; i++) {
+    const a = world.aliens[i];
+    a.mesh.position.y = Math.abs(Math.sin(t * (a.alerted ? 9 : 4.5) + a.id)) * 0.08;
+  }
 
   if (world.beamFX.fadeAlpha > 0) {
     world.beamFX.fadeAlpha = Math.max(0, world.beamFX.fadeAlpha - dt * 5.5);
@@ -500,28 +488,14 @@ export function animateLidarWorld(world: LidarWorld, dt = 0.016) {
 
   world.pointMat.uniforms.uNow.value = world.now;
   world.ambientSporeMat.uniforms.uTime.value = t;
-  world.ambientSporeMat.uniforms.uToxicity.value = Math.min(
-    1,
-    (100 - world.suitFilter) / 100 + world.viruses.length * 0.08
-  );
+  world.ambientSporeMat.uniforms.uToxicity.value = Math.min(1, (100 - world.suitFilter) / 100);
 
-  // Subtle airborne spore wisps drifting off active viral colonies
-  for (let i = 0; i < world.viruses.length; i++) {
-    const v = world.viruses[i];
-    const j = world.vh * 3;
-    world.vpos[j] = v.p[0] + (Math.random() - 0.5) * 0.45;
-    world.vpos[j + 1] = v.p[1] + (Math.random() - 0.5) * 0.45;
-    world.vpos[j + 2] = v.p[2] + (Math.random() - 0.5) * 0.45;
-    world.vbirth[world.vh] = world.now - 350;
-    world.vh = (world.vh + 1) % MAX_SPORE_POINTS;
-  }
-
-  // Fade painted lightmap back down to pitch darkness over time
+  // Gently fade painted lightmap back down to pitch darkness (white dots remain visible!)
   const fdata = world.lightMapFloat;
   const data = world.lightMapData;
   const texelCount = world.lightMapSize * world.lightMapSize;
-  const expDecay = Math.exp(-0.24 * dt);
-  const linDecay = 8.5 * dt;
+  const expDecay = Math.exp(-0.22 * dt);
+  const linDecay = 7.5 * dt;
   let anyChanged = world.lightMapDirty;
 
   for (let tIdx = 0; tIdx < texelCount; tIdx++) {
@@ -548,15 +522,4 @@ export function animateLidarWorld(world: LidarWorld, dt = 0.016) {
     world.lightMapTex.needsUpdate = true;
     world.lightMapDirty = false;
   }
-
-  for (let i = 0; i < MAX_SPORE_POINTS; i++) {
-    const a = (world.now - world.vbirth[i]) / 1000;
-    const k = a > 1.2 ? 0 : 1 - a / 1.2;
-    const j = i * 3;
-    world.vcol[j] = k;
-    world.vcol[j + 1] = 0.12 * k;
-    world.vcol[j + 2] = 0.25 * k;
-  }
-  world.vgeo.attributes.position.needsUpdate = true;
-  world.vgeo.attributes.color.needsUpdate = true;
 }

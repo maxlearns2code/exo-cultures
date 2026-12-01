@@ -40,13 +40,17 @@ export function createInitialIntro2DState(): Intro2DState {
     thrusterPower: 0.75,
     shakeAmount: 0.8,
     touchdownTriggered: false,
+    hasLeftShip: false,
+    shipDeparting: false,
+    departElapsed: 0,
     introStepTimer: 0.75,
     facing: 1,
     runDist: 0,
     lastStepFrame: -1,
     cameraX: 0,
     time: 0,
-    flowers: [{ x: 760, phaseOffset: 0.0, chimed: false }],
+    flowers: [],
+    creatures: [],
     motes: createDustMotes(),
   };
 }
@@ -105,6 +109,8 @@ export interface StepCallbacks {
   onFlowerChime: (index: number) => void;
   onEnterDoor: () => void;
   onTouchdown?: () => void;
+  onBoardShip?: () => void;
+  onShipDeparted?: () => void;
 }
 
 /** Advances Part 1 landing sequence, physics, camera, flowers, and dust motes by `dt` seconds. */
@@ -165,6 +171,30 @@ export function stepIntro2D(
         state.shipOffsetY = 0;
         state.thrusterPower = 0;
         state.shakeAmount = 0;
+      }
+    }
+  } else if (state.shipDeparting) {
+    state.departElapsed += dt;
+    if (state.departElapsed < 0.45) {
+      const p = state.departElapsed / 0.45;
+      state.thrusterPower = p * 0.95;
+      state.shakeAmount = p * 3.5;
+      if (Math.random() < 0.75) {
+        spawnGroundShockwave(state.motes, SHIP_X + shipW * 0.48, GROUND_Y, shipW * 0.5, 3);
+      }
+    } else {
+      const p = Math.min(1, (state.departElapsed - 0.45) / 1.9);
+      const ease = Math.pow(p, 2.0);
+      state.shipOffsetY = -440 * ease;
+      state.shipOffsetX = -95 * ease;
+      state.shipTilt = -0.16 * p;
+      state.thrusterPower = 1.0;
+      state.shakeAmount = Math.max(0.3, 3.5 * (1 - p));
+      if (p < 0.35 && Math.random() < 0.6) {
+        spawnGroundShockwave(state.motes, SHIP_X + shipW * 0.48, GROUND_Y, shipW * 0.45, 2);
+      }
+      if (p >= 1) {
+        callbacks.onShipDeparted?.();
       }
     }
   } else if (state.introStepTimer > 0 && !entered) {
@@ -250,12 +280,33 @@ export function stepIntro2D(
     }
   }
 
+  if (state.landingPhase === "landed" && state.introStepTimer === 0 && state.px > RAMP_END_X + 75) {
+    state.hasLeftShip = true;
+  }
+
+  const nearShip =
+    state.hasLeftShip &&
+    !state.shipDeparting &&
+    !entered &&
+    state.px <= RAMP_START_X + 18;
+
+  if (nearShip) {
+    state.shipDeparting = true;
+    state.departElapsed = 0;
+    callbacks.onBoardShip?.();
+  }
+
   const distToDoor = Math.max(0, doorCenterX - state.px);
-  const nearDoorway = distToDoor < 78;
+  const nearDoorway = distToDoor < 78 && !state.shipDeparting;
   if (nearDoorway && !entered) {
     if (distToDoor < 24 || (input.interact && Math.abs(state.vx) < 250 && distToDoor < 64 && state.px > buildingX + 60)) {
       callbacks.onEnterDoor();
     }
+  }
+
+  for (let i = 0; i < state.creatures.length; i++) {
+    const c = state.creatures[i];
+    c.x = c.baseX + Math.sin(state.time * c.speed + c.phase) * c.range;
   }
 
   for (let i = 0; i < state.motes.length; i++) {
@@ -271,18 +322,20 @@ export function stepIntro2D(
 
   let statusBanner: string | undefined;
   if (!entered) {
-    if (state.landingPhase === "descending") {
-      statusBanner = "ORBITAL DESCENT // RETRO-THRUSTERS ENGAGED";
+    if (state.shipDeparting) {
+      statusBanner = "SPACESHIP LAUNCHING // LEAVING PLANET ØRGÄÆ...";
+    } else if (state.landingPhase === "descending") {
+      statusBanner = "APPROACHING PLANET ØRGÄÆ // RETRO-THRUSTERS ENGAGED";
     } else if (state.landingPhase === "settling") {
-      statusBanner = "TOUCHDOWN CONFIRMED // DEPLOYING EXPLORER...";
+      statusBanner = "TOUCHDOWN ON ØRGÄÆ // PREPARING TO DISEMBARK...";
     } else if (state.introStepTimer > 0) {
-      statusBanner = "DISEMBARKING LANDER // UNKNOWN PHOSPHOR BEACON DETECTED EASTWARD";
+      statusBanner = "HEAD EAST ACROSS THE ROCKY GROUND TOWARD THE MOUNTAIN";
     } else if (state.px > 1050) {
-      statusBanner = "MONOLITH THRESHOLD AHEAD // ENTER PHOSPHOR PORTAL";
-    } else if (state.px > 680) {
-      statusBanner = "RESONANT FLORA DETECTED // BUILDING AHEAD";
+      statusBanner = "MOUNTAIN CAVE ENTRANCE AHEAD // STEP INSIDE";
+    } else if (state.px > 760) {
+      statusBanner = "APPROACHING THE TALL MOUNTAIN ROCK";
     } else if (state.px > 480) {
-      statusBanner = "ANOMALOUS SILHOUETTE IN VALLEY // KEEP MOVING EAST";
+      statusBanner = "CROSSING THE SURFACE OF ØRGÄÆ // KEEP MOVING EAST";
     }
   }
 
@@ -290,6 +343,8 @@ export function stepIntro2D(
     distanceMeters: Math.max(0, Math.round(distToDoor / 9.5)),
     signalStrength: Math.min(100, Math.max(6, Math.round(100 - (distToDoor / (doorCenterX - RAMP_START_X)) * 94))),
     nearDoorway,
+    nearShip,
+    shipDeparting: state.shipDeparting,
     statusBanner,
   };
 }

@@ -14,6 +14,17 @@ export interface FlowerSpot {
   chimed: boolean;
 }
 
+export interface AlienCreature {
+  x: number;
+  baseX: number;
+  y: number;
+  range: number;
+  speed: number;
+  phase: number;
+  infected: boolean;
+  kind: "crawler" | "stalker";
+}
+
 export interface Intro2DAssets {
   sky: HTMLImageElement;
   ridges: HTMLImageElement;
@@ -48,6 +59,9 @@ export interface Intro2DState {
   thrusterPower: number;
   shakeAmount: number;
   touchdownTriggered: boolean;
+  hasLeftShip: boolean;
+  shipDeparting: boolean;
+  departElapsed: number;
   introStepTimer: number;
   facing: 1 | -1;
   runDist: number;
@@ -55,6 +69,7 @@ export interface Intro2DState {
   cameraX: number;
   time: number;
   flowers: FlowerSpot[];
+  creatures: AlienCreature[];
   motes: DustMote[];
 }
 
@@ -62,5 +77,7 @@ export interface Intro2DTelemetry {
   distanceMeters: number;
   signalStrength: number;
   nearDoorway: boolean;
+  nearShip: boolean;
+  shipDeparting: boolean;
   statusBanner?: string;
 }

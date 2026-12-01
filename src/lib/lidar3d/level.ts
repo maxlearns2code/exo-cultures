@@ -1,28 +1,21 @@
 import * as THREE from "three";
-import { FlowerState, LevelBox, LidarWorld } from "./types";
+import {
+  AlienPatrol,
+  LevelBox,
+  LidarWorld,
+  LockerState,
+  MainDoorState,
+  MapWallRect,
+  VirusSourceState,
+} from "./types";
 
-export const MAX_LIDAR_POINTS = 220000;
-export const MAX_SPORE_POINTS = 4000;
-export const MAX_AMBIENT_SPORES = 420;
-export const MAX_CAVE_SURVIVAL_SEC = 300; // 5 minutes before viral cave atmosphere breaches suit filter
+export const MAX_LIDAR_POINTS = 240000;
+export const MAX_AMBIENT_SPORES = 360;
+export const MAX_CAVE_SURVIVAL_SEC = 300; // 5 minutes before breathed-in virus overwhelms the father
 export const LIGHTMAP_SIZE = 128;
-export const PAINT_LIFETIME_SEC = 8.0;
-export const FLOWER_NAMES = ["Flower A", "Flower B", "Flower C", "Flower D"] as const;
-export const VENT_POSITIONS = [
-  [-11, 1.4, -11],
-  [11, 1.4, -11],
-  [-11, 1.4, 11],
-  [11, 1.4, 11],
-] as const;
+export const PAINT_LIFETIME_SEC = 240.0; // White light-paint dots persist to mark explored paths
 
-const FLOWER_SPOTS = [
-  { f: [-6.5, -10], b: [-9.4, -9.4] },
-  { f: [6.5, -10.5], b: [9, -9.5] },
-  { f: [-10.5, 10], b: [-8, 7] },
-  { f: [10.5, 10.5], b: [9.6, 5] },
-];
-
-type BoxMaterialKind = "wall" | "floor" | "ceiling" | "rock" | "beacon" | "flower";
+type BoxMaterialKind = "wall" | "floor" | "ceiling" | "rock";
 
 /**
  * Assigns world-space triplanar UVs after displacement so pixels are always 1:1 square
@@ -110,51 +103,84 @@ function assignWorldLightMapUV(mesh: THREE.Mesh) {
   geo.setAttribute("uv1", new THREE.BufferAttribute(uv1, 2));
 }
 
-function createFlowerMesh(x: number, z: number): {
-  g: THREE.Group;
-  head: THREE.Group;
-  pm: THREE.MeshBasicMaterial;
-  light: THREE.PointLight;
-} {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  g.visible = false;
+function createInfectedAlienMesh(
+  id: number,
+  x: number,
+  z: number,
+  waypoints: Array<[number, number]>,
+  speed: number,
+  track: <T extends { dispose: () => void }>(item: T) => T
+): AlienPatrol {
+  const mesh = new THREE.Group();
+  mesh.position.set(x, 0, z);
 
-  const stem = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.03, 0.04, 1.05, 6),
-    new THREE.MeshBasicMaterial({ color: 0x2e9a54 })
+  const bodyMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x1b0b16,
+      emissive: 0x3b0722,
+      emissiveIntensity: 0.45,
+      roughness: 0.75,
+    })
   );
-  stem.position.y = 0.52;
-  g.add(stem);
+  const eyeMat = track(new THREE.MeshBasicMaterial({ color: 0xff2a5f }));
+  const spineMat = track(new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
 
-  const head = new THREE.Group();
-  head.position.y = 1.08;
-  g.add(head);
+  // Hunched torso
+  const torso = new THREE.Mesh(track(new THREE.SphereGeometry(0.42, 10, 8)), bodyMat);
+  torso.scale.set(0.95, 1.35, 1.15);
+  torso.position.y = 1.05;
+  mesh.add(torso);
 
-  const pm = new THREE.MeshBasicMaterial({ color: 0xff5fa8 });
-  for (let k = 0; k < 7; k++) {
-    const petal = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), pm);
-    petal.scale.set(1, 0.3, 1.9);
-    const angle = (k / 7) * 6.283;
-    petal.position.set(Math.cos(angle) * 0.17, 0, Math.sin(angle) * 0.17);
-    petal.rotation.y = -angle;
-    head.add(petal);
+  // Head
+  const head = new THREE.Mesh(track(new THREE.SphereGeometry(0.28, 10, 8)), bodyMat);
+  head.scale.set(0.9, 0.85, 1.25);
+  head.position.set(0, 1.62, 0.24);
+  mesh.add(head);
+
+  // Glowing infected eyes (facing +Z in local space)
+  const leftEye = new THREE.Mesh(track(new THREE.SphereGeometry(0.055, 6, 6)), eyeMat);
+  leftEye.position.set(-0.1, 1.66, 0.48);
+  const rightEye = new THREE.Mesh(track(new THREE.SphereGeometry(0.055, 6, 6)), eyeMat);
+  rightEye.position.set(0.1, 1.66, 0.48);
+  mesh.add(leftEye, rightEye);
+
+  // Infected glowing dorsal spines
+  for (let s = 0; s < 3; s++) {
+    const spine = new THREE.Mesh(track(new THREE.ConeGeometry(0.06, 0.24, 5)), spineMat);
+    spine.position.set(0, 1.38 - s * 0.2, -0.22 - s * 0.08);
+    spine.rotation.x = -0.6;
+    mesh.add(spine);
   }
-  head.add(
-    new THREE.Mesh(
-      new THREE.SphereGeometry(0.09, 8, 6),
-      new THREE.MeshBasicMaterial({ color: 0xffe27a })
-    )
-  );
 
-  const light = new THREE.PointLight(0xff66b2, 0, 7.5, 1.6);
-  light.position.y = 1.15;
-  g.add(light);
+  // Legs
+  for (const lx of [-0.22, 0.22]) {
+    const leg = new THREE.Mesh(track(new THREE.CylinderGeometry(0.07, 0.05, 0.75, 6)), bodyMat);
+    leg.position.set(lx, 0.38, 0);
+    mesh.add(leg);
+  }
 
-  return { g, head, pm, light };
+  // Subtle crimson eye glow so players can spot patrolling aliens in the pitch dark
+  const eyeLight = new THREE.PointLight(0xff2a5f, 1.35, 5.5, 1.8);
+  eyeLight.position.set(0, 1.65, 0.55);
+  mesh.add(eyeLight);
+
+  return {
+    id,
+    x,
+    z,
+    yaw: 0,
+    waypoints,
+    wpIndex: 1 % waypoints.length,
+    speed,
+    alerted: false,
+    alertTimer: 0,
+    attackCooldown: 0,
+    mesh,
+    eyeLight,
+  };
 }
 
-/** Builds the carved mountain-cave labyrinth, stone ribs, lightmap, and timed LiDAR point cloud. */
+/** Builds the pitch-black mountain cave, Heavy Main Door, Locker, Virus Source, Infected Aliens, and White Light-Paint Point Cloud. */
 export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   const disposables: Array<{ dispose: () => void }> = [];
   const track = <T extends { dispose: () => void }>(item: T): T => {
@@ -163,10 +189,10 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   };
 
   // Pitch-dark subterranean mountain atmosphere
-  scene.background = new THREE.Color(0x010202);
-  scene.fog = new THREE.FogExp2(0x010202, 0.088);
+  scene.background = new THREE.Color(0x010102);
+  scene.fog = new THREE.FogExp2(0x010102, 0.095);
 
-  const hemi = new THREE.HemisphereLight(0x121614, 0x020303, 0.075);
+  const hemi = new THREE.HemisphereLight(0x0e1214, 0x010202, 0.05);
   scene.add(hemi);
 
   // Dynamic painted lightmap texture (128x128 covering x,z in [-13, 13])
@@ -185,7 +211,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   lightMapTex.channel = 1;
   lightMapTex.needsUpdate = true;
 
-  // Load seamless 64x64 pixel-art cave textures matching Part 1's style
+  // Load seamless 64x64 pixel-art cave textures
   const loader = new THREE.TextureLoader();
   const loadTex = (path: string) => {
     const tex = track(loader.load(path));
@@ -212,7 +238,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     new THREE.MeshStandardMaterial({
       map: wallTex,
       lightMap: lightMapTex,
-      lightMapIntensity: 3.3,
+      lightMapIntensity: 3.1,
       roughness: 0.96,
       metalness: 0.02,
     })
@@ -221,7 +247,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     new THREE.MeshStandardMaterial({
       map: floorTex,
       lightMap: lightMapTex,
-      lightMapIntensity: 3.1,
+      lightMapIntensity: 3.0,
       roughness: 0.94,
       metalness: 0.03,
     })
@@ -230,7 +256,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     new THREE.MeshStandardMaterial({
       map: ceilTex,
       lightMap: lightMapTex,
-      lightMapIntensity: 3.2,
+      lightMapIntensity: 3.0,
       roughness: 0.96,
       metalness: 0.02,
     })
@@ -239,28 +265,14 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     new THREE.MeshStandardMaterial({
       map: ribTex,
       lightMap: lightMapTex,
-      lightMapIntensity: 3.3,
+      lightMapIntensity: 3.1,
       roughness: 0.95,
       metalness: 0.02,
     })
   );
-  const beaconMat = track(
-    new THREE.MeshStandardMaterial({
-      map: ribTex,
-      color: 0x7a6850,
-      emissive: 0x3a2508,
-      emissiveIntensity: 0.35,
-      lightMap: lightMapTex,
-      lightMapIntensity: 3.0,
-      roughness: 0.85,
-      metalness: 0.1,
-    })
-  );
-  const beaconRuneMat = track(
-    new THREE.MeshBasicMaterial({ color: 0xf59e0b })
-  );
 
   const boxes: LevelBox[] = [];
+  const mapWalls: MapWallRect[] = [];
 
   const addBox = (
     x0: number,
@@ -277,15 +289,14 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     const b: LevelBox = { min: [x0, y0, z0], max: [x1, y1, z1], t: t || 0, hits: 0, collide };
     boxes.push(b);
 
-    if (matKind === "flower") {
-      return b;
+    if (collide && t === 0 && y1 > 1.2 && y0 < 1.0 && matKind !== "floor" && matKind !== "ceiling") {
+      mapWalls.push({ minX: x0, minZ: z0, maxX: x1, maxZ: z1 });
     }
 
     const w = x1 - x0;
     const h = y1 - y0;
     const d = z1 - z0;
 
-    // Subdivide carved rock walls/ceilings/ribs so vertex displacement creates jagged stone strata
     const isSubdividable = matKind === "wall" || matKind === "rock" || matKind === "ceiling";
     const segX = isSubdividable ? Math.min(12, Math.max(1, Math.round(w * 1.1))) : 1;
     const segY = isSubdividable ? Math.min(8, Math.max(1, Math.round(h * 1.4))) : 1;
@@ -300,8 +311,6 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
         ? ceilMat
         : matKind === "rock"
         ? rockMat
-        : matKind === "beacon"
-        ? beaconMat
         : wallMat;
 
     const mesh = new THREE.Mesh(geo, mat);
@@ -315,16 +324,9 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     assignWorldLightMapUV(mesh);
     scene.add(mesh);
 
-    if (matKind === "beacon") {
-      const strip = new THREE.Mesh(track(new THREE.BoxGeometry(w * 0.72, 0.05, d * 0.72)), beaconRuneMat);
-      strip.position.set((x0 + x1) * 0.5, y1 + 0.025, (z0 + z1) * 0.5);
-      scene.add(strip);
-    }
-
     return b;
   };
 
-  /** Adds a jagged rock rib arch framing a cave tunnel corridor (matches mountain labyrinth look). */
   const addCaveRibArch = (
     cx: number,
     cz: number,
@@ -336,11 +338,9 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     const ribDepth = 0.42;
     const sideWidth = 0.55;
     if (axis === "z") {
-      // Left & right protruding stone buttresses + craggy overhead lintel
       addBox(cx - halfSpan - sideWidth, 0, cz - ribDepth * 0.5, cx - halfSpan, 4.0, cz + ribDepth * 0.5, 3, false, "rock", 0.14);
       addBox(cx + halfSpan, 0, cz - ribDepth * 0.5, cx + halfSpan + sideWidth, 4.0, cz + ribDepth * 0.5, 3, false, "rock", 0.14);
       addBox(cx - halfSpan - sideWidth, archClearHeight, cz - ribDepth * 0.55, cx + halfSpan + sideWidth, 4.0, cz + ribDepth * 0.55, 3, false, "rock", 0.16);
-      // Angled shoulder bevels inside upper corners
       addBox(cx - halfSpan - 0.1, archClearHeight - 0.55, cz - thickness * 0.5, cx - halfSpan + 0.45, archClearHeight + 0.15, cz + thickness * 0.5, 3, false, "rock", 0.15);
       addBox(cx + halfSpan - 0.45, archClearHeight - 0.55, cz - thickness * 0.5, cx + halfSpan + 0.1, archClearHeight + 0.15, cz + thickness * 0.5, 3, false, "rock", 0.15);
     } else {
@@ -352,7 +352,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     }
   };
 
-  // Floor and Craggy Mountain Ceiling
+  // Floor & Craggy Mountain Ceiling
   addBox(-12, -1, -12, 12, 0, 12, 0, true, "floor", 0);
   addBox(-12, 4, -12, 12, 5, 12, 0, true, "ceiling", 0.12);
 
@@ -367,10 +367,14 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   addBox(0, 0, -3, 12, 4, -2.55, 0, true, "wall", 0.12);
   addBox(3, 0, -12, 3.45, 4, -6, 0, true, "wall", 0.12);
   addBox(-4, 0, 3, -3.55, 4, 12, 0, true, "wall", 0.12);
-
-  // Additional Subterranean Labyrinth Partition (creates deeper twisty mountain passages)
   addBox(3.45, 0, 2.2, 12, 4, 2.65, 0, true, "wall", 0.12);
   addBox(-8.2, 0, -8.5, -7.75, 4, -3, 0, true, "wall", 0.12);
+
+  // Virus Source Containment Chamber Walls (NE corner: x in [6.2, 12], z in [-12, -8.4])
+  // Doorway gap is at x in [7.2, 9.2], z = -8.4
+  addBox(6.0, 0, -12.0, 6.45, 4, -8.2, 0, true, "wall", 0.08);
+  addBox(6.0, 0, -8.6, 7.2, 4, -8.2, 0, true, "wall", 0.06);
+  addBox(9.2, 0, -8.6, 12.0, 4, -8.2, 0, true, "wall", 0.06);
 
   // Jagged Cave Stalagmite Pillars & Fallen Boulder Outcrops
   addBox(-1, 0, -8, 0.2, 4, -6.8, 0, true, "rock", 0.18);
@@ -381,7 +385,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   addBox(8, 0, 8, 9.4, 1.7, 9.4, 0, true, "rock", 0.16);
   addBox(-12, 0, -8, -10, 2.2, -6.4, 0, true, "rock", 0.16);
 
-  // Hypnotic Receding Cave Tunnel Ribs (cleanly framing spawn view and labyrinth passages)
+  // Receding Cave Tunnel Ribs
   for (const cz of [10.4, 8.2, 6.0, 3.8]) {
     addCaveRibArch(0, cz, 2.45, 0.36, "z", 2.7);
   }
@@ -391,54 +395,188 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   for (const cz of [-5.0, -7.2, -9.4]) {
     addCaveRibArch(-3.6, cz, 1.95, 0.36, "z", 2.7);
   }
-  // Cross-corridor rock ribs (East & West cavern tunnels)
   for (const cx of [1.6, 4.1, 9.8]) {
     addCaveRibArch(cx, 0.0, 1.75, 0.36, "x", 2.65);
   }
   for (const cx of [-5.8, -8.8]) {
     addCaveRibArch(cx, 6.8, 1.85, 0.38, "x", 2.75);
   }
-  for (const cz of [-5.4, -8.2]) {
-    addCaveRibArch(7.6, cz, 2.1, 0.38, "z", 2.75);
+  for (const cz of [-5.4, -7.2]) {
+    addCaveRibArch(8.2, cz, 1.8, 0.36, "z", 2.75);
   }
 
   // Carved Stone Threshold Pad at Cave Entrance Spawn (0, 9)
   addBox(-1.5, 0, 7.8, 1.5, 0.08, 10.2, 3, false, "rock", 0.04);
 
-  // Jagged Corner Spore Fissure Outcrops matching VENT_POSITIONS
-  for (const [vx, vy, vz] of VENT_POSITIONS) {
-    const sx = vx < 0 ? -11.95 : 11.15;
-    const sz = vz < 0 ? -11.95 : 11.15;
-    addBox(sx, vy - 0.55, sz, sx + 0.8, vy + 0.55, sz + 0.8, 3, false, "rock", 0.18);
-  }
+  // === HEAVY MAIN DOOR (at x = 8.2, z = -8.4) ===
+  const doorGroup = new THREE.Group();
+  doorGroup.position.set(8.2, 0, -8.4);
+  const frameMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.55,
+      metalness: 0.7,
+    })
+  );
+  const doorMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x475569,
+      roughness: 0.45,
+      metalness: 0.8,
+    })
+  );
+  const doorIndicatorMat = track(new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
 
-  const flowers: FlowerState[] = FLOWER_SPOTS.map((s, i) => {
-    addBox(s.f[0] - 0.8, 0, s.f[1] - 0.8, s.f[0] + 0.8, 0.14, s.f[1] + 0.8, 3, false, "rock", 0.06);
-    const box = addBox(s.f[0] - 0.25, 0, s.f[1] - 0.25, s.f[0] + 0.25, 1.1, s.f[1] + 0.25, 2, true, "flower", 0);
-    const beacon = addBox(s.b[0], 0, s.b[1], s.b[0] + 0.8, 0.85, s.b[1] + 0.8, 1, true, "beacon", 0.06);
-    beacon.flower = i;
+  const lintel = new THREE.Mesh(track(new THREE.BoxGeometry(2.3, 0.35, 0.55)), frameMat);
+  lintel.position.set(0, 2.85, 0);
+  doorGroup.add(lintel);
 
-    const { g, head, pm, light } = createFlowerMesh(s.f[0], s.f[1]);
-    scene.add(g);
+  const indicatorBar = new THREE.Mesh(track(new THREE.BoxGeometry(1.4, 0.12, 0.6)), doorIndicatorMat);
+  indicatorBar.position.set(0, 2.85, 0);
+  doorGroup.add(indicatorBar);
 
-    return {
-      x: s.f[0],
-      z: s.f[1],
-      i,
-      state: 0,
-      hp: 100,
-      bloomT: 0,
-      charge: 0,
-      g,
-      head,
-      pm,
-      light,
-      warned: false,
-      box,
-    };
+  // Sliding heavy door panel (starts slid open to the right, slides to x=0 when locked)
+  const doorPanel = new THREE.Mesh(track(new THREE.BoxGeometry(2.05, 2.7, 0.28)), doorMat);
+  doorPanel.position.set(1.85, 1.35, 0);
+  doorGroup.add(doorPanel);
+
+  const doorStatusLight = new THREE.PointLight(0xf43f5e, 1.8, 6.5, 1.5);
+  doorStatusLight.position.set(0, 2.55, 0.65);
+  doorGroup.add(doorStatusLight);
+  scene.add(doorGroup);
+
+  const mainDoor: MainDoorState = {
+    x: 8.2,
+    z: -8.4,
+    locked: false,
+    lockProgress: 0,
+    mesh: doorGroup,
+    doorPanel,
+    statusLight: doorStatusLight,
+    indicatorMat: doorIndicatorMat,
+  };
+
+  // === VIRUS SOURCE CORE (inside containment chamber behind Main Door) ===
+  const virusCore = new THREE.Mesh(
+    track(new THREE.IcosahedronGeometry(0.62, 1)),
+    track(
+      new THREE.MeshBasicMaterial({
+        color: 0x84cc16,
+        wireframe: false,
+      })
+    )
+  );
+  virusCore.position.set(8.6, 1.35, -10.4);
+  scene.add(virusCore);
+
+  const virusLight = new THREE.PointLight(0x84cc16, 2.6, 8.5, 1.4);
+  virusLight.position.set(8.6, 1.5, -10.4);
+  scene.add(virusLight);
+
+  const virusSource: VirusSourceState = {
+    x: 8.6,
+    z: -10.4,
+    core: virusCore,
+    light: virusLight,
+  };
+
+  // === SURVIVAL LOCKER RIGHT NEXT TO THE MAIN DOOR (x = 5.35, z = -8.4) ===
+  const lockerGroup = new THREE.Group();
+  lockerGroup.position.set(5.35, 0, -8.4);
+  const lockerBodyMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      roughness: 0.45,
+      metalness: 0.75,
+    })
+  );
+  const lockerBody = new THREE.Mesh(track(new THREE.BoxGeometry(0.9, 1.85, 0.7)), lockerBodyMat);
+  lockerBody.position.set(0, 0.925, 0);
+  lockerGroup.add(lockerBody);
+
+  const lockerDoorMesh = new THREE.Mesh(track(new THREE.BoxGeometry(0.84, 1.72, 0.08)), doorMat);
+  lockerDoorMesh.position.set(0, 0.925, 0.36);
+  lockerGroup.add(lockerDoorMesh);
+
+  const lockerIndicatorMat = track(new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+  const lockerBeacon = new THREE.Mesh(track(new THREE.BoxGeometry(0.55, 0.09, 0.1)), lockerIndicatorMat);
+  lockerBeacon.position.set(0, 1.72, 0.38);
+  lockerGroup.add(lockerBeacon);
+
+  const lockerLight = new THREE.PointLight(0x38bdf8, 1.4, 5.0, 1.6);
+  lockerLight.position.set(0, 1.65, 0.75);
+  lockerGroup.add(lockerLight);
+  scene.add(lockerGroup);
+
+  // Add collision box for locker
+  boxes.push({
+    min: [4.9, 0, -8.75],
+    max: [5.8, 1.85, -8.05],
+    t: 5,
+    hits: 0,
+    collide: true,
   });
 
-  // Timed LiDAR Light-Painted Point Cloud (fades back into darkness after PAINT_LIFETIME_SEC)
+  const locker: LockerState = {
+    x: 5.35,
+    z: -8.4,
+    opened: false,
+    openProgress: 0,
+    mesh: lockerGroup,
+    doorMesh: lockerDoorMesh,
+    light: lockerLight,
+    indicatorMat: lockerIndicatorMat,
+  };
+
+  // === PATROLLING INFECTED ALIENS ===
+  const aliens: AlienPatrol[] = [
+    createInfectedAlienMesh(
+      0,
+      -6.5,
+      6.5,
+      [
+        [-9.5, 8.5],
+        [-9.5, 0.5],
+        [-1.8, 0.5],
+        [-1.8, 4.0],
+        [-9.5, 4.0],
+      ],
+      1.65,
+      track
+    ),
+    createInfectedAlienMesh(
+      1,
+      4.5,
+      -0.2,
+      [
+        [9.8, -0.2],
+        [1.5, -0.2],
+        [-1.8, -0.2],
+        [-1.8, -5.5],
+        [-1.8, -0.2],
+      ],
+      1.8,
+      track
+    ),
+    createInfectedAlienMesh(
+      2,
+      -3.5,
+      -6.0,
+      [
+        [-5.8, -5.5],
+        [-5.8, -10.2],
+        [1.2, -10.2],
+        [1.2, -4.8],
+        [6.0, -4.8],
+        [1.2, -4.8],
+      ],
+      1.95,
+      track
+    ),
+  ];
+  aliens.forEach((a) => scene.add(a.mesh));
+
+  // === LIGHT-PAINTING GUN POINT CLOUD (Glowing White Dots) ===
   const pos = new Float32Array(MAX_LIDAR_POINTS * 3);
   const col = new Float32Array(MAX_LIDAR_POINTS * 3);
   const birth = new Float32Array(MAX_LIDAR_POINTS).fill(-1e9);
@@ -465,11 +603,11 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
         uniform float uScale;
         void main() {
           float age = (uNow - aBirth) / 1000.0;
-          float fade = 1.0 - smoothstep(uLifetime * 0.4, uLifetime, age);
+          float fade = 1.0 - smoothstep(uLifetime * 0.75, uLifetime, age);
           vAlpha = (aBirth < -1000.0) ? 0.0 : clamp(fade, 0.0, 1.0);
           vColor = aColor;
           vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-          gl_PointSize = max(1.0, (0.026 * uScale) / max(0.25, -mvPosition.z));
+          gl_PointSize = max(1.5, (0.028 * uScale) / max(0.25, -mvPosition.z));
           gl_Position = projectionMatrix * mvPosition;
         }
       `,
@@ -478,7 +616,9 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
         varying float vAlpha;
         void main() {
           if (vAlpha <= 0.01) discard;
-          gl_FragColor = vec4(vColor, vAlpha * 0.9);
+          vec2 c = gl_PointCoord - vec2(0.5);
+          if (dot(c, c) > 0.25) discard;
+          gl_FragColor = vec4(vColor, vAlpha * 0.95);
         }
       `,
       transparent: true,
@@ -490,7 +630,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   pts.frustumCulled = false;
   scene.add(pts);
 
-  // Ambient Airborne Cave Spores (concentrated in a 12x4x12m volume around the explorer)
+  // Ambient Airborne Cave Spores
   const spPos = new Float32Array(MAX_AMBIENT_SPORES * 3);
   const spCol = new Float32Array(MAX_AMBIENT_SPORES * 3);
   const spPhase = new Float32Array(MAX_AMBIENT_SPORES);
@@ -500,10 +640,9 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     spPos[i * 3 + 1] = 0.25 + Math.random() * 3.45;
     spPos[i * 3 + 2] = Math.random() * 12.0;
     spPhase[i] = Math.random() * Math.PI * 2;
-    spSize[i] = 0.75 + Math.random() * 1.15;
+    spSize[i] = 0.7 + Math.random() * 1.1;
 
-    // Toxic green spore palette (phosphor emerald & mossy lime shades)
-    const shade = 0.7 + Math.random() * 0.3;
+    const shade = 0.65 + Math.random() * 0.35;
     spCol[i * 3] = (0.22 + Math.random() * 0.22) * shade;
     spCol[i * 3 + 1] = (0.82 + Math.random() * 0.16) * shade;
     spCol[i * 3 + 2] = (0.24 + Math.random() * 0.22) * shade;
@@ -539,7 +678,6 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
             cos(uTime * 0.41 + aPhase * 1.3) * 0.6 + uTime * 0.12
           );
           vec3 p = position + drift;
-          // Wrap XZ seamlessly in a 12x12m volume around the explorer's camera
           p.x = mod(p.x - cameraPosition.x + 6.0, 12.0) + cameraPosition.x - 6.0;
           p.z = mod(p.z - cameraPosition.z + 6.0, 12.0) + cameraPosition.z - 6.0;
           vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
@@ -547,9 +685,9 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
           float distFade = 1.0 - smoothstep(4.5, 9.5, dist);
           float nearFade = smoothstep(0.35, 0.75, dist);
           float pulse = 0.78 + 0.22 * sin(uTime * 2.1 + aPhase * 3.0);
-          vAlpha = distFade * nearFade * pulse * (0.72 + 0.24 * uToxicity);
+          vAlpha = distFade * nearFade * pulse * (0.65 + 0.25 * uToxicity);
           vColor = mix(aColor, vec3(0.45, 1.0, 0.48), uToxicity * 0.35);
-          gl_PointSize = clamp((0.16 * aSize * uScale) / dist, 5.0, 44.0);
+          gl_PointSize = clamp((0.15 * aSize * uScale) / dist, 5.0, 42.0);
           gl_Position = projectionMatrix * mvPosition;
         }
       `,
@@ -573,31 +711,6 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   ambientSpores.renderOrder = 4;
   scene.add(ambientSpores);
 
-  // Spore Points (Short-lived viral particles & drifting viral colony wisps)
-  const vpos = new Float32Array(MAX_SPORE_POINTS * 3);
-  const vcol = new Float32Array(MAX_SPORE_POINTS * 3);
-  const vbirth = new Float32Array(MAX_SPORE_POINTS).fill(-1e9);
-  const vgeo = track(new THREE.BufferGeometry());
-  vgeo.setAttribute("position", new THREE.BufferAttribute(vpos, 3));
-  vgeo.setAttribute("color", new THREE.BufferAttribute(vcol, 3));
-
-  const vpts = new THREE.Points(
-    vgeo,
-    track(
-      new THREE.PointsMaterial({
-        size: 0.18,
-        map: sporeTex,
-        vertexColors: true,
-        sizeAttenuation: true,
-        transparent: true,
-        alphaTest: 0.15,
-        depthWrite: false,
-      })
-    )
-  );
-  vpts.frustumCulled = false;
-  scene.add(vpts);
-
   // Hand-Tool Luminous Paint Beams
   const maxBeams = 48;
   const linePos = new Float32Array(maxBeams * 2 * 3);
@@ -619,31 +732,19 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   beamLines.frustumCulled = false;
   scene.add(beamLines);
 
-  // Mate: Pale ethereal sphere floating in from the outer abyss
-  const mate = new THREE.Mesh(
-    track(new THREE.SphereGeometry(0.22, 12, 10)),
-    track(new THREE.MeshBasicMaterial({ color: 0xfff2c8 }))
-  );
-  scene.add(mate);
-  const mateLight = new THREE.PointLight(0xfff2c8, 1.2, 10, 1.5);
-  mate.add(mateLight);
-
   return {
     boxes,
-    flowers,
-    viruses: [],
-    mate,
-    mateLight,
+    mapWalls,
+    mainDoor,
+    locker,
+    virusSource,
+    aliens,
     geo,
     pos,
     col,
     birth,
     pointMat,
     ambientSporeMat,
-    vgeo,
-    vpos,
-    vcol,
-    vbirth,
     beamFX: {
       lineGeo,
       linePos,
@@ -659,11 +760,12 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     lightMapDirty: false,
     headIdx: 0,
     totalCount: 0,
-    vh: 0,
-    lure: 0,
+    energy: 100,
+    isHiddenInDark: true,
+    isSprinting: false,
+    cureApplied: false,
     suitFilter: 100,
     toxicityWarnStage: 0,
-    spawnT: 0,
     now: 0,
     ended: false,
     dispose: () => {

@@ -7,6 +7,8 @@ export interface Intro2DHUDProps {
   signalStrength: number;
   statusBanner: string;
   nearDoorway: boolean;
+  nearShip?: boolean;
+  shipDeparting?: boolean;
   transitioning: boolean;
   onSkipTo3D: () => void;
   onTouchControl?: (control: TouchControlKey, pressed: boolean) => void;
@@ -17,6 +19,8 @@ export function Intro2DHUD({
   signalStrength,
   statusBanner,
   nearDoorway,
+  nearShip = false,
+  shipDeparting = false,
   transitioning,
   onSkipTo3D,
   onTouchControl,
@@ -54,10 +58,10 @@ export function Intro2DHUD({
         <div className="flex items-center gap-2.5 sm:pl-24">
           <div>
             <h1 className="text-[10px] md:text-xs font-bold tracking-wider uppercase arcade-text phosphor-text-glow">
-              PART 1 // SURFACE EXPEDITION: ØRGÄÆ
+              PART 1 // PLANET ØRGÄÆ SURFACE
             </h1>
             <p className="text-[9px] tracking-widest hidden sm:block mt-0.5 text-[#22c55e]/80">
-              ANDROMEDA GAMAE CLUSTER • FOLLOW THE DISTANT LIGHT
+              CROSS THE ROCKY SURFACE TO THE MOUNTAIN CAVE ENTRANCE
             </p>
           </div>
         </div>
@@ -65,7 +69,7 @@ export function Intro2DHUD({
         <div className="flex items-center gap-3 sm:pr-44">
           <div className="flex flex-col items-end gap-1 min-w-[130px] md:min-w-[180px]">
             <div className="flex items-center justify-between w-full text-[9px] font-bold">
-              <span className="text-[#4ade80]">BEACON SIGNAL:</span>
+              <span className="text-[#4ade80]">CAVE ENTRANCE:</span>
               <span className="text-[#86efac]">{distanceMeters}m</span>
             </div>
             <div className="w-full h-2 rounded border overflow-hidden border-[#22c55e]/60 bg-[#010a04]">
@@ -86,10 +90,10 @@ export function Intro2DHUD({
       </div>
 
       {/* NEAR DOORWAY PROMPT */}
-      {nearDoorway && !transitioning && (
+      {nearDoorway && !transitioning && !shipDeparting && (
         <div className="absolute bottom-32 sm:bottom-20 left-0 right-0 z-20 pointer-events-none flex justify-center px-4">
           <div className="px-4 py-2 rounded text-xs font-bold animate-bounce bg-[#031d0c]/95 border-2 border-[#4ade80] text-[#86efac] shadow-[0_0_20px_rgba(74,222,128,0.45)]">
-            WALK INTO THE PORTAL OR PRESS [E] / [A] TO ENTER
+            WALK INTO THE CAVE ENTRANCE OR PRESS [E] / [A] TO ENTER
           </div>
         </div>
       )}

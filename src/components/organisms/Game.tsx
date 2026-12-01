@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { GameHUD, GameModal, HelmetVisorOverlay } from "@/components/molecules";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
-import { buildLidarWorld, FLOWER_NAMES } from "@/lib/lidar3d/level";
+import { buildLidarWorld } from "@/lib/lidar3d/level";
 import {
   animateLidarWorld,
   emitLidarScan,
@@ -12,13 +12,27 @@ import {
   resolvePlayerCollision,
   updateLidarSimulation,
 } from "@/lib/lidar3d/simulation";
-import { LoseReason } from "@/lib/lidar3d/types";
+import { LoseReason, MapWallRect } from "@/lib/lidar3d/types";
 import {
   createExplorerViewmodel,
   PaintMode,
   updateExplorerViewmodel,
 } from "@/lib/lidar3d/viewmodel";
 import { ArcadeAudio } from "@/utils/audio";
+
+export interface CaveMapData {
+  walls: MapWallRect[];
+  playerX: number;
+  playerZ: number;
+  playerYaw: number;
+  doorX: number;
+  doorZ: number;
+  doorLocked: boolean;
+  lockerX: number;
+  lockerZ: number;
+  lockerOpened: boolean;
+  aliens: Array<{ x: number; z: number; alerted: boolean }>;
+}
 
 interface GameProps {
   onReturnToHub: () => void;
@@ -29,24 +43,24 @@ export function Game({ onReturnToHub }: GameProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const [isLocked, setIsLocked] = useState<boolean>(false);
-  const [isHudMenuOpen, setIsHudMenuOpen] = useState<boolean>(false);
+  const [isMapOpen, setIsMapOpen] = useState<boolean>(false);
   const [gameOver, setGameOver] = useState<"win" | "lose" | null>(null);
-  const [loseReason, setLoseReason] = useState<LoseReason>("flowers");
-  const [mappedPoints, setMappedPoints] = useState<number>(0);
-  const [lureProgress, setLureProgress] = useState<number>(0);
+  const [loseReason, setLoseReason] = useState<LoseReason>("virus");
   const [suitFilter, setSuitFilter] = useState<number>(100);
   const [remainingSec, setRemainingSec] = useState<number>(300);
+  const [blurPx, setBlurPx] = useState<number>(0);
+  const [energy, setEnergy] = useState<number>(100);
+  const [isHiddenInDark, setIsHiddenInDark] = useState<boolean>(true);
+  const [doorLocked, setDoorLocked] = useState<boolean>(false);
+  const [cureApplied, setCureApplied] = useState<boolean>(false);
+  const [alertedAliens, setAlertedAliens] = useState<number>(0);
   const [paintMode, setPaintMode] = useState<PaintMode>("idle");
-  const [bloomProgress, setBloomProgress] = useState<number>(0);
-  const [systemMessage, setSystemMessage] = useState<string>("Click viewport to look around & paint lights with your tool");
-  const [promptVisible, setPromptVisible] = useState<boolean>(false);
-  const [activeSporesCount, setActiveSporesCount] = useState<number>(0);
-  const [flowerStatus, setFlowerStatus] = useState<{ name: string; state: number; hp: number }[]>([
-    { name: "Flower A", state: 0, hp: 100 },
-    { name: "Flower B", state: 0, hp: 100 },
-    { name: "Flower C", state: 0, hp: 100 },
-    { name: "Flower D", state: 0, hp: 100 },
-  ]);
+  const [interactProgress, setInteractProgress] = useState<number>(0);
+  const [promptText, setPromptText] = useState<string | null>(null);
+  const [systemMessage, setSystemMessage] = useState<string>(
+    "Click viewport to aim. Spray white light dots [LMB/SPACE], check Map [M], hide in the dark from infected aliens."
+  );
+  const [mapData, setMapData] = useState<CaveMapData | null>(null);
 
   const arcadeInputsRef = useRef<ArcadeInputs | null>(null);
 
@@ -103,37 +117,42 @@ export function Game({ onReturnToHub }: GameProps) {
     const muzzleWorldPos = new THREE.Vector3();
 
     let sayTimeout: ReturnType<typeof setTimeout> | null = null;
-    let latestBloomProgress = 0;
+    let latestInteractProgress = 0;
     let lastUiMode: PaintMode = "idle";
-    let lastUiBloom = 0;
-    let lastUiFilter = 100;
     let lastUiSec = 300;
+    let lastUiEnergy = 100;
+    let uiFrameCount = 0;
     let hasEnteredCave = false;
 
     const callbacks: LidarCallbacks = {
       onMessage: (text) => {
         setSystemMessage(text);
         if (sayTimeout) clearTimeout(sayTimeout);
-        sayTimeout = setTimeout(() => setSystemMessage(""), 3500);
+        sayTimeout = setTimeout(() => setSystemMessage(""), 4200);
       },
       onSelectCue: () => ArcadeAudio.playSelect(),
       onPowerupCue: () => ArcadeAudio.playPowerup(),
-      onSporeBurnCue: () => ArcadeAudio.playEnemyDefeat(),
       onHazardCue: () => ArcadeAudio.playSporeHazard(),
-      onPromptVisible: setPromptVisible,
-      onLureProgress: setLureProgress,
-      onSuitFilter: (percent, sec) => {
-        if (percent !== lastUiFilter) {
-          lastUiFilter = percent;
-          setSuitFilter(percent);
-        }
-        if (sec !== lastUiSec) {
-          lastUiSec = sec;
-          setRemainingSec(sec);
-        }
+      onPromptText: setPromptText,
+      onInteractProgress: (progress) => {
+        latestInteractProgress = progress;
+        setInteractProgress(progress);
       },
-      onBloomProgress: (progress) => {
-        latestBloomProgress = progress;
+      onTelemetry: (t) => {
+        if (t.remainingSec !== lastUiSec) {
+          lastUiSec = t.remainingSec;
+          setRemainingSec(t.remainingSec);
+          setSuitFilter(t.suitFilter);
+          setBlurPx(t.blurPx);
+        }
+        if (t.energy !== lastUiEnergy) {
+          lastUiEnergy = t.energy;
+          setEnergy(t.energy);
+        }
+        setIsHiddenInDark(t.isHiddenInDark);
+        setDoorLocked(t.doorLocked);
+        setCureApplied(t.cureApplied);
+        setAlertedAliens(t.alertedAliens);
       },
       onFinish: (win, reason) => {
         if (!win && reason) setLoseReason(reason);
@@ -146,9 +165,10 @@ export function Game({ onReturnToHub }: GameProps) {
 
     let px = 0;
     let pz = 9;
-    let yaw = Math.PI;
+    let yaw = 0;
     let pitch = 0;
     let scrollImpulse = 0;
+    let exhaustedCooldown = 0;
     const keys: Record<string, boolean> = {};
     const mouse: boolean[] = [false, false, false];
     let isPointerLocked = false;
@@ -195,17 +215,15 @@ export function Game({ onReturnToHub }: GameProps) {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       keys[e.code] = true;
-      if (!e.repeat && (e.code === "KeyM" || e.code === "KeyH")) {
+      if (!e.repeat && (e.code === "KeyM" || e.code === "Tab")) {
+        e.preventDefault();
         ArcadeAudio.playSelect();
-        setIsHudMenuOpen((prev) => !prev);
+        setIsMapOpen((prev) => !prev);
         return;
       }
       if (
         e.key === "Escape" ||
         e.code === "Escape" ||
-        e.key === "b" ||
-        e.key === "B" ||
-        e.code === "KeyB" ||
         e.key === "Backspace" ||
         e.code === "Backspace"
       ) {
@@ -253,13 +271,22 @@ export function Game({ onReturnToHub }: GameProps) {
       const prevPx = px;
       const prevPz = pz;
       let frameMode: PaintMode = "idle";
+      let wantsSprint = Boolean(keys.ShiftLeft || keys.ShiftRight);
+      let isMovingInput = false;
+
+      if (exhaustedCooldown > 0) {
+        exhaustedCooldown = Math.max(0, exhaustedCooldown - dt);
+        wantsSprint = false;
+      }
 
       const arc = arcadeInputsRef.current;
       if (arc && !world.ended) {
         const f = (arc.up ? 1 : 0) - (arc.down ? 1 : 0);
         const s = (arc.right ? 1 : 0) - (arc.left ? 1 : 0);
         if (f !== 0 || s !== 0) {
-          const sp = 3.2 * dt;
+          isMovingInput = true;
+          const canSprint = wantsSprint && world.energy > 2;
+          const sp = (canSprint ? 5.2 : 3.1) * dt;
           [px, pz] = resolvePlayerCollision(
             world.boxes,
             px + (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp,
@@ -277,7 +304,11 @@ export function Game({ onReturnToHub }: GameProps) {
       if (isPointerLocked && !world.ended) {
         const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
         const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-        const sp = 3.2 * dt;
+        if (f !== 0 || s !== 0) {
+          isMovingInput = true;
+        }
+        const canSprint = wantsSprint && isMovingInput && world.energy > 2;
+        const sp = (canSprint ? 5.2 : 3.1) * dt;
 
         px += (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp;
         pz += (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp;
@@ -306,21 +337,42 @@ export function Game({ onReturnToHub }: GameProps) {
         );
       }
 
+      // Running Energy Management
+      const actuallySprinting = wantsSprint && isMovingInput && world.energy > 2 && !world.ended;
+      if (actuallySprinting) {
+        world.energy = Math.max(0, world.energy - 28 * dt);
+        if (world.energy <= 1) {
+          exhaustedCooldown = 1.6;
+        }
+      } else {
+        const regenRate = isMovingInput ? 11 : 20;
+        world.energy = Math.min(100, world.energy + regenRate * dt);
+      }
+
       camera.position.set(px, 1.6, pz);
       camera.rotation.set(pitch, yaw, 0);
 
-      const isHoldingBloom = Boolean(
-        isPointerLocked &&
-          !world.ended &&
-          (keys.KeyE || mouse[1] || (arc && (arc.action1 || arc.action3)))
+      const isHoldingInteract = Boolean(
+        !world.ended &&
+          (keys.KeyE || keys.Enter || mouse[1] || (arc && arc.action1))
       );
       if (isPointerLocked || (arc && (arc.up || arc.down || arc.left || arc.right || arc.action1 || arc.action3 || arc.action4))) {
         hasEnteredCave = true;
       }
       if (hasEnteredCave && !world.ended) {
-        updateLidarSimulation(world, px, pz, dt, isHoldingBloom, callbacks);
+        const isPainting = frameMode === "wide" || frameMode === "focus";
+        updateLidarSimulation(
+          world,
+          px,
+          pz,
+          dt,
+          isHoldingInteract,
+          isPainting,
+          actuallySprinting,
+          callbacks
+        );
       }
-      if (latestBloomProgress > 0.01) {
+      if (latestInteractProgress > 0.01) {
         frameMode = "bloom";
       }
 
@@ -337,7 +389,7 @@ export function Game({ onReturnToHub }: GameProps) {
         pitchVel,
         mode: frameMode,
         aspect: width / Math.max(1, height),
-        bloomProgress: latestBloomProgress,
+        bloomProgress: latestInteractProgress,
         time: ts / 1000,
         dt,
       });
@@ -355,21 +407,23 @@ export function Game({ onReturnToHub }: GameProps) {
         lastUiMode = frameMode;
         setPaintMode(frameMode);
       }
-      const roundedBloom = Math.round(latestBloomProgress * 20) / 20;
-      if (roundedBloom !== lastUiBloom) {
-        lastUiBloom = roundedBloom;
-        setBloomProgress(roundedBloom);
-      }
 
-      setMappedPoints(world.totalCount);
-      setActiveSporesCount(world.viruses.length);
-      setFlowerStatus(
-        world.flowers.map((f) => ({
-          name: FLOWER_NAMES[f.i],
-          state: f.state,
-          hp: Math.max(0, Math.round(f.hp)),
-        }))
-      );
+      uiFrameCount++;
+      if (uiFrameCount % 6 === 0) {
+        setMapData({
+          walls: world.mapWalls,
+          playerX: px,
+          playerZ: pz,
+          playerYaw: yaw,
+          doorX: world.mainDoor.x,
+          doorZ: world.mainDoor.z,
+          doorLocked: world.mainDoor.locked,
+          lockerX: world.locker.x,
+          lockerZ: world.locker.z,
+          lockerOpened: world.locker.opened,
+          aliens: world.aliens.map((a) => ({ x: a.x, z: a.z, alerted: a.alerted })),
+        });
+      }
 
       animateLidarWorld(world, dt);
       renderer.render(scene, camera);
@@ -408,8 +462,7 @@ export function Game({ onReturnToHub }: GameProps) {
     }
   };
 
-  const toxicity = Math.max(0, Math.min(1, (100 - suitFilter) / 100));
-  const caveBlurPx = (1.35 + toxicity * 2.65).toFixed(2);
+  const activeBlur = cureApplied ? 0 : blurPx;
 
   return (
     <div
@@ -420,33 +473,38 @@ export function Game({ onReturnToHub }: GameProps) {
         ref={canvasRef}
         onClick={handleCanvasClick}
         className="absolute inset-0 w-full h-full cursor-crosshair z-0 transition-[filter] duration-300"
-        style={{ filter: `blur(${caveBlurPx}px) contrast(1.05)` }}
+        style={{ filter: `blur(${activeBlur}px) contrast(1.05)` }}
       />
 
       <HelmetVisorOverlay
         mode={paintMode}
         isLocked={isLocked}
-        isMenuOpen={isHudMenuOpen}
-        bloomProgress={bloomProgress}
+        isMapOpen={isMapOpen}
+        interactProgress={interactProgress}
         suitFilter={suitFilter}
+        remainingSec={remainingSec}
+        energy={energy}
+        isHiddenInDark={isHiddenInDark}
+        alertedAliens={alertedAliens}
+        cureApplied={cureApplied}
       />
 
       <GameHUD
-        lureProgress={lureProgress}
         suitFilter={suitFilter}
         remainingSec={remainingSec}
+        energy={energy}
         isLocked={isLocked}
-        isMenuOpen={isHudMenuOpen}
-        onToggleMenu={() => {
+        isMapOpen={isMapOpen}
+        onToggleMap={() => {
           ArcadeAudio.playSelect();
-          setIsHudMenuOpen((prev) => !prev);
+          setIsMapOpen((prev) => !prev);
         }}
         gameOver={gameOver}
         systemMessage={systemMessage}
-        promptVisible={promptVisible}
-        flowerStatus={flowerStatus}
-        activeSporesCount={activeSporesCount}
-        mappedPoints={mappedPoints}
+        promptText={promptText}
+        doorLocked={doorLocked}
+        cureApplied={cureApplied}
+        mapData={mapData}
       />
 
       <GameModal
