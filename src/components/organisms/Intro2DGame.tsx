@@ -200,7 +200,6 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         nearShip={nearShip}
         shipDeparting={shipDeparting}
         transitioning={transitioning}
-        onSkipTo3D={triggerBuildingEntry}
         onTouchControl={handleTouchControl}
       />
 

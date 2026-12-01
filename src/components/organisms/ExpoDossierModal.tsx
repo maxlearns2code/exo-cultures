@@ -19,11 +19,11 @@ export function ExpoDossierModal({
 
   return (
     <div
-      className="absolute inset-0 z-[250] bg-[#010803]/92 flex items-center justify-center p-2 md:p-4 font-mono text-[#bbf7d0] select-none backdrop-blur-sm"
+      className="fixed inset-0 z-[250] bg-[#010803]/95 flex items-center justify-center pt-10 px-0 pb-0 md:absolute md:inset-0 md:bg-[#010803]/92 md:pt-12 md:pb-7 md:px-8 font-mono text-[#bbf7d0] select-none backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="relative w-full h-full phosphor-crt-screen border-2 border-[#4ade80] shadow-[0_0_36px_rgba(34,197,94,0.3)] flex flex-col overflow-hidden"
+        className="relative w-full h-full phosphor-crt-screen border-0 md:border-2 border-[#4ade80] md:shadow-[0_0_36px_rgba(34,197,94,0.3)] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -224,15 +224,15 @@ export function ExpoDossierModal({
                 </div>
 
                 <div className="p-4 bg-[#021208]/90 border-2 border-[#4ade80]/80">
-                  <h4 className="font-bold text-[#4ade80] text-xs uppercase mb-2">Our Playable Game: Planet Ørgäæ (2D Surface → 3D Dark Cave)</h4>
+                  <h4 className="font-bold text-[#4ade80] text-xs uppercase mb-2">Our Playable Game: Planet Ørgäæ (4:3 CRT • 2D Surface → 3D Dark Cave)</h4>
                   <p className="text-xs text-[#bbf7d0]/85 mb-2">
-                    <strong className="text-[#86efac]">Part 1 — Across the Planet Surface (2D Pixel Art):</strong> A father lands his spaceship on planet Ørgäæ under a starry sky. Running and jumping across the rocky ground, he heads toward a tall mountain rock and steps through the cave entrance.
+                    <strong className="text-[#86efac]">Part 1 — Across the Planet Surface (2D Pixel Art):</strong> A father lands his spaceship on planet Ørgäæ under a starry sky. After touchdown, story prompts fade in slowly as you run east across the rocky ground toward a tall mountain rock with a glowing green halo around its cave entrance—or walk back to your ship to automatically launch and abandon the planet.
                   </p>
                   <p className="text-xs text-[#bbf7d0]/85 mb-2">
-                    <strong className="text-[#86efac]">Part 2 — Inside the Dark Cave (First-Person 3D):</strong> Viewed from inside his space helmet with energy and remaining time on screen, he uses a light-painting gun that sprays glowing white dots onto the pitch-black walls and floor to mark his path.
+                    <strong className="text-[#86efac]">Part 2 — Inside the Dark Cave (First-Person 3D):</strong> Viewed from inside his space helmet with energy, stealth status, and remaining time on screen, he uses a light-painting gun that sprays persistent glowing white dots onto the pitch-black walls and floor to mark where he has been.
                   </p>
                   <p className="text-xs text-[#bbf7d0]/85">
-                    Having breathed in the virus, you have 5 minutes as your vision grows blurrier. Check the cave map, manage running energy, and hide in the dark from patrolling infected aliens—then lock the heavy main door at the virus source and open the locker beside it for the cure and a letter from your twin sons.
+                    Having breathed in the virus, you have 5 minutes as your vision grows progressively blurrier. Check the Cave Survey Map ([M]), manage your running energy ([Shift]), and hide in the dark whenever infected aliens patrol nearby—then lock the heavy main door at the virus source and open the locker beside it for the cure (clearing your vision) and a letter from your twin sons.
                   </p>
                 </div>
               </div>

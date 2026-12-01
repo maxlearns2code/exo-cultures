@@ -11,7 +11,6 @@ export interface Intro2DHUDProps {
   nearShip?: boolean;
   shipDeparting?: boolean;
   transitioning: boolean;
-  onSkipTo3D: () => void;
   onTouchControl?: (control: TouchControlKey, pressed: boolean) => void;
 }
 
@@ -21,10 +20,7 @@ export function Intro2DHUD({
   statusBanner,
   statusLines = [],
   nearDoorway,
-  nearShip = false,
-  shipDeparting = false,
   transitioning,
-  onSkipTo3D,
   onTouchControl,
 }: Intro2DHUDProps) {
   const [hasTouch, setHasTouch] = useState(false);
@@ -158,18 +154,11 @@ export function Intro2DHUD({
       {/* BOTTOM HUD */}
       <div className="relative z-20 p-2.5 backdrop-blur-sm flex flex-wrap items-center justify-between gap-2 text-[9px] md:text-[10px] bg-[#021207]/85 border-t border-[#22c55e]/50">
         <span className="hidden sm:inline font-bold text-[#86efac]/90">
-          [A/D / ←→]: RUN • [SHIFT]: SPRINT • [E]: ENTER • [ESC]: MENU
+          [A/D / ←→]: RUN • [SHIFT]: SPRINT • [ESC]: MENU
         </span>
         <span className="sm:hidden font-bold text-[#86efac]/90">
-          TOUCH PAD TO MOVE &amp; JUMP
+          TOUCH PAD TO MOVE
         </span>
-
-        <button
-          onClick={onSkipTo3D}
-          className="px-2.5 py-1 border border-[#22c55e]/70 bg-[#031d0c] hover:bg-[#4ade80] hover:text-[#021206] text-[#86efac] font-bold transition-colors cursor-pointer"
-        >
-          [SKIP TO 3D LIDAR →]
-        </button>
       </div>
     </>
   );

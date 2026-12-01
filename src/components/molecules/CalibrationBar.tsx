@@ -26,7 +26,7 @@ export function CalibrationBar({
     "bg-[#021509]/85 hover:bg-[#4ade80] hover:text-[#021206] text-[#4ade80] border-[#22c55e]/60 shadow-[0_0_10px_rgba(34,197,94,0.2)]";
 
   return (
-    <div className="absolute top-2 right-2 z-[300] flex items-center gap-1.5 font-mono select-none">
+    <div className="fixed md:absolute top-2 right-2 z-[300] flex items-center gap-1.5 font-mono select-none">
       {/* Gamepad status indicator */}
       {hasGamepad && (
         <div className="hidden sm:flex items-center gap-1 px-2 py-0.5 text-[9px] border font-bold uppercase bg-[#021509]/85 border-[#22c55e]/60 text-[#4ade80]">
