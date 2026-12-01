@@ -38,7 +38,6 @@ export interface Intro2DAssets {
 export interface Intro2DInput {
   moveLeft: boolean;
   moveRight: boolean;
-  jump: boolean;
   sprint: boolean;
   interact: boolean;
 }

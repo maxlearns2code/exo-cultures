@@ -225,12 +225,6 @@ export function stepIntro2D(
       else state.vx -= Math.sign(state.vx) * friction * dt;
     }
 
-    if (input.jump && state.grounded) {
-      state.vy = -420;
-      state.grounded = false;
-      spawnBurst(state.motes, state.px, GROUND_Y, "#64748b", 5);
-    }
-
     state.vy += 1180 * dt;
     state.px += state.vx * dt;
     state.py += state.vy * dt;
@@ -332,16 +326,12 @@ export function stepIntro2D(
     if (state.shipDeparting) {
       statusLines = ["SPACESHIP LAUNCHING // LEAVING PLANET ØRGÄÆ..."];
     } else if (state.landingPhase === "landed") {
-      if (state.px > 950) {
-        statusLines = ["MOUNTAIN CAVE ENTRANCE AHEAD — STEP INSIDE."];
-      } else {
-        statusLines.push("YOU LANDED ON PLANET ØRGÄÆ.");
-        if (state.landedElapsed >= 2.0) {
-          statusLines.push("A DANGEROUS VIRUS IS SPREADING INSIDE THE MOUNTAIN.");
-        }
-        if (state.landedElapsed >= 4.2) {
-          statusLines.push("RUN EAST [A/D] AND JUMP [SPACE] TO REACH THE CAVE ENTRANCE.");
-        }
+      statusLines.push("YOU LANDED ON PLANET ØRGÄÆ.");
+      if (state.landedElapsed >= 2.0) {
+        statusLines.push("A DANGEROUS VIRUS IS SPREADING INSIDE THE MOUNTAIN.");
+      }
+      if (state.landedElapsed >= 4.2) {
+        statusLines.push("RUN EAST TO REACH THE CAVE ENTRANCE.");
       }
       statusBanner = statusLines[statusLines.length - 1];
     }

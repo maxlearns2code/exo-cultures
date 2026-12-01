@@ -22,7 +22,6 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
   const touchControlsRef = useRef<Record<TouchControlKey, boolean>>({
     moveLeft: false,
     moveRight: false,
-    jump: false,
     interact: false,
   });
   const enteredRef = useRef<boolean>(false);
@@ -125,7 +124,6 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         {
           moveLeft: Boolean(keys.KeyA || keys.ArrowLeft || arc?.left || touch.moveLeft),
           moveRight: Boolean(keys.KeyD || keys.ArrowRight || arc?.right || touch.moveRight),
-          jump: Boolean(keys.Space || keys.KeyW || keys.ArrowUp || arc?.action1 || touch.jump),
           sprint: Boolean(keys.ShiftLeft || keys.ShiftRight || arc?.action3),
           interact: Boolean(keys.KeyE || keys.Enter || arc?.action1 || touch.interact),
         },
