@@ -19,11 +19,11 @@ export function ExpoDossierModal({
 
   return (
     <div
-      className="fixed inset-0 z-[250] bg-[#010803]/92 flex items-center justify-center pt-12 pb-4 px-3 md:pt-14 md:pb-6 md:px-6 font-mono text-[#bbf7d0] select-none backdrop-blur-sm"
+      className="absolute inset-0 z-[250] bg-[#010803]/92 flex items-center justify-center p-2 md:p-4 font-mono text-[#bbf7d0] select-none backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-4xl h-[82vh] phosphor-crt-screen border-2 border-[#4ade80] shadow-[0_0_36px_rgba(34,197,94,0.3)] flex flex-col overflow-hidden"
+        className="relative w-full h-full phosphor-crt-screen border-2 border-[#4ade80] shadow-[0_0_36px_rgba(34,197,94,0.3)] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
