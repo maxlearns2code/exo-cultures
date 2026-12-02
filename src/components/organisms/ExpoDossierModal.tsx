@@ -246,21 +246,28 @@ export function ExpoDossierModal({
                   <div className="p-3 bg-[#0a0c0c] border border-[#e9ecea]/25">
                     <div className="font-bold text-[#e9ecea] mb-1 uppercase">3. Digital Game Software</div>
                     <p className="text-[#d4d8d6]/80">
-                      Custom Next.js 15, HTML5 Canvas 2D, and Three.js 3D WebGL experience running at 60 FPS with first-person light-painted point clouds and procedural Web Audio.
+                      Custom Next.js 15, HTML5 Canvas 2D, and Three.js 3D WebGL experiences running at 60 FPS with LiDAR point-cloud rendering and a local Web Audio <code className="text-white">AudioBuffer</code> engine.
                     </p>
                   </div>
                 </div>
 
-                <div className="p-4 bg-[#0a0c0c] border-2 border-[#e9ecea]/60">
-                  <h4 className="font-bold text-[#e9ecea] text-xs uppercase mb-2">Our Playable Game: Planet Ørgäæ (4:3 CRT • 2D Surface → 3D Dark Cave)</h4>
-                  <p className="text-xs text-[#d4d8d6]/85 mb-2">
-                    <strong className="text-white">Part 1 — Across the Planet Surface (2D Pixel Art):</strong> A father lands his spaceship on planet Ørgäæ under a starry sky. After touchdown, story prompts fade in slowly as you run east across the rocky ground toward a tall mountain rock with a glowing halo around its cave entrance—or walk back to your ship to automatically launch and abandon the planet.
-                  </p>
-                  <p className="text-xs text-[#d4d8d6]/85 mb-2">
-                    <strong className="text-white">Part 2 — Inside the Dark Cave (First-Person 3D):</strong> Viewed from inside his space helmet with energy, stealth status, and remaining time on screen, he uses a light-painting gun that sprays persistent glowing white dots onto the pitch-black walls and floor to mark where he has been.
+                <div className="p-4 bg-[#0a0c0c] border-2 border-[#e9ecea]/60 space-y-2">
+                  <h4 className="font-bold text-[#e9ecea] text-xs uppercase">Playable Game 1: SIGNAL (2D Monochrome LiDAR &amp; Stealth Horror)</h4>
+                  <p className="text-xs text-[#d4d8d6]/85">
+                    <strong className="text-white">Across the Forest &amp; Into the Tower:</strong> Following a distress transmission from his twin sons Kai and Leo, a father crosses a misty alien forest into a pitch-black subterranean tower. Using a handheld LiDAR scanner (<code className="text-white">[F]</code> / Mouse) and 360° sonar pulse (<code className="text-white">[Q]</code>), he maps walls, hazards, and patrolling entities in real time.
                   </p>
                   <p className="text-xs text-[#d4d8d6]/85">
-                    Having breathed in the virus, you have 5 minutes as your vision grows progressively blurrier. Check the Cave Survey Map ([M]), manage your running energy ([Shift]), and hide in the dark whenever infected aliens patrol nearby—then lock the heavy main door at the virus source and open the locker beside it for the cure (clearing your vision) and a letter from your twin sons.
+                    <strong className="text-white">Stealth, Recordings &amp; The Portal:</strong> Collect all 6 audio logs, hide in dark alcoves (<code className="text-white">[E]</code>) when the tall ones hear your scanner, solve the sequence levers to unlock the deeper chambers, and awaken the three nodes to fold open the light portal.
+                  </p>
+                </div>
+
+                <div className="p-4 bg-[#0a0c0c] border border-[#e9ecea]/35 space-y-2">
+                  <h4 className="font-bold text-[#e9ecea] text-xs uppercase">Playable Game 2: EXPEDITION (4:3 CRT • 2D Surface → 3D Dark Cave)</h4>
+                  <p className="text-xs text-[#d4d8d6]/85">
+                    <strong className="text-white">Part 1 — Across the Planet Surface (2D Pixel Art):</strong> A father lands his spaceship on planet Ørgäæ under a starry sky. Story prompts fade in as you run east toward the mountain cave entrance—or walk back to your ship to launch and abandon the planet.
+                  </p>
+                  <p className="text-xs text-[#d4d8d6]/85">
+                    <strong className="text-white">Part 2 — Inside the Dark Cave (First-Person 3D):</strong> Viewed from inside his space helmet, he uses a light-painting gun that sprays persistent glowing white dots onto pitch-black walls. Check the Cave Survey Map (<code className="text-white">[M]</code>), manage sprint energy (<code className="text-white">[Shift]</code>), hide from patrolling infected aliens, lock the main door at the virus source, and open the locker for the cure and letter.
                   </p>
                 </div>
               </div>
@@ -298,10 +305,10 @@ export function ExpoDossierModal({
                 </div>
 
                 <div className="p-3 bg-[#0a0c0c] border-l-2 border-[#e9ecea]">
-                  <div className="font-bold text-[#e9ecea] text-xs uppercase mb-1">Why Next.js, Three.js 3D &amp; Procedural Web Audio?</div>
+                  <div className="font-bold text-[#e9ecea] text-xs uppercase mb-1">Why Next.js, Three.js 3D &amp; Local Web Audio?</div>
                   <p className="text-xs text-[#d4d8d6]/85">
                     Universal portability: the same codebase powers the physical arcade machine offline AND the public web exhibition on Vercel.
-                    Three.js provides high-performance 220,000-point dynamic buffer geometries, while procedural Web Audio guarantees 100% offline audio with zero audio file load lag.
+                    Three.js provides high-performance 220,000-point dynamic buffer geometries, while pre-decoded local Web Audio <code className="text-white">AudioBuffer</code> loops and Foley SFX guarantee 100% offline playback with zero latency.
                   </p>
                 </div>
               </div>
