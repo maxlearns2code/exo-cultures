@@ -80,7 +80,7 @@ export function HelmetVisorOverlay({
 
       {/* Pixel-Art Explorer Helmet Frame Asset */}
       <img
-        src="/assets/lidar3d/helmet-interior.png"
+        src="/assets/expedition/lidar3d/helmet-interior.png"
         alt=""
         draggable={false}
         className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"

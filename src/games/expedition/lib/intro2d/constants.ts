@@ -9,10 +9,10 @@ export const SHIP_DRAW_HEIGHT = 162;
 export const BUILDING_DRAW_HEIGHT = 408;
 
 export const INTRO_2D_ASSET_PATHS = {
-  sky: "/assets/intro-2d/bg-sky.png",
-  ridges: "/assets/intro-2d/bg-ridges.png",
-  ground: "/assets/intro-2d/fg-ground.png",
-  ship: "/assets/intro-2d/spaceship.png",
-  building: "/assets/intro-2d/alien-building.png",
-  explorer: "/assets/intro-2d/human-explorer.png",
+  sky: "/assets/expedition/intro-2d/bg-sky.png",
+  ridges: "/assets/expedition/intro-2d/bg-ridges.png",
+  ground: "/assets/expedition/intro-2d/fg-ground.png",
+  ship: "/assets/expedition/intro-2d/spaceship.png",
+  building: "/assets/expedition/intro-2d/alien-building.png",
+  explorer: "/assets/expedition/intro-2d/human-explorer.png",
 } as const;

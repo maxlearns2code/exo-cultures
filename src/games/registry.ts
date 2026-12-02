@@ -1,5 +1,5 @@
 import { ExpeditionGame } from "./expedition";
-import { SignalGame } from "./game-two";
+import { SignalGame } from "./signal";
 import type { GameDefinition } from "./types";
 
 export const GAMES: GameDefinition[] = [
