@@ -15,6 +15,7 @@ export const GAMES: GameDefinition[] = [
     title: "SIGNAL",
     buttonLabel: "GAME 2",
     subtitle: "2D LiDAR & Stealth Horror",
+    theme: "monochrome",
     component: SignalGame,
   },
 ];

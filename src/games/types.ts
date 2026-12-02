@@ -10,5 +10,6 @@ export interface GameDefinition {
   title: string;
   buttonLabel: string;
   subtitle?: string;
+  theme?: "phosphor" | "monochrome";
   component: ComponentType<GameEntryProps>;
 }

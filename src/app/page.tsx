@@ -241,6 +241,7 @@ export default function ArcadeLauncherHub() {
       fxMode={fxMode}
       onToggleFX={handleToggleFX}
       activeFXType={activeFXType}
+      theme={activeGame?.theme ?? "phosphor"}
       onClose={isDossierOpen ? () => setIsDossierOpen(false) : activeGameId !== null ? returnToWelcome : undefined}
     >
       {/* Dossier Modal Overlay (Organism) */}
