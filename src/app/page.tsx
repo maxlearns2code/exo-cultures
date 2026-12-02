@@ -5,7 +5,6 @@ import {
   CRTOverlay,
   ExpoDossierModal,
   WelcomeHero,
-  AttractionFXMode,
 } from "@/components";
 import { GAMES, getGameById } from "@/games/registry";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
@@ -20,9 +19,7 @@ export default function ArcadeLauncherHub() {
   const [sessionKey, setSessionKey] = useState<number>(0);
   const [isDossierOpen, setIsDossierOpen] = useState<boolean>(false);
 
-  // Attraction Eye-Catcher FX Mode ("dual" | "flash" | "glitch" | "off")
-  const [fxMode, setFxMode] = useState<AttractionFXMode>("dual");
-  const [activeFXType, setActiveFXType] = useState<"flash" | "glitch" | null>(null);
+  const [activeFXType, setActiveFXType] = useState<"glitch" | null>(null);
   const [displayTitle, setDisplayTitle] = useState<string>("EXO-CULTURES");
 
   const lastEyeCatcherRef = useRef<number>(Date.now());
@@ -76,68 +73,26 @@ export default function ArcadeLauncherHub() {
     onActivity: handleUserActivity,
   });
 
-  // Trigger Eye-Catcher Animation
-  const triggerFX = useCallback((mode: AttractionFXMode) => {
-    if (mode === "off") return;
+  // Trigger Eye-Catcher Glitch Animation
+  const triggerFX = useCallback(() => {
+    setActiveFXType("glitch");
 
-    if (mode === "flash") {
-      setActiveFXType("flash");
-      setTimeout(() => setActiveFXType(null), 380);
-      return;
-    }
+    let count = 0;
+    const interval = setInterval(() => {
+      count++;
+      const scrambled = "EXO-CULTURES"
+        .split("")
+        .map((char) => (char === "-" ? "-" : ALIEN_GLYPHS[Math.floor(Math.random() * ALIEN_GLYPHS.length)]))
+        .join("");
+      setDisplayTitle(scrambled);
 
-    if (mode === "glitch") {
-      setActiveFXType("glitch");
-
-      let count = 0;
-      const interval = setInterval(() => {
-        count++;
-        const scrambled = "EXO-CULTURES"
-          .split("")
-          .map((char) => (char === "-" ? "-" : ALIEN_GLYPHS[Math.floor(Math.random() * ALIEN_GLYPHS.length)]))
-          .join("");
-        setDisplayTitle(scrambled);
-
-        if (count >= 10) {
-          clearInterval(interval);
-          setDisplayTitle("EXO-CULTURES");
-          setActiveFXType(null);
-        }
-      }, 75);
-      return;
-    }
-
-    if (mode === "dual") {
-      setActiveFXType("glitch");
-
-      let count = 0;
-      const interval = setInterval(() => {
-        count++;
-        const scrambled = "EXO-CULTURES"
-          .split("")
-          .map((char) => (char === "-" ? "-" : ALIEN_GLYPHS[Math.floor(Math.random() * ALIEN_GLYPHS.length)]))
-          .join("");
-        setDisplayTitle(scrambled);
-
-        if (count >= 8) {
-          clearInterval(interval);
-          setDisplayTitle("EXO-CULTURES");
-          setActiveFXType("flash");
-          setTimeout(() => setActiveFXType(null), 380);
-        }
-      }, 75);
-    }
+      if (count >= 10) {
+        clearInterval(interval);
+        setDisplayTitle("EXO-CULTURES");
+        setActiveFXType(null);
+      }
+    }, 75);
   }, []);
-
-  // Top Calibration Button: Switch between Flash, Glitch, Dual, and Off modes
-  const handleToggleFX = useCallback(() => {
-    setFxMode((prev) => {
-      const modes: AttractionFXMode[] = ["dual", "flash", "glitch", "off"];
-      const nextMode = modes[(modes.indexOf(prev) + 1) % modes.length];
-      setTimeout(() => triggerFX(nextMode), 60);
-      return nextMode;
-    });
-  }, [triggerFX]);
 
   const handleInputs = useCallback(
     (currentInputs: ArcadeInputs) => {
@@ -197,29 +152,29 @@ export default function ArcadeLauncherHub() {
           }
         }
         if (currentInputs.action3 && (!prev || !prev.action3)) {
-          triggerFX(fxMode);
+          triggerFX();
         }
       }
     },
-    [activeGameId, fxMode, isDossierOpen, launchGame, registerActivity, returnToWelcome, triggerFX]
+    [activeGameId, isDossierOpen, launchGame, registerActivity, returnToWelcome, triggerFX]
   );
 
   const { exitHoldProgress, hasGamepad } = useArcadeInput(handleInputs, returnToWelcome);
 
   // Periodic Eye-Catcher
   useEffect(() => {
-    if (activeGameId !== null || isDossierOpen || fxMode === "off") return;
+    if (activeGameId !== null || isDossierOpen) return;
 
     const interval = setInterval(() => {
       const idleTime = Date.now() - lastEyeCatcherRef.current;
       if (idleTime >= 18000) {
-        triggerFX(fxMode);
+        triggerFX();
         lastEyeCatcherRef.current = Date.now();
       }
     }, 4000);
 
     return () => clearInterval(interval);
-  }, [activeGameId, fxMode, isDossierOpen, triggerFX]);
+  }, [activeGameId, isDossierOpen, triggerFX]);
 
   const ActiveGameComponent = activeGame?.component;
 
@@ -227,8 +182,6 @@ export default function ArcadeLauncherHub() {
     <CRTOverlay
       exitHoldProgress={exitHoldProgress}
       hasGamepad={hasGamepad}
-      fxMode={fxMode}
-      onToggleFX={handleToggleFX}
       activeFXType={activeFXType}
       theme={activeGame?.theme ?? "phosphor"}
       onClose={isDossierOpen ? () => setIsDossierOpen(false) : activeGameId !== null ? returnToWelcome : undefined}

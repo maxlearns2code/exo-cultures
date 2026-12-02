@@ -1,17 +1,13 @@
 "use client";
 
 import React from "react";
-import { CalibrationBar, AttractionFXMode } from "@/components/molecules/CalibrationBar";
+import { CalibrationBar } from "@/components/molecules/CalibrationBar";
 import { ExitHoldProgress } from "@/components/molecules/ExitHoldProgress";
 import { CRTEffects } from "@/components/atoms/CRTEffects";
-
-export type { AttractionFXMode };
 
 interface CRTOverlayProps {
   exitHoldProgress?: number;
   hasGamepad?: boolean;
-  fxMode?: AttractionFXMode;
-  onToggleFX?: () => void;
   activeFXType?: "flash" | "glitch" | null;
   onClose?: () => void;
   theme?: "phosphor" | "monochrome";
@@ -21,8 +17,6 @@ interface CRTOverlayProps {
 export function CRTOverlay({
   exitHoldProgress = 0,
   hasGamepad = false,
-  fxMode,
-  onToggleFX,
   activeFXType = null,
   onClose,
   theme = "phosphor",
@@ -70,13 +64,8 @@ export function CRTOverlay({
           </div>
         )}
 
-        {/* Top-Right Quick Calibration: Attraction FX + Sound */}
-        <CalibrationBar
-          hasGamepad={hasGamepad}
-          fxMode={fxMode}
-          onToggleFX={onToggleFX}
-          theme={theme}
-        />
+        {/* Top-Right Quick Calibration: Gamepad indicator */}
+        <CalibrationBar hasGamepad={hasGamepad} theme={theme} />
       </div>
     </div>
   );
