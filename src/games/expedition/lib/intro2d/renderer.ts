@@ -220,7 +220,7 @@ export function renderIntro2D(
   ) {
     const ew = assets.explorer.naturalWidth / 5;
     const eh = assets.explorer.naturalHeight;
-    const drawEH = 92;
+    const drawEH = 76;
     const drawEW = Math.round((ew / eh) * drawEH);
 
     let frameIdx = 0;
@@ -240,7 +240,7 @@ export function renderIntro2D(
 
     ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
     ctx.beginPath();
-    ctx.ellipse(0, 1, 16, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 1, 13, 3.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.drawImage(
