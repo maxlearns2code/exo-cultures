@@ -11,8 +11,6 @@ import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
 import { useIdleTimeout } from "@/hooks/useIdleTimeout";
 import { ArcadeAudio } from "@/utils/audio";
 
-const ALIEN_GLYPHS = ["⍙", "⟒", "⌰", "☊", "⍜", "⋔", "⎎", "⏁", "⊑", "⌇", "▲", "◈", "⬡", "☵", "☲", "0x45", "0x58", "0x4F"];
-
 export default function ArcadeLauncherHub() {
   // Active game ID: null = Welcome Hero screen, otherwise renders the matching game module
   const [activeGameId, setActiveGameId] = useState<string | null>(null);
@@ -20,7 +18,6 @@ export default function ArcadeLauncherHub() {
   const [isDossierOpen, setIsDossierOpen] = useState<boolean>(false);
 
   const [activeFXType, setActiveFXType] = useState<"glitch" | null>(null);
-  const [displayTitle, setDisplayTitle] = useState<string>("EXO-CULTURES");
 
   const lastEyeCatcherRef = useRef<number>(Date.now());
   const prevInputsRef = useRef<ArcadeInputs | null>(null);
@@ -76,22 +73,7 @@ export default function ArcadeLauncherHub() {
   // Trigger Eye-Catcher Glitch Animation
   const triggerFX = useCallback(() => {
     setActiveFXType("glitch");
-
-    let count = 0;
-    const interval = setInterval(() => {
-      count++;
-      const scrambled = "EXO-CULTURES"
-        .split("")
-        .map((char) => (char === "-" ? "-" : ALIEN_GLYPHS[Math.floor(Math.random() * ALIEN_GLYPHS.length)]))
-        .join("");
-      setDisplayTitle(scrambled);
-
-      if (count >= 10) {
-        clearInterval(interval);
-        setDisplayTitle("EXO-CULTURES");
-        setActiveFXType(null);
-      }
-    }, 75);
+    setTimeout(() => setActiveFXType(null), 750);
   }, []);
 
   const handleInputs = useCallback(
@@ -202,7 +184,6 @@ export default function ArcadeLauncherHub() {
       ) : (
         /* Exhibition Presentation Welcome Hero (Organism) */
         <WelcomeHero
-          displayTitle={displayTitle}
           isActive={!isDossierOpen}
           games={GAMES}
           onSelectGame={launchGame}

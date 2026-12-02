@@ -1,5 +1,3 @@
-import { ArcadeAudio } from "@/utils/audio";
-
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
 const AUDIO_PATHS = {
@@ -152,7 +150,6 @@ export class SignalAudio {
     opts?: { rate?: number; offset?: number; dur?: number }
   ): void {
     if (!this.ac || !this.master || !this.live()) return;
-    if (ArcadeAudio.isMuted()) return;
     const buf = this.buffers.get(key);
     if (!buf) return;
     const t0 = this.ac.currentTime;
@@ -181,8 +178,7 @@ export class SignalAudio {
   }
 
   updateMix(mix: SignalMixState): void {
-    if (!this.ac || !this.master || !this.live()) return;
-    this.master.gain.setTargetAtTime(ArcadeAudio.isMuted() ? 0 : 0.55, this.ac.currentTime, 0.05);
+    if (!this.live()) return;
     this.setLoopGain("outsideAmbiance", mix.outsideAmbiance, 0.45);
     this.setLoopGain("insideAmbiance", mix.insideAmbiance, 0.45);
     this.setLoopGain("longerSong", mix.longerSong, 0.8);

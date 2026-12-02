@@ -25,19 +25,19 @@ export function CRTOverlay({
   const isMono = theme === "monochrome";
 
   return (
-    <div className="crt-viewport bg-black">
+    <div className={`crt-viewport transition-colors duration-200 ${isMono ? "bg-black" : "phosphor-crt-screen"}`}>
+      {/* Subtle CRT Edge Vignette Overlay across full viewport */}
+      {!isMono && <div className="absolute inset-0 phosphor-crt-scanlines pointer-events-none z-[150]" />}
+
       {/* Full-Screen Responsive CRT Display Box */}
       <div
         className={`crt-aspect-box relative transition-colors duration-200 ${
-          isMono ? "bg-black text-[#e9ecea]" : "phosphor-crt-screen text-[#4ade80]"
+          isMono ? "bg-black text-[#e9ecea]" : "!bg-transparent text-[#4ade80]"
         } ${activeFXType === "flash" ? "fx-phosphor-flash" : ""} ${
           activeFXType === "glitch" ? "fx-cryo-glitch" : ""
         }`}
       >
         {!isMono && <CRTEffects activeFXType={activeFXType} />}
-
-        {/* Subtle CRT Edge Vignette Overlay (no horizontal scanlines) */}
-        {!isMono && <div className="absolute inset-0 phosphor-crt-scanlines pointer-events-none z-[150]" />}
 
         {/* Main Content inside Safe-Zone */}
         <div className={`crt-safe-zone bg-transparent ${isMono ? "text-[#e9ecea]" : "text-[#4ade80]"}`}>
