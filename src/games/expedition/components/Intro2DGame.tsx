@@ -224,7 +224,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         touchControlsRef.current.moveLeft = false;
         touchControlsRef.current.moveRight = false;
       }}
-      className="relative w-full h-full select-none overflow-hidden font-mono flex flex-col justify-between bg-[#080a0d] text-[#4ade80] touch-none"
+      className="relative w-full h-full select-none overflow-hidden font-mono flex flex-col justify-between bg-[#080a0d] text-[#e9ecea] touch-none"
     >
       <canvas
         ref={canvasRef}
@@ -241,37 +241,36 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
       />
 
       {abandonedPlanet && (
-        <div className="absolute inset-0 z-50 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-6 text-center select-none font-mono bg-[#010803]/92">
-          <div className="relative w-full max-w-md p-6 text-center overflow-hidden phosphor-crt-screen border-2 border-[#4ade80] shadow-[0_0_32px_rgba(74,222,128,0.3)]">
-            <div className="absolute inset-0 phosphor-crt-scanlines pointer-events-none opacity-45" />
+        <div className="absolute inset-0 z-50 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-6 text-center select-none font-mono bg-black/92">
+          <div className="relative w-full max-w-md p-6 text-center overflow-hidden bg-[#050606] border-2 border-[#e9ecea]/80 shadow-[0_0_32px_rgba(233,236,234,0.18)]">
             <div className="relative z-10">
-              <h2 className="text-sm md:text-base font-bold mb-6 uppercase tracking-wider leading-loose arcade-text phosphor-text-glow flex flex-col gap-1">
+              <h2 className="text-sm md:text-base font-bold mb-6 uppercase tracking-wider leading-loose arcade-text text-[#e9ecea] flex flex-col gap-1">
                 <span>YOU SURVIVED.</span>
                 <span>THE PLANET DIDN&apos;T.</span>
                 <span>ENJOY THE PANCAKES.</span>
               </h2>
               <div className="flex flex-col sm:flex-row gap-3 w-full mt-4">
                 <ArcadeButton
-                  variant="phosphor-secondary"
+                  variant="mono-secondary"
                   size="md"
                   onClick={safeReturnToHub}
                   onMouseEnter={() => setDepartSelectedIndex(0)}
                   className={`flex-1 py-2.5 arcade-text text-[10px] ${
                     departSelectedIndex === 0
-                      ? "ring-2 ring-[#86efac] ring-offset-2 ring-offset-[#021206]"
+                      ? "ring-2 ring-[#b9bfbc] ring-offset-2 ring-offset-[#050606]"
                       : ""
                   }`}
                 >
                   <span>X CLOSE</span>
                 </ArcadeButton>
                 <ArcadeButton
-                  variant="phosphor-primary"
+                  variant="mono-primary"
                   size="md"
                   onClick={handleRestart}
                   onMouseEnter={() => setDepartSelectedIndex(1)}
                   className={`flex-1 py-2.5 arcade-text text-[10px] ${
                     departSelectedIndex === 1
-                      ? "ring-2 ring-[#bbf7d0] ring-offset-2 ring-offset-[#021206]"
+                      ? "ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#050606]"
                       : ""
                   }`}
                 >

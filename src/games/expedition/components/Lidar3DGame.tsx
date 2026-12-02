@@ -575,7 +575,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full select-none overflow-hidden font-mono flex flex-col justify-between bg-[#010803] text-[#4ade80]"
+      className="relative w-full h-full select-none overflow-hidden font-mono flex flex-col justify-between bg-[#050606] text-[#e9ecea]"
     >
       <canvas
         ref={canvasRef}

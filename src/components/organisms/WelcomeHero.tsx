@@ -39,12 +39,12 @@ export function WelcomeHero({
           {games.map((game, idx) => (
             <ArcadeButton
               key={game.id}
-              variant="phosphor-primary"
+              variant="mono-primary"
               size="lg"
               onClick={() => onSelectGame(game.id)}
               onMouseEnter={() => setSelectedIndex(idx)}
               className={`w-full py-3.5 arcade-text text-[11px] sm:text-xs tracking-wider ${
-                selectedIndex === idx ? "ring-2 ring-[#bbf7d0] ring-offset-2 ring-offset-[#021206]" : ""
+                selectedIndex === idx ? "ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#050606]" : ""
               }`}
             >
               <span>{game.buttonLabel}</span>
@@ -52,12 +52,12 @@ export function WelcomeHero({
           ))}
 
           <ArcadeButton
-            variant="phosphor-secondary"
+            variant="mono-secondary"
             size="lg"
             onClick={onExplain}
             onMouseEnter={() => setSelectedIndex(explainIndex)}
             className={`w-full py-3.5 arcade-text text-[11px] sm:text-xs tracking-wider ${
-              selectedIndex === explainIndex ? "ring-2 ring-[#86efac] ring-offset-2 ring-offset-[#021206]" : ""
+              selectedIndex === explainIndex ? "ring-2 ring-[#b9bfbc] ring-offset-2 ring-offset-[#050606]" : ""
             }`}
           >
             <span>THE CONCEPT</span>

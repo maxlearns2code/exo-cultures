@@ -25,22 +25,17 @@ export function CRTOverlay({
   const isMono = theme === "monochrome";
 
   return (
-    <div className={`crt-viewport transition-colors duration-200 ${isMono ? "bg-black" : "phosphor-crt-screen"}`}>
-      {/* Subtle CRT Edge Vignette Overlay across full viewport */}
-      {!isMono && <div className="absolute inset-0 phosphor-crt-scanlines pointer-events-none z-[150]" />}
-
+    <div className="crt-viewport bg-black">
       {/* Full-Screen Responsive CRT Display Box */}
       <div
-        className={`crt-aspect-box relative transition-colors duration-200 ${
-          isMono ? "bg-black text-[#e9ecea]" : "!bg-transparent text-[#4ade80]"
-        } ${activeFXType === "flash" ? "fx-phosphor-flash" : ""} ${
-          activeFXType === "glitch" ? "fx-cryo-glitch" : ""
-        }`}
+        className={`crt-aspect-box relative bg-black text-[#e9ecea] transition-colors duration-200 ${
+          activeFXType === "flash" ? "fx-phosphor-flash" : ""
+        } ${activeFXType === "glitch" ? "fx-cryo-glitch" : ""}`}
       >
         {!isMono && <CRTEffects activeFXType={activeFXType} />}
 
         {/* Main Content inside Safe-Zone */}
-        <div className={`crt-safe-zone bg-transparent ${isMono ? "text-[#e9ecea]" : "text-[#4ade80]"}`}>
+        <div className="crt-safe-zone bg-transparent text-[#e9ecea]">
           {children}
         </div>
 

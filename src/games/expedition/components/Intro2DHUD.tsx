@@ -18,13 +18,13 @@ export function Intro2DHUD({
   return (
     <>
       {/* TOP HUD: Surface Telemetry & Beacon Distance */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 pt-8 sm:pt-2.5 p-2.5 md:p-3 backdrop-blur-sm bg-[#021207]/85 border-b-2 border-[#22c55e]/60">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 pt-8 sm:pt-2.5 p-2.5 md:p-3 backdrop-blur-sm bg-[#050606]/85 border-b-2 border-[#e9ecea]/35">
         <div className="flex items-center gap-2.5 sm:pl-24">
           <div>
-            <h1 className="text-[10px] md:text-xs font-bold tracking-wider uppercase arcade-text phosphor-text-glow">
+            <h1 className="text-[10px] md:text-xs font-bold tracking-wider uppercase arcade-text text-[#e9ecea]">
               PART 1 // PLANET ØRGÄÆ SURFACE
             </h1>
-            <p className="text-[9px] tracking-widest hidden sm:block mt-0.5 text-[#22c55e]/80">
+            <p className="text-[9px] tracking-widest hidden sm:block mt-0.5 text-[#b9bfbc]/75">
               CROSS THE ROCKY SURFACE TO THE MOUNTAIN CAVE ENTRANCE
             </p>
           </div>
@@ -33,12 +33,12 @@ export function Intro2DHUD({
         <div className="flex items-center gap-3 sm:pr-44">
           <div className="flex flex-col items-end gap-1 min-w-[130px] md:min-w-[180px]">
             <div className="flex items-center justify-between w-full text-[9px] font-bold">
-              <span className="text-[#4ade80]">CAVE ENTRANCE:</span>
-              <span className="text-[#86efac]">{distanceMeters}m</span>
+              <span className="text-[#b9bfbc]">CAVE ENTRANCE:</span>
+              <span className="text-[#e9ecea]">{distanceMeters}m</span>
             </div>
-            <div className="w-full h-2 rounded border overflow-hidden border-[#22c55e]/60 bg-[#010a04]">
+            <div className="w-full h-2 rounded border overflow-hidden border-[#e9ecea]/40 bg-[#050606]">
               <div
-                className="h-full transition-all duration-150 bg-gradient-to-r from-[#15803d] via-[#22c55e] to-[#86efac] shadow-[0_0_10px_rgba(74,222,128,0.6)]"
+                className="h-full transition-all duration-150 bg-gradient-to-r from-[#7c8280] via-[#b9bfbc] to-[#e9ecea] shadow-[0_0_10px_rgba(233,236,234,0.35)]"
                 style={{ width: `${signalStrength}%` }}
               />
             </div>
@@ -52,7 +52,7 @@ export function Intro2DHUD({
           {(statusLines.length > 0 ? statusLines : [statusBanner]).map((line) => (
             <div
               key={line}
-              className="animate-slow-text text-[10px] md:text-xs font-bold tracking-wider text-[#86efac] phosphor-text-glow drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]"
+              className="animate-slow-text text-[10px] md:text-xs font-bold tracking-wider text-[#e9ecea] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]"
             >
               {line}
             </div>
@@ -62,12 +62,12 @@ export function Intro2DHUD({
 
       {/* TRANSITION WASH INTO 3D GAME */}
       {transitioning && (
-        <div className="absolute inset-0 z-40 bg-[#4ade80]/25 backdrop-blur-[2px] flex items-center justify-center animate-pulse">
-          <div className="px-6 py-4 bg-[#021207]/95 border-2 border-[#86efac] text-center shadow-[0_0_40px_rgba(74,222,128,0.65)]">
-            <p className="arcade-text text-xs md:text-sm text-[#86efac] phosphor-text-glow">
+        <div className="absolute inset-0 z-40 bg-[#e9ecea]/15 backdrop-blur-[2px] flex items-center justify-center animate-pulse">
+          <div className="px-6 py-4 bg-[#050606]/95 border-2 border-[#e9ecea] text-center shadow-[0_0_40px_rgba(233,236,234,0.3)]">
+            <p className="arcade-text text-xs md:text-sm text-[#e9ecea]">
               ENTERING SUBTERRANEAN STRUCTURE
             </p>
-            <p className="text-[10px] text-[#4ade80] mt-2 tracking-widest">
+            <p className="text-[10px] text-[#b9bfbc] mt-2 tracking-widest">
               CALIBRATING 3D PHOTONIC LIDAR...
             </p>
           </div>
@@ -75,11 +75,11 @@ export function Intro2DHUD({
       )}
 
       {/* BOTTOM HUD */}
-      <div className="relative z-20 p-2.5 backdrop-blur-sm flex flex-wrap items-center justify-between gap-2 text-[9px] md:text-[10px] bg-[#021207]/85 border-t border-[#22c55e]/50">
-        <span className="hidden sm:inline font-bold text-[#86efac]/90">
+      <div className="relative z-20 p-2.5 backdrop-blur-sm flex flex-wrap items-center justify-between gap-2 text-[9px] md:text-[10px] bg-[#050606]/85 border-t border-[#e9ecea]/30">
+        <span className="hidden sm:inline font-bold text-[#b9bfbc]/90">
           [A/D / ←→]: RUN • [SHIFT]: SPRINT • [ESC]: MENU
         </span>
-        <span className="sm:hidden font-bold text-[#86efac]/90">
+        <span className="sm:hidden font-bold text-[#b9bfbc]/90">
           TOUCH LEFT / RIGHT TO MOVE
         </span>
       </div>

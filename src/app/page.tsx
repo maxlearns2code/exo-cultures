@@ -169,7 +169,7 @@ export default function ArcadeLauncherHub() {
       exitHoldProgress={exitHoldProgress}
       hasGamepad={hasGamepad}
       activeFXType={activeFXType}
-      theme={activeGame?.theme ?? "phosphor"}
+      theme={activeGame ? (activeGame.theme ?? "phosphor") : "monochrome"}
       onClose={isDossierOpen ? () => setIsDossierOpen(false) : activeGameId !== null ? returnToWelcome : undefined}
     >
       {/* Dossier Modal Overlay (Organism) */}

@@ -57,12 +57,12 @@ export function GameHUD({
   const isCritical = !cureApplied && suitFilter <= 20;
   const isWarn = !cureApplied && suitFilter <= 40 && suitFilter > 20;
   const timerColor = cureApplied
-    ? "text-[#4ade80]"
+    ? "text-[#e9ecea]"
     : isCritical
     ? "text-[#fb7185] animate-pulse"
     : isWarn
     ? "text-[#fbbf24]"
-    : "text-[#86efac]";
+    : "text-[#e9ecea]";
 
   return (
     <>
@@ -76,8 +76,8 @@ export function GameHUD({
           }}
           className={`px-3 py-0.5 text-[9px] font-bold border backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2 ${
             isMapOpen
-              ? "bg-[#4ade80] text-[#021206] border-[#86efac] shadow-[0_0_12px_rgba(74,222,128,0.45)]"
-              : "bg-[#021207]/85 hover:bg-[#052e16] text-[#86efac] border-[#22c55e]/60"
+              ? "bg-[#e9ecea] text-[#050606] border-[#e9ecea] shadow-[0_0_12px_rgba(233,236,234,0.28)]"
+              : "bg-[#050606]/85 hover:bg-[#151818] text-[#e9ecea] border-[#e9ecea]/45"
           }`}
           title="Toggle Cave Map [M]"
         >
@@ -95,20 +95,20 @@ export function GameHUD({
       {isMapOpen && mapData && !gameOver && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute top-12 left-1/2 -translate-x-1/2 z-50 w-[290px] sm:w-[330px] p-3 bg-[#021207]/92 border-2 border-[#4ade80]/80 shadow-[0_0_24px_rgba(74,222,128,0.3)] backdrop-blur-sm select-none"
+          className="absolute top-12 left-1/2 -translate-x-1/2 z-50 w-[290px] sm:w-[330px] p-3 bg-[#050606]/95 border-2 border-[#e9ecea]/75 shadow-[0_0_24px_rgba(233,236,234,0.18)] backdrop-blur-sm select-none"
         >
-          <div className="flex items-center justify-between mb-2 border-b border-[#22c55e]/40 pb-1">
-            <span className="text-[10px] font-bold arcade-text phosphor-text-glow">
+          <div className="flex items-center justify-between mb-2 border-b border-[#e9ecea]/25 pb-1">
+            <span className="text-[10px] font-bold arcade-text text-[#e9ecea]">
               CAVE SURVEY MAP
             </span>
-            <span className="text-[8px] text-[#86efac]/80">
+            <span className="text-[8px] text-[#b9bfbc]/80">
               {doorLocked ? "DOOR LOCKED" : "OBJECTIVE: NE DOOR"}
             </span>
           </div>
 
           <svg
             viewBox="-13 -13 26 26"
-            className="w-full h-56 bg-[#010803] border border-[#22c55e]/40"
+            className="w-full h-56 bg-[#020303] border border-[#e9ecea]/30"
           >
             {/* Cave Walls */}
             {mapData.walls.map((w, idx) => (
@@ -118,8 +118,8 @@ export function GameHUD({
                 y={w.minZ}
                 width={Math.max(0.2, w.maxX - w.minX)}
                 height={Math.max(0.2, w.maxZ - w.minZ)}
-                fill="#14532d"
-                stroke="#22c55e"
+                fill="#27272a"
+                stroke="#a1a1aa"
                 strokeWidth="0.08"
               />
             ))}
@@ -163,7 +163,7 @@ export function GameHUD({
             </g>
           </svg>
 
-          <div className="mt-2 grid grid-cols-2 gap-1 text-[8px] text-[#bbf7d0]/85">
+          <div className="mt-2 grid grid-cols-2 gap-1 text-[8px] text-[#d4d8d6]/85">
             <span className="flex items-center gap-1">
               <span className="inline-block w-2 h-2 bg-[#facc15]" /> YOU
             </span>
@@ -196,7 +196,7 @@ export function GameHUD({
         <div className="absolute top-20 left-0 right-0 z-20 pointer-events-none flex justify-center px-4 text-center">
           <div
             key={systemMessage}
-            className="animate-slow-text text-xs font-bold tracking-wider text-[#86efac] phosphor-text-glow drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]"
+            className="animate-slow-text text-xs font-bold tracking-wider text-[#e9ecea] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]"
           >
             {systemMessage}
           </div>
@@ -206,7 +206,7 @@ export function GameHUD({
       {/* INTERACT PROMPT (MAIN DOOR / LOCKER) */}
       {promptText && !gameOver && (
         <div className="absolute bottom-28 left-0 right-0 z-20 pointer-events-none flex justify-center px-4">
-          <div className="px-4 py-2 rounded text-xs font-bold animate-bounce shadow-lg border-2 bg-[#031d0c]/95 border-[#4ade80] text-[#86efac]">
+          <div className="px-4 py-2 rounded text-xs font-bold animate-bounce shadow-lg border-2 bg-[#050606]/95 border-[#e9ecea] text-[#e9ecea]">
             {promptText}
           </div>
         </div>
@@ -226,7 +226,7 @@ export function GameHUD({
               type="button"
               aria-label="Move Forward"
               {...bindTouch("forward")}
-              className="w-11 h-11 rounded-lg border-2 border-[#4ade80]/75 bg-[#021509]/80 active:bg-[#4ade80] active:text-[#021206] text-[#86efac] font-bold text-base flex items-center justify-center touch-none"
+              className="w-11 h-11 rounded-lg border-2 border-[#e9ecea]/65 bg-[#050606]/80 active:bg-[#e9ecea] active:text-[#050606] text-[#e9ecea] font-bold text-base flex items-center justify-center touch-none"
             >
               ▲
             </button>
@@ -235,7 +235,7 @@ export function GameHUD({
               type="button"
               aria-label="Strafe Left"
               {...bindTouch("strafeLeft")}
-              className="w-11 h-11 rounded-lg border-2 border-[#4ade80]/75 bg-[#021509]/80 active:bg-[#4ade80] active:text-[#021206] text-[#86efac] font-bold text-base flex items-center justify-center touch-none"
+              className="w-11 h-11 rounded-lg border-2 border-[#e9ecea]/65 bg-[#050606]/80 active:bg-[#e9ecea] active:text-[#050606] text-[#e9ecea] font-bold text-base flex items-center justify-center touch-none"
             >
               ◀
             </button>
@@ -243,7 +243,7 @@ export function GameHUD({
               type="button"
               aria-label="Move Backward"
               {...bindTouch("backward")}
-              className="w-11 h-11 rounded-lg border-2 border-[#4ade80]/75 bg-[#021509]/80 active:bg-[#4ade80] active:text-[#021206] text-[#86efac] font-bold text-base flex items-center justify-center touch-none"
+              className="w-11 h-11 rounded-lg border-2 border-[#e9ecea]/65 bg-[#050606]/80 active:bg-[#e9ecea] active:text-[#050606] text-[#e9ecea] font-bold text-base flex items-center justify-center touch-none"
             >
               ▼
             </button>
@@ -251,7 +251,7 @@ export function GameHUD({
               type="button"
               aria-label="Strafe Right"
               {...bindTouch("strafeRight")}
-              className="w-11 h-11 rounded-lg border-2 border-[#4ade80]/75 bg-[#021509]/80 active:bg-[#4ade80] active:text-[#021206] text-[#86efac] font-bold text-base flex items-center justify-center touch-none"
+              className="w-11 h-11 rounded-lg border-2 border-[#e9ecea]/65 bg-[#050606]/80 active:bg-[#e9ecea] active:text-[#050606] text-[#e9ecea] font-bold text-base flex items-center justify-center touch-none"
             >
               ▶
             </button>
@@ -264,7 +264,7 @@ export function GameHUD({
                 type="button"
                 aria-label="Interact"
                 {...bindTouch("interact")}
-                className="px-3.5 py-2.5 rounded-lg border-2 border-[#86efac] bg-[#15803d]/90 active:bg-[#4ade80] active:text-[#021206] text-[#ecfdf5] font-bold text-[10px] tracking-wider uppercase touch-none animate-pulse"
+                className="px-3.5 py-2.5 rounded-lg border-2 border-[#e9ecea] bg-[#27272a]/95 active:bg-[#e9ecea] active:text-[#050606] text-[#e9ecea] font-bold text-[10px] tracking-wider uppercase touch-none animate-pulse"
               >
                 USE / LOCK
               </button>
@@ -292,7 +292,7 @@ export function GameHUD({
       )}
 
       {/* MOBILE / LOW-RES TELEMETRY FOOTER */}
-      <div className="sm:hidden absolute bottom-2 left-2 right-2 z-20 pointer-events-none flex justify-between text-[9px] font-bold bg-[#021207]/85 border border-[#22c55e]/50 px-2.5 py-1 rounded">
+      <div className="sm:hidden absolute bottom-2 left-2 right-2 z-20 pointer-events-none flex justify-between text-[9px] font-bold bg-[#050606]/85 border border-[#e9ecea]/35 px-2.5 py-1 rounded">
         <span className={timerColor}>TIME: {cureApplied ? "CURED" : formatTimer(remainingSec)}</span>
         <span className="text-[#38bdf8]">ENERGY: {energy}%</span>
       </div>

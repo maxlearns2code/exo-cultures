@@ -42,8 +42,8 @@ export function HelmetVisorOverlay({
     mode === "focus" || mode === "wide"
       ? "text-[#f8fafc] border-[#e2e8f0]/70"
       : mode === "bloom"
-      ? "text-[#4ade80] border-[#4ade80]/70"
-      : "text-[#86efac]/80 border-[#22c55e]/40";
+      ? "text-[#e9ecea] border-[#e9ecea]/70"
+      : "text-[#b9bfbc]/80 border-[#e9ecea]/35";
 
   const stealthLabel =
     alertedAliens > 0
@@ -56,7 +56,7 @@ export function HelmetVisorOverlay({
     alertedAliens > 0
       ? "text-[#fb7185] border-[#f43f5e]/70 animate-pulse"
       : isHiddenInDark
-      ? "text-[#4ade80] border-[#22c55e]/50"
+      ? "text-[#e9ecea] border-[#e9ecea]/45"
       : "text-[#fbbf24] border-[#f59e0b]/60";
 
   return (
@@ -89,21 +89,21 @@ export function HelmetVisorOverlay({
 
       {/* Inside-Visor Left Screen: Remaining Time & Running Energy */}
       <div
-        className={`hidden sm:flex absolute left-[21%] flex-col gap-1.5 text-[9px] font-mono tracking-widest bg-[#020c06]/75 border border-[#22c55e]/45 px-2.5 py-1.5 rounded transition-all ${
+        className={`hidden sm:flex absolute left-[21%] flex-col gap-1.5 text-[9px] font-mono tracking-widest bg-[#050606]/75 border border-[#e9ecea]/35 px-2.5 py-1.5 rounded transition-all ${
           isMapOpen ? "top-14" : "top-11"
         }`}
       >
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[#86efac]/80">TIME LEFT:</span>
+          <span className="text-[#b9bfbc]/80">TIME LEFT:</span>
           <span
             className={`font-bold ${
               cureApplied
-                ? "text-[#4ade80]"
+                ? "text-[#e9ecea]"
                 : remainingSec <= 60
                 ? "text-[#fb7185] animate-pulse"
                 : remainingSec <= 120
                 ? "text-[#fbbf24]"
-                : "text-[#86efac]"
+                : "text-[#e9ecea]"
             }`}
           >
             {cureApplied ? "CURED" : formatTimer(remainingSec)}
@@ -130,10 +130,10 @@ export function HelmetVisorOverlay({
           isMapOpen ? "top-14" : "top-11"
         }`}
       >
-        <div className={`px-2 py-0.5 rounded border bg-[#020c06]/75 ${modeColor}`}>
+        <div className={`px-2 py-0.5 rounded border bg-[#050606]/75 ${modeColor}`}>
           {modeLabel}
         </div>
-        <div className={`px-2 py-0.5 rounded border bg-[#020c06]/75 ${stealthColor}`}>
+        <div className={`px-2 py-0.5 rounded border bg-[#050606]/75 ${stealthColor}`}>
           {stealthLabel}
         </div>
         {!isLocked && (
@@ -143,7 +143,7 @@ export function HelmetVisorOverlay({
 
       {/* Subtle Bottom-Right Tool Action Legend */}
       <div
-        className={`hidden md:flex absolute right-[21%] flex-col items-end gap-0.5 text-[8px] font-mono tracking-wider text-[#86efac]/70 transition-all ${
+        className={`hidden md:flex absolute right-[21%] flex-col items-end gap-0.5 text-[8px] font-mono tracking-wider text-[#b9bfbc]/70 transition-all ${
           isMapOpen ? "bottom-14" : "bottom-11"
         }`}
       >
