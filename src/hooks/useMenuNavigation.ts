@@ -36,20 +36,32 @@ export function useMenuNavigation({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === "ArrowUp" || e.code === "ArrowLeft") {
         e.preventDefault();
+        e.stopPropagation();
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
         ArcadeAudio.playSelect();
         setSelectedIndex((prev) => (prev - 1 + count) % count);
       } else if (e.code === "ArrowDown" || e.code === "ArrowRight") {
         e.preventDefault();
+        e.stopPropagation();
+        if (document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
         ArcadeAudio.playSelect();
         setSelectedIndex((prev) => (prev + 1) % count);
-      } else if (e.code === "Enter" || e.code === "Space") {
+      } else if (
+        !e.repeat &&
+        (e.key === "Enter" || e.code === "Enter" || e.code === "NumpadEnter" || e.code === "Space")
+      ) {
         e.preventDefault();
+        e.stopPropagation();
         onSelectRef.current(selectedRef.current);
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [enabled, count]);
 
   return { selectedIndex, setSelectedIndex };
