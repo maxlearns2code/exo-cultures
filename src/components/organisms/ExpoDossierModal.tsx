@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { ArcadeAudio } from "@/utils/audio";
 
 interface ExpoDossierModalProps {
   isOpen: boolean;
@@ -8,12 +9,36 @@ interface ExpoDossierModalProps {
 }
 
 type DossierTab = "vision" | "story" | "prototype" | "tech" | "team";
+const DOSSIER_TABS: DossierTab[] = ["vision", "story", "prototype", "tech", "team"];
 
 export function ExpoDossierModal({
   isOpen,
   onClose,
 }: ExpoDossierModalProps) {
   const [activeTab, setActiveTab] = useState<DossierTab>("vision");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        ArcadeAudio.playSelect();
+        setActiveTab((prev) => {
+          const idx = DOSSIER_TABS.indexOf(prev);
+          return DOSSIER_TABS[(idx - 1 + DOSSIER_TABS.length) % DOSSIER_TABS.length];
+        });
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        ArcadeAudio.playSelect();
+        setActiveTab((prev) => {
+          const idx = DOSSIER_TABS.indexOf(prev);
+          return DOSSIER_TABS[(idx + 1) % DOSSIER_TABS.length];
+        });
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

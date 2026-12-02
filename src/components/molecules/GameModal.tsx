@@ -1,5 +1,6 @@
 import React from "react";
 import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
+import { useMenuNavigation } from "@/hooks/useMenuNavigation";
 import { LoseReason } from "@/lib/lidar3d/types";
 
 export interface GameModalProps {
@@ -15,6 +16,16 @@ export function GameModal({
   onReturnToHub,
   onRestart,
 }: GameModalProps) {
+  const { selectedIndex, setSelectedIndex } = useMenuNavigation({
+    enabled: Boolean(gameOver),
+    count: 2,
+    initialIndex: 1,
+    onSelect: (idx) => {
+      if (idx === 0) onReturnToHub();
+      else onRestart();
+    },
+  });
+
   if (!gameOver) return null;
 
   return (
@@ -68,7 +79,10 @@ export function GameModal({
               variant="phosphor-secondary"
               size="md"
               onClick={onReturnToHub}
-              className="flex-1 py-2.5 arcade-text text-[10px]"
+              onMouseEnter={() => setSelectedIndex(0)}
+              className={`flex-1 py-2.5 arcade-text text-[10px] ${
+                selectedIndex === 0 ? "ring-2 ring-[#86efac] ring-offset-2 ring-offset-[#021206]" : ""
+              }`}
             >
               <span>X CLOSE</span>
             </ArcadeButton>
@@ -76,7 +90,10 @@ export function GameModal({
               variant="phosphor-primary"
               size="md"
               onClick={onRestart}
-              className="flex-1 py-2.5 arcade-text text-[10px]"
+              onMouseEnter={() => setSelectedIndex(1)}
+              className={`flex-1 py-2.5 arcade-text text-[10px] ${
+                selectedIndex === 1 ? "ring-2 ring-[#bbf7d0] ring-offset-2 ring-offset-[#021206]" : ""
+              }`}
             >
               <span className="inline-flex items-center justify-center gap-2">
                 <span>PLAY AGAIN</span>

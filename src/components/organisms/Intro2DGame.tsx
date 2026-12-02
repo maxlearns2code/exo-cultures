@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
 import { Intro2DHUD } from "@/components/molecules";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
+import { useMenuNavigation } from "@/hooks/useMenuNavigation";
 import { VIRTUAL_HEIGHT } from "@/lib/intro2d/constants";
 import { loadIntro2DAssets, renderIntro2D } from "@/lib/intro2d/renderer";
 import { createInitialIntro2DState, stepIntro2D } from "@/lib/intro2d/simulation";
@@ -58,6 +59,23 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
       }
     };
   }, []);
+
+  const handleRestart = useCallback(() => {
+    ArcadeAudio.playSelect();
+    if (onRestart) onRestart();
+    else window.location.reload();
+  }, [onRestart]);
+
+  const { selectedIndex: departSelectedIndex, setSelectedIndex: setDepartSelectedIndex } =
+    useMenuNavigation({
+      enabled: abandonedPlanet,
+      count: 2,
+      initialIndex: 1,
+      onSelect: (idx) => {
+        if (idx === 0) safeReturnToHub();
+        else handleRestart();
+      },
+    });
 
   const handleArcadeInput = useCallback(
     (inputs: ArcadeInputs) => {
@@ -228,19 +246,25 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
                   variant="phosphor-secondary"
                   size="md"
                   onClick={safeReturnToHub}
-                  className="flex-1 py-2.5 arcade-text text-[10px]"
+                  onMouseEnter={() => setDepartSelectedIndex(0)}
+                  className={`flex-1 py-2.5 arcade-text text-[10px] ${
+                    departSelectedIndex === 0
+                      ? "ring-2 ring-[#86efac] ring-offset-2 ring-offset-[#021206]"
+                      : ""
+                  }`}
                 >
                   <span>X CLOSE</span>
                 </ArcadeButton>
                 <ArcadeButton
                   variant="phosphor-primary"
                   size="md"
-                  onClick={() => {
-                    ArcadeAudio.playSelect();
-                    if (onRestart) onRestart();
-                    else window.location.reload();
-                  }}
-                  className="flex-1 py-2.5 arcade-text text-[10px]"
+                  onClick={handleRestart}
+                  onMouseEnter={() => setDepartSelectedIndex(1)}
+                  className={`flex-1 py-2.5 arcade-text text-[10px] ${
+                    departSelectedIndex === 1
+                      ? "ring-2 ring-[#bbf7d0] ring-offset-2 ring-offset-[#021206]"
+                      : ""
+                  }`}
                 >
                   <span className="inline-flex items-center justify-center gap-2">
                     <span>PLAY AGAIN</span>

@@ -270,6 +270,7 @@ export default function ArcadeLauncherHub() {
       {viewMode === "welcome" && (
         <WelcomeHero
           displayTitle={displayTitle}
+          isActive={!isDossierOpen}
           onStartGame={launchGame}
           onExplain={enterDossier}
         />
