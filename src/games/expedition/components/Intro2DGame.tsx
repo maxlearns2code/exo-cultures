@@ -8,7 +8,7 @@ import { useMenuNavigation } from "@/hooks/useMenuNavigation";
 import { VIRTUAL_HEIGHT } from "../lib/intro2d/constants";
 import { loadIntro2DAssets, renderIntro2D } from "../lib/intro2d/renderer";
 import { createInitialIntro2DState, stepIntro2D } from "../lib/intro2d/simulation";
-import { ArcadeAudio } from "@/utils/audio";
+import { ExpeditionAudio } from "../lib/audio";
 
 interface Intro2DGameProps {
   onEnterBuilding: () => void;
@@ -27,6 +27,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
   const enteredRef = useRef<boolean>(false);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const triggerBuildingEntryRef = useRef<() => void>(() => {});
+  const audioRef = useRef<ExpeditionAudio | null>(null);
 
   const [distanceMeters, setDistanceMeters] = useState<number>(115);
   const [signalStrength, setSignalStrength] = useState<number>(8);
@@ -36,7 +37,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
   const [transitioning, setTransitioning] = useState<boolean>(false);
 
   const safeReturnToHub = useCallback(() => {
-    ArcadeAudio.playCancel();
+    audioRef.current?.playButton();
     onReturnToHub();
   }, [onReturnToHub]);
 
@@ -45,8 +46,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
     enteredRef.current = true;
     setTransitioning(true);
     setStatusBanner("ENTERING MOUNTAIN CAVE // SEALING SPACE HELMET...");
-    ArcadeAudio.playPhosphorFlash();
-    ArcadeAudio.playPowerup();
+    audioRef.current?.playDoor();
     transitionTimerRef.current = setTimeout(() => {
       onEnterBuilding();
     }, 950);
@@ -63,7 +63,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
   }, []);
 
   const handleRestart = useCallback(() => {
-    ArcadeAudio.playSelect();
+    audioRef.current?.playButton();
     if (onRestart) onRestart();
     else window.location.reload();
   }, [onRestart]);
@@ -102,9 +102,15 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
     const assets = loadIntro2DAssets();
     const state = createInitialIntro2DState();
     const keys: Record<string, boolean> = {};
-    ArcadeAudio.playLandingDescent();
+    const audio = new ExpeditionAudio();
+    audioRef.current = audio;
+    audio.init();
+    audio.setLoop("outsideAmbiance", 0.42);
+    audio.setLoop("shorterSong", 0.22);
+    audio.playSpaceship();
 
     const onKeyDown = (e: KeyboardEvent) => {
+      audio.init();
       keys[e.code] = true;
     };
     const onKeyUp = (e: KeyboardEvent) => {
@@ -151,11 +157,11 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         viewW,
         enteredRef.current,
         {
-          onFootstep: () => ArcadeAudio.playFootstep(),
+          onFootstep: () => audio.playFootstep(),
           onEnterDoor: () => triggerBuildingEntryRef.current(),
-          onTouchdown: () => ArcadeAudio.playLandingTouchdown(),
+          onTouchdown: () => audio.playOutsideAlien(),
           onBoardShip: () => {
-            ArcadeAudio.playLandingDescent();
+            audio.playSpaceship();
           },
           onShipDeparted: () => {
             setAbandonedPlanet(true);
@@ -190,6 +196,8 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("resize", resize);
+      audio.dispose();
+      audioRef.current = null;
     };
   }, []);
 

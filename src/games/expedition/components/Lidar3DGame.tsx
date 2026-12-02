@@ -20,7 +20,7 @@ import {
   PaintMode,
   updateExplorerViewmodel,
 } from "../lib/lidar3d/viewmodel";
-import { ArcadeAudio } from "@/utils/audio";
+import { ExpeditionAudio } from "../lib/audio";
 
 export interface CaveMapData {
   walls: MapWallRect[];
@@ -43,6 +43,7 @@ interface GameProps {
 
 export function Game({ onReturnToHub, onRestart }: GameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const audioRef = useRef<ExpeditionAudio | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const [isLocked, setIsLocked] = useState<boolean>(false);
@@ -80,7 +81,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
     if (typeof document !== "undefined" && document.exitPointerLock) {
       document.exitPointerLock();
     }
-    ArcadeAudio.playCancel();
+    audioRef.current?.playButton();
     onReturnToHub();
   }, [onReturnToHub]);
 
@@ -141,15 +142,21 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
     let lastUiEnergy = 100;
     let uiFrameCount = 0;
 
+    const audio = new ExpeditionAudio();
+    audioRef.current = audio;
+    audio.init();
+    audio.setLoop("insideAmbiance", 0.48);
+    audio.setLoop("longerSong", 0.22);
+
     const callbacks: LidarCallbacks = {
       onMessage: (text) => {
         setSystemMessage(text);
         if (sayTimeout) clearTimeout(sayTimeout);
         sayTimeout = setTimeout(() => setSystemMessage(""), 6000);
       },
-      onSelectCue: () => ArcadeAudio.playSelect(),
-      onPowerupCue: () => ArcadeAudio.playPowerup(),
-      onHazardCue: () => ArcadeAudio.playSporeHazard(),
+      onSelectCue: () => audio.playScanner(),
+      onPowerupCue: () => audio.playRecorder(),
+      onHazardCue: () => audio.playHazard(),
       onPromptText: setPromptText,
       onInteractProgress: (progress) => {
         latestInteractProgress = progress;
@@ -172,6 +179,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
         setAlertedAliens(t.alertedAliens);
       },
       onFinish: (win, reason) => {
+        if (!win) audio.playScream();
         if (!win && reason) setLoseReason(reason);
         setGameOver(win ? "win" : "lose");
         if (document.exitPointerLock) {
@@ -271,10 +279,11 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      audio.init();
       keys[e.code] = true;
       if (!e.repeat && (e.code === "KeyM" || e.code === "Tab")) {
         e.preventDefault();
-        ArcadeAudio.playSelect();
+        audio.playButton();
         setIsMapOpen((prev) => !prev);
         return;
       }
@@ -533,6 +542,8 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       viewmodel.dispose();
       world.dispose();
       renderer.dispose();
+      audio.dispose();
+      audioRef.current = null;
     };
   }, []);
 
@@ -541,7 +552,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
   }, []);
 
   const handleRestart = useCallback(() => {
-    ArcadeAudio.playSelect();
+    audioRef.current?.playButton();
     if (onRestart) {
       onRestart();
     } else {
@@ -593,7 +604,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
         isLocked={isLocked}
         isMapOpen={isMapOpen}
         onToggleMap={() => {
-          ArcadeAudio.playSelect();
+          audioRef.current?.playButton();
           setIsMapOpen((prev) => !prev);
         }}
         gameOver={gameOver}
