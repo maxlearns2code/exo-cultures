@@ -7,6 +7,7 @@ import type {
   PlayerState,
   PulseFxState,
   SceneryLayer,
+  SignalAssets,
   SignalPhase,
   SignalScenery,
   SignalWorld,
@@ -34,6 +35,7 @@ export interface RenderContext {
   endT: number;
   world: SignalWorld;
   scenery: SignalScenery;
+  assets: SignalAssets;
   lidar: LidarBuffer;
   P: PlayerState;
   endP: EndingPlayerState | null;
@@ -398,42 +400,57 @@ function drawGround(
 }
 
 function drawOutside(rc: RenderContext) {
-  const { ctx, cam, time, world, scenery, watcherGone } = rc;
-  drawSky(ctx, "#1c201f", "#7d8582", "#b4bab6");
+  const { ctx, cam, time, world, scenery, assets, watcherGone } = rc;
   const yo = cam.y - 80;
-  glow(ctx, 250 - cam.x * 0.02, 30, 140, "235,238,236", 0.45);
 
-  for (let i = 0; i < 4; i++) {
-    const x = 120 + i * 60 - cam.x * 0.05;
-    const a = 0.05 + 0.03 * Math.sin(time * 0.4 + i);
-    const g = ctx.createLinearGradient(x, 0, x - 60, VH);
-    g.addColorStop(0, `rgba(240,243,241,${a})`);
-    g.addColorStop(1, "rgba(240,243,241,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x + 18, 0);
-    ctx.lineTo(x - 50, VH);
-    ctx.lineTo(x - 80, VH);
-    ctx.closePath();
-    ctx.fill();
+  if (assets.background.complete && assets.background.naturalWidth > 0) {
+    const bgW = VW * 1.15;
+    const bgProgress = clamp(cam.x / Math.max(1, 90 * TS - VW), 0, 1);
+    const bgX = -bgProgress * (bgW - VW);
+    ctx.drawImage(assets.background, bgX, 0, bgW, VH);
+  } else {
+    drawSky(ctx, "#1c201f", "#7d8582", "#b4bab6");
+    glow(ctx, 250 - cam.x * 0.02, 30, 140, "235,238,236", 0.45);
+
+    for (let i = 0; i < 4; i++) {
+      const x = 120 + i * 60 - cam.x * 0.05;
+      const a = 0.05 + 0.03 * Math.sin(time * 0.4 + i);
+      const g = ctx.createLinearGradient(x, 0, x - 60, VH);
+      g.addColorStop(0, `rgba(240,243,241,${a})`);
+      g.addColorStop(1, "rgba(240,243,241,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + 18, 0);
+      ctx.lineTo(x - 50, VH);
+      ctx.lineTo(x - 80, VH);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    drawLayer(ctx, scenery.layers[0], cam.x, yo);
+    drawFog(ctx, time, "200,206,203", 2, 0.18, 60);
+    drawLayer(ctx, scenery.layers[1], cam.x, yo);
+    drawFog(ctx, time, "170,177,174", 2, 0.16, 90);
+    drawLayer(ctx, scenery.layers[2], cam.x, yo);
   }
-
-  drawLayer(ctx, scenery.layers[0], cam.x, yo);
-  drawFog(ctx, time, "200,206,203", 2, 0.18, 60);
-  drawLayer(ctx, scenery.layers[1], cam.x, yo);
 
   const wx = 520 * 0.42 - cam.x * 0.42 + 140;
   if (!watcherGone) {
     drawTall(ctx, wx, 156 - yo * 0.42, -1, time * 0.3, "#59605d", 0.9);
   }
 
-  drawFog(ctx, time, "170,177,174", 2, 0.16, 90);
-  drawLayer(ctx, scenery.layers[2], cam.x, yo);
-
   const tx = 90 * TS - cam.x;
   glow(ctx, tx + 70, 60 - yo, 110, "225,235,232", 0.14 + 0.07 * Math.sin(time * 1.6));
-  drawGround(ctx, world.map, time, cam.x, cam.y, "#040505");
+
+  if (assets.foreground.complete && assets.foreground.naturalWidth > 0) {
+    const fgW = 90 * TS;
+    const fgH = fgW * (assets.foreground.naturalHeight / assets.foreground.naturalWidth);
+    const fgY = 20 * TS - fgH * 0.62 - cam.y;
+    ctx.drawImage(assets.foreground, -cam.x, fgY, fgW, fgH);
+  } else {
+    drawGround(ctx, world.map, time, cam.x, cam.y, "#040505");
+  }
 
   if (tx < VW + 10) {
     ctx.fillStyle = "#030404";

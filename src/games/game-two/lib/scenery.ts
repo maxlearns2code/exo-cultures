@@ -1,5 +1,52 @@
-import { OS, VH } from "./constants";
-import type { SignalScenery } from "./types";
+import { OS, SIGNAL_ASSET_PATHS, TS, VH } from "./constants";
+import type { ForegroundMask, SignalAssets, SignalScenery } from "./types";
+
+function loadImg(src: string): HTMLImageElement {
+  const img = new Image();
+  img.src = src;
+  return img;
+}
+
+export function loadSignalAssets(): SignalAssets {
+  return {
+    background: loadImg(SIGNAL_ASSET_PATHS.background),
+    foreground: loadImg(SIGNAL_ASSET_PATHS.foreground),
+  };
+}
+
+export function buildForegroundMask(img: HTMLImageElement): ForegroundMask | null {
+  if (!img.complete || img.naturalWidth <= 0) return null;
+  const width = 90 * TS; // 900
+  const height = 310;
+  const fgH = width * (img.naturalHeight / img.naturalWidth);
+  const fgTop = Math.round(20 * TS - fgH * 0.62);
+
+  const c = document.createElement("canvas");
+  c.width = width;
+  c.height = height;
+  const g = c.getContext("2d");
+  if (!g) return null;
+
+  g.drawImage(img, 0, fgTop, width, fgH);
+  const pixels = g.getImageData(0, 0, width, height).data;
+  const data = new Uint8Array(width * height);
+  for (let i = 0; i < width * height; i++) {
+    // Ignore the top overhang vines/arch (y < 90) so player isn't blocked at spawn
+    const y = Math.floor(i / width);
+    if (y >= 90 && pixels[i * 4 + 3] > 128) {
+      data[i] = 1;
+    }
+  }
+  return { width, height, data };
+}
+
+export function isForegroundSolid(mask: ForegroundMask, x: number, y: number): boolean {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  if (ix < 0) return true;
+  if (ix >= mask.width || iy < 0 || iy >= mask.height) return false;
+  return mask.data[iy * mask.width + ix] === 1;
+}
 
 function seeded(s: number) {
   return () => {

@@ -6,10 +6,11 @@ import { SignalLegend } from "./components/SignalLegend";
 import { SignalAudio } from "./lib/audio";
 import { ENDING, INSIDE_X, INTRO, LOGS, MAXP, MH, MW, SEQ_ORDER, TS, VH, VW } from "./lib/constants";
 import { renderSignalFrame } from "./lib/renderer";
-import { buildScenery } from "./lib/scenery";
+import { buildForegroundMask, buildScenery, isForegroundSolid, loadSignalAssets } from "./lib/scenery";
 import type {
   EndingPlayerState,
   FakeEye,
+  ForegroundMask,
   HintState,
   LidarBuffer,
   PlayerState,
@@ -56,6 +57,23 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
 
     const sfx = new SignalAudio();
     const scenery = buildScenery(ctx);
+    const assets = loadSignalAssets();
+    let fgMask: ForegroundMask | null = buildForegroundMask(assets.foreground);
+
+    const ensureFgMask = () => {
+      if (!fgMask && assets.foreground.complete && assets.foreground.naturalWidth > 0) {
+        fgMask = buildForegroundMask(assets.foreground);
+        if (fgMask && world.logs[0] && !world.logs[0].taken) {
+          const lx = Math.floor(world.logs[0].x);
+          for (let y = 90; y < fgMask.height; y++) {
+            if (isForegroundSolid(fgMask, lx, y)) {
+              world.logs[0].y = y - 5;
+              break;
+            }
+          }
+        }
+      }
+    };
     const lidar: LidarBuffer = {
       ptX: new Float32Array(MAXP),
       ptY: new Float32Array(MAXP),
@@ -179,9 +197,10 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
     const resetGame = () => {
       world = buildWorld();
       clearPoints();
+      ensureFgMask();
       P = {
-        x: 30,
-        y: 200,
+        x: 50,
+        y: 170,
         vx: 0,
         vy: 0,
         face: 1,
@@ -193,7 +212,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
         deadT: 0,
         hidden: null,
       };
-      respawn = { x: 30, y: 200 };
+      respawn = { x: 50, y: 170 };
       cont = 0;
       logsTaken = 0;
       seqIdx = 0;
@@ -213,7 +232,57 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
       cam.y = 80;
     };
 
+    const isSolidAt = (x: number, y: number): boolean => {
+      if (fgMask && x < 90 * TS) {
+        return isForegroundSolid(fgMask, x, y);
+      }
+      return solid(chPx(world.map, x, y));
+    };
+
+    const hasBodyCollision = (x: number, footY: number): boolean => {
+      for (let py = footY - PH + 1; py <= footY - 1; py += 2) {
+        if (isSolidAt(x - PW, py) || isSolidAt(x + PW, py)) return true;
+      }
+      return false;
+    };
+
     const moveX = (nx: number) => {
+      if (fgMask && (nx < 90 * TS || P.x < 90 * TS)) {
+        const steps = Math.max(1, Math.ceil(Math.abs(nx - P.x)));
+        const stepDx = (nx - P.x) / steps;
+        for (let s = 0; s < steps; s++) {
+          const candX = P.x + stepDx;
+          if (!hasBodyCollision(candX, P.y)) {
+            P.x = candX;
+            if (P.ground) {
+              // Follow gentle downward slopes smoothly
+              for (let down = 1; down <= 4; down++) {
+                if (isSolidAt(P.x - PW + 1, P.y + down) || isSolidAt(P.x + PW - 1, P.y + down)) {
+                  P.y += down - 1;
+                  break;
+                }
+              }
+            }
+          } else {
+            // Try stepping up slopes up to 5px per horizontal step
+            let climbed = false;
+            for (let up = 1; up <= 5; up++) {
+              if (!hasBodyCollision(candX, P.y - up)) {
+                P.x = candX;
+                P.y -= up;
+                climbed = true;
+                break;
+              }
+            }
+            if (!climbed) {
+              P.vx = 0;
+              return;
+            }
+          }
+        }
+        return;
+      }
+
       const top = P.y - PH;
       const bot = P.y - 0.001;
       const r0 = Math.floor(top / TS);
@@ -241,6 +310,31 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
     };
 
     const moveY = (ny: number) => {
+      if (fgMask && P.x < 90 * TS) {
+        P.ground = false;
+        const dy = ny - P.y;
+        const steps = Math.max(1, Math.ceil(Math.abs(dy)));
+        const stepDy = dy / steps;
+        for (let s = 0; s < steps; s++) {
+          const candY = P.y + stepDy;
+          if (dy > 0) {
+            if (isSolidAt(P.x - PW + 1, candY) || isSolidAt(P.x + PW - 1, candY)) {
+              P.y = Math.floor(candY);
+              P.vy = 0;
+              P.ground = true;
+              return;
+            }
+          } else if (dy < 0) {
+            if (isSolidAt(P.x - PW + 1, candY - PH) || isSolidAt(P.x + PW - 1, candY - PH)) {
+              P.vy = 0;
+              return;
+            }
+          }
+          P.y = candY;
+        }
+        return;
+      }
+
       const c0 = Math.floor((P.x - PW) / TS);
       const c1 = Math.floor((P.x + PW - 0.001) / TS);
       P.ground = false;
@@ -361,6 +455,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
     let IN: SignalInput = {
       left: false,
       right: false,
+      lookDown: false,
       jumpHeld: false,
       jump: false,
       scan: false,
@@ -448,8 +543,10 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
       if (pad) {
         const b = (j: number) => !!(pad!.buttons[j] && pad!.buttons[j].pressed);
         const ax = pad.axes[0] || 0;
+        const ay = pad.axes[1] || 0;
         cur.left = ax < -0.4 || b(14);
         cur.right = ax > 0.4 || b(15);
+        cur.down = ay > 0.4 || b(13);
         cur.jump = b(0);
         cur.use = b(1) || b(12);
         cur.scan = b(2) || b(7) || b(5);
@@ -467,6 +564,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
       IN = {
         left: anyKeyHeld(["KeyA", "ArrowLeft"]) || !!p.cur.left,
         right: anyKeyHeld(["KeyD", "ArrowRight"]) || !!p.cur.right,
+        lookDown: anyKeyHeld(["ArrowDown", "KeyS"]) || !!p.cur.down,
         jumpHeld: anyKeyHeld(["KeyW", "ArrowUp", "Space"]) || !!p.cur.jump,
         jump: anyKeyPressed(["KeyW", "ArrowUp", "Space"]) || !!p.edge.jump,
         scan: anyKeyHeld(["KeyF", "KeyJ", "ShiftLeft"]) || mouse.down || !!p.cur.scan,
@@ -516,6 +614,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
     };
 
     const updatePlay = (dt: number) => {
+      ensureFgMask();
       playTime += dt;
       if (time - lastInput > 150) {
         state = "title";
@@ -575,7 +674,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
       if (P.ground && !wasGround) sfx.noise(0.05, 0.04, 400, 2);
       P.anim += dt * Math.abs(P.vx) * 0.14;
       if (P.x < 6) P.x = 6;
-      if (P.y > MH * TS + 20) {
+      if (P.y > (isIn ? MH * TS + 20 : 285)) {
         die("Lost");
         return;
       }
@@ -835,8 +934,10 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
         }
       }
 
+      const maxCamY = isIn ? MH * TS - VH : 300 - VH;
+      const lookOffset = IN.lookDown ? 42 : 0;
       const tx = clamp(P.x - VW / 2 + P.face * 24, 0, MW * TS - VW);
-      const ty = clamp(P.y - (isIn ? 104 : 126), 0, MH * TS - VH);
+      const ty = clamp(P.y - (isIn ? 104 : 126) + lookOffset, 0, maxCamY);
       cam.x += (tx - cam.x) * Math.min(1, dt * 5);
       cam.y += (ty - cam.y) * Math.min(1, dt * 4);
     };
@@ -937,6 +1038,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
         endT,
         world,
         scenery,
+        assets,
         lidar,
         P,
         endP,

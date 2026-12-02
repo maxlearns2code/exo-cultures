@@ -154,9 +154,21 @@ export interface SignalScenery {
   grain: CanvasPattern | null;
 }
 
+export interface SignalAssets {
+  background: HTMLImageElement;
+  foreground: HTMLImageElement;
+}
+
+export interface ForegroundMask {
+  width: number;
+  height: number;
+  data: Uint8Array;
+}
+
 export interface SignalInput {
   left: boolean;
   right: boolean;
+  lookDown: boolean;
   jumpHeld: boolean;
   jump: boolean;
   scan: boolean;
