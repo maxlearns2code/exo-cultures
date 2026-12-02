@@ -11,6 +11,7 @@ export function loadSignalAssets(): SignalAssets {
   return {
     background: loadImg(SIGNAL_ASSET_PATHS.background),
     foreground: loadImg(SIGNAL_ASSET_PATHS.foreground),
+    building: loadImg(SIGNAL_ASSET_PATHS.building),
   };
 }
 

@@ -452,16 +452,31 @@ function drawOutside(rc: RenderContext) {
     drawGround(ctx, world.map, time, cam.x, cam.y, "#040505");
   }
 
-  if (tx < VW + 10) {
-    ctx.fillStyle = "#030404";
-    ctx.fillRect(tx, -10, VW - tx + 20, VH + 20);
-    const ent = 15 * TS - cam.y;
-    const a = 0.3 + 0.25 * Math.sin(time * 1.6);
-    for (let i = 0; i < 3; i++) {
-      ctx.fillStyle = `rgba(225,235,232,${(a * (1 - i * 0.25)).toFixed(3)})`;
-      ctx.fillRect(tx + 4 + i * 5, -10, 0.5, ent + 6);
+  if (tx < VW + 160) {
+    if (assets.building.complete && assets.building.naturalWidth > 0) {
+      const bldH = 210;
+      const bldW = bldH * (assets.building.naturalWidth / assets.building.naturalHeight);
+      const bldX = tx - bldW * 0.72;
+      const bldY = 18 * TS - cam.y - bldH * 0.87;
+      const groundY = 18 * TS - cam.y - 2;
+      ctx.fillStyle = "#030404";
+      ctx.fillRect(tx - 4, groundY, VW - tx + 24, VH - groundY + 20);
+      const rightEdge = bldX + bldW - 2;
+      if (rightEdge < VW + 20) {
+        ctx.fillRect(rightEdge, -10, VW - rightEdge + 20, VH + 20);
+      }
+      ctx.drawImage(assets.building, bldX, bldY, bldW, bldH);
+    } else if (tx < VW + 10) {
+      ctx.fillStyle = "#030404";
+      ctx.fillRect(tx, -10, VW - tx + 20, VH + 20);
+      const ent = 15 * TS - cam.y;
+      const a = 0.3 + 0.25 * Math.sin(time * 1.6);
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = `rgba(225,235,232,${(a * (1 - i * 0.25)).toFixed(3)})`;
+        ctx.fillRect(tx + 4 + i * 5, -10, 0.5, ent + 6);
+      }
+      glow(ctx, tx + 10, ent + 15, 30, "225,235,232", a * 0.5);
     }
-    glow(ctx, tx + 10, ent + 15, 30, "225,235,232", a * 0.5);
   }
 
   for (const l of world.logs) {

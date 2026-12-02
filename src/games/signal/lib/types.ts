@@ -156,6 +156,7 @@ export interface SignalScenery {
 export interface SignalAssets {
   background: HTMLImageElement;
   foreground: HTMLImageElement;
+  building: HTMLImageElement;
 }
 
 export interface ForegroundMask {

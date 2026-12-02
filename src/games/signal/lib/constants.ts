@@ -15,6 +15,7 @@ export const MONO = 'ui-monospace, Menlo, Monaco, "Cascadia Mono", monospace';
 export const SIGNAL_ASSET_PATHS = {
   background: "/assets/signal/background.png",
   foreground: "/assets/signal/foreground.png",
+  building: "/assets/signal/Building.png",
 } as const;
 
 export const SEQ_ORDER = ["x", "y", "z"] as const;
