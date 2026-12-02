@@ -743,7 +743,6 @@ export function renderSignalFrame(rc: RenderContext): void {
     cam.x = 20 + Math.sin(time * 0.05) * 20;
     cam.y = 80;
     drawOutside(rc);
-    ctx.drawImage(scenery.foreground, ((cam.x * 1.3) % 600) * OS, 0, VW * OS, VH * OS, 0, 0, VW, VH);
     drawVignette(ctx, 0.75);
     ctx.restore();
     drawGrain(rc, 0.12);
@@ -839,9 +838,6 @@ export function renderSignalFrame(rc: RenderContext): void {
   if (!P.dead) {
     const body = inside > 0.5 ? (P.hidden ? "#0a0c0c" : "#1c2120") : "#020303";
     drawMan(ctx, P.x - cam.x, P.y - cam.y, P.face, P.anim, body, P.hidden ? 0.25 : 1);
-  }
-  if (inside < 0.5) {
-    ctx.drawImage(scenery.foreground, ((cam.x * 1.3) % 600) * OS, 0, VW * OS, VH * OS, 0, 8, VW, VH);
   }
   ctx.restore();
 
