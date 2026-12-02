@@ -2,12 +2,12 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
-import { Intro2DHUD } from "@/components/molecules";
+import { Intro2DHUD } from "./Intro2DHUD";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
 import { useMenuNavigation } from "@/hooks/useMenuNavigation";
-import { VIRTUAL_HEIGHT } from "@/lib/intro2d/constants";
-import { loadIntro2DAssets, renderIntro2D } from "@/lib/intro2d/renderer";
-import { createInitialIntro2DState, stepIntro2D } from "@/lib/intro2d/simulation";
+import { VIRTUAL_HEIGHT } from "../lib/intro2d/constants";
+import { loadIntro2DAssets, renderIntro2D } from "../lib/intro2d/renderer";
+import { createInitialIntro2DState, stepIntro2D } from "../lib/intro2d/simulation";
 import { ArcadeAudio } from "@/utils/audio";
 
 interface Intro2DGameProps {

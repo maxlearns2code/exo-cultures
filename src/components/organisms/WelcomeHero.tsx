@@ -2,27 +2,34 @@
 
 import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
 import { useMenuNavigation } from "@/hooks/useMenuNavigation";
+import type { GameDefinition } from "@/games/types";
 
 interface WelcomeHeroProps {
   displayTitle: string;
   isActive?: boolean;
-  onStartGame: () => void;
+  games: GameDefinition[];
+  onSelectGame: (gameId: string) => void;
   onExplain: () => void;
 }
 
 export function WelcomeHero({
   displayTitle,
   isActive = true,
-  onStartGame,
+  games,
+  onSelectGame,
   onExplain,
 }: WelcomeHeroProps) {
+  const explainIndex = games.length;
   const { selectedIndex, setSelectedIndex } = useMenuNavigation({
     enabled: isActive,
-    count: 2,
+    count: games.length + 1,
     initialIndex: 0,
     onSelect: (idx) => {
-      if (idx === 0) onStartGame();
-      else onExplain();
+      if (idx < games.length) {
+        onSelectGame(games[idx].id);
+      } else {
+        onExplain();
+      }
     },
   });
 
@@ -34,30 +41,40 @@ export function WelcomeHero({
           {displayTitle}
         </h1>
 
-        {/* Just the 2 CTA Action Buttons */}
-        <div className="w-full max-w-xs flex flex-col gap-4">
-          <ArcadeButton
-            variant="phosphor-primary"
-            size="lg"
-            onClick={onStartGame}
-            onMouseEnter={() => setSelectedIndex(0)}
-            className={`w-full py-3.5 arcade-text text-[11px] sm:text-xs tracking-wider ${
-              selectedIndex === 0 ? "ring-2 ring-[#bbf7d0] ring-offset-2 ring-offset-[#021206]" : ""
-            }`}
-          >
-            <span className="inline-flex items-center justify-center gap-2">
-              <PlayArrowIcon />
-              <span>PLAY GAME</span>
-            </span>
-          </ArcadeButton>
+        {/* Game Launch Buttons + Concept Dossier */}
+        <div className="w-full max-w-xs flex flex-col gap-3.5">
+          {games.map((game, idx) => (
+            <ArcadeButton
+              key={game.id}
+              variant="phosphor-primary"
+              size="lg"
+              onClick={() => onSelectGame(game.id)}
+              onMouseEnter={() => setSelectedIndex(idx)}
+              className={`w-full py-3.5 arcade-text text-[11px] sm:text-xs tracking-wider ${
+                selectedIndex === idx ? "ring-2 ring-[#bbf7d0] ring-offset-2 ring-offset-[#021206]" : ""
+              }`}
+            >
+              <span className="inline-flex flex-col items-center justify-center gap-1">
+                <span className="inline-flex items-center justify-center gap-2">
+                  <PlayArrowIcon />
+                  <span>{game.buttonLabel}</span>
+                </span>
+                {game.subtitle && (
+                  <span className="font-mono text-[9px] tracking-widest opacity-80">
+                    {game.subtitle}
+                  </span>
+                )}
+              </span>
+            </ArcadeButton>
+          ))}
 
           <ArcadeButton
             variant="phosphor-secondary"
             size="lg"
             onClick={onExplain}
-            onMouseEnter={() => setSelectedIndex(1)}
+            onMouseEnter={() => setSelectedIndex(explainIndex)}
             className={`w-full py-3.5 arcade-text text-[11px] sm:text-xs tracking-wider ${
-              selectedIndex === 1 ? "ring-2 ring-[#86efac] ring-offset-2 ring-offset-[#021206]" : ""
+              selectedIndex === explainIndex ? "ring-2 ring-[#86efac] ring-offset-2 ring-offset-[#021206]" : ""
             }`}
           >
             <span>THE CONCEPT</span>

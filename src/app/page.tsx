@@ -5,10 +5,9 @@ import {
   CRTOverlay,
   ExpoDossierModal,
   WelcomeHero,
-  Intro2DGame,
-  Game,
   AttractionFXMode,
 } from "@/components";
+import { GAMES, getGameById } from "@/games/registry";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
 import { useIdleTimeout } from "@/hooks/useIdleTimeout";
 import { ArcadeAudio } from "@/utils/audio";
@@ -16,8 +15,8 @@ import { ArcadeAudio } from "@/utils/audio";
 const ALIEN_GLYPHS = ["⍙", "⟒", "⌰", "☊", "⍜", "⋔", "⎎", "⏁", "⊑", "⌇", "▲", "◈", "⬡", "☵", "☲", "0x45", "0x58", "0x4F"];
 
 export default function ArcadeLauncherHub() {
-  // Navigation state: "welcome" (Title Hero) | "intro2d" (Part 1 Surface) | "game" (Active 3D Engine)
-  const [viewMode, setViewMode] = useState<"welcome" | "intro2d" | "game">("welcome");
+  // Active game ID: null = Welcome Hero screen, otherwise renders the matching game module
+  const [activeGameId, setActiveGameId] = useState<string | null>(null);
   const [sessionKey, setSessionKey] = useState<number>(0);
   const [isDossierOpen, setIsDossierOpen] = useState<boolean>(false);
 
@@ -29,9 +28,11 @@ export default function ArcadeLauncherHub() {
   const lastEyeCatcherRef = useRef<number>(Date.now());
   const prevInputsRef = useRef<ArcadeInputs | null>(null);
 
+  const activeGame = getGameById(activeGameId);
+
   const returnToWelcome = useCallback(() => {
     ArcadeAudio.playCancel();
-    setViewMode("welcome");
+    setActiveGameId(null);
   }, []);
 
   const enterDossier = useCallback(() => {
@@ -39,13 +40,10 @@ export default function ArcadeLauncherHub() {
     setIsDossierOpen(true);
   }, []);
 
-  const launchGame = useCallback(() => {
+  const launchGame = useCallback((gameId: string) => {
     ArcadeAudio.playSelect();
-    setViewMode("intro2d");
-  }, []);
-
-  const enter3DGame = useCallback(() => {
-    setViewMode("game");
+    setSessionKey((k) => k + 1);
+    setActiveGameId(gameId);
   }, []);
 
   // Keyboard shortcut [Escape] exits game or closes modal immediately
@@ -55,20 +53,20 @@ export default function ArcadeLauncherHub() {
         if (isDossierOpen) {
           setIsDossierOpen(false);
           ArcadeAudio.playCancel();
-        } else if (viewMode === "intro2d" || viewMode === "game") {
+        } else if (activeGameId !== null) {
           returnToWelcome();
         }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [viewMode, isDossierOpen, returnToWelcome]);
+  }, [activeGameId, isDossierOpen, returnToWelcome]);
 
   const handleIdleTimeout = useCallback(() => {
     if (typeof document !== "undefined" && document.exitPointerLock) {
       document.exitPointerLock();
     }
-    setViewMode("welcome");
+    setActiveGameId(null);
     setIsDossierOpen(false);
   }, []);
 
@@ -77,7 +75,7 @@ export default function ArcadeLauncherHub() {
   }, []);
 
   const { registerActivity } = useIdleTimeout({
-    enabled: viewMode !== "welcome" || isDossierOpen,
+    enabled: activeGameId !== null || isDossierOpen,
     onTimeout: handleIdleTimeout,
     onActivity: handleUserActivity,
   });
@@ -184,8 +182,8 @@ export default function ArcadeLauncherHub() {
         return;
       }
 
-      // In active game (2D Part 1 or 3D Part 2): allow pressing Action 2 [B Button] or select to exit to welcome
-      if (viewMode === "intro2d" || viewMode === "game") {
+      // In active game: allow pressing Action 2 [B Button] or select to exit to welcome
+      if (activeGameId !== null) {
         if (
           (currentInputs.action2 && (!prev || !prev.action2)) ||
           (currentInputs.select && (!prev || !prev.select))
@@ -202,24 +200,26 @@ export default function ArcadeLauncherHub() {
         return;
       }
 
-      // In Welcome Screen:
-      if (viewMode === "welcome") {
+      // In Welcome Screen: gamepad A/Start launches first game
+      if (activeGameId === null) {
         if ((currentInputs.action1 && (!prev || !prev.action1)) || (currentInputs.start && (!prev || !prev.start))) {
-          launchGame();
+          if (GAMES.length > 0) {
+            launchGame(GAMES[0].id);
+          }
         }
         if (currentInputs.action3 && (!prev || !prev.action3)) {
           triggerFX(fxMode);
         }
       }
     },
-    [fxMode, isDossierOpen, launchGame, registerActivity, returnToWelcome, triggerFX, viewMode]
+    [activeGameId, fxMode, isDossierOpen, launchGame, registerActivity, returnToWelcome, triggerFX]
   );
 
   const { exitHoldProgress, hasGamepad } = useArcadeInput(handleInputs, returnToWelcome);
 
   // Periodic Eye-Catcher
   useEffect(() => {
-    if (viewMode !== "welcome" || isDossierOpen || fxMode === "off") return;
+    if (activeGameId !== null || isDossierOpen || fxMode === "off") return;
 
     const interval = setInterval(() => {
       const idleTime = Date.now() - lastEyeCatcherRef.current;
@@ -230,7 +230,9 @@ export default function ArcadeLauncherHub() {
     }, 4000);
 
     return () => clearInterval(interval);
-  }, [fxMode, isDossierOpen, triggerFX, viewMode]);
+  }, [activeGameId, fxMode, isDossierOpen, triggerFX]);
+
+  const ActiveGameComponent = activeGame?.component;
 
   return (
     <CRTOverlay
@@ -239,7 +241,7 @@ export default function ArcadeLauncherHub() {
       fxMode={fxMode}
       onToggleFX={handleToggleFX}
       activeFXType={activeFXType}
-      onClose={isDossierOpen ? () => setIsDossierOpen(false) : viewMode !== "welcome" ? returnToWelcome : undefined}
+      onClose={isDossierOpen ? () => setIsDossierOpen(false) : activeGameId !== null ? returnToWelcome : undefined}
     >
       {/* Dossier Modal Overlay (Organism) */}
       <ExpoDossierModal
@@ -247,31 +249,20 @@ export default function ArcadeLauncherHub() {
         onClose={() => setIsDossierOpen(false)}
       />
 
-      {/* 1. PART 1: 2D SURFACE EXPEDITION (Organism) */}
-      {viewMode === "intro2d" && (
-        <Intro2DGame
-          key={`intro-${sessionKey}`}
-          onEnterBuilding={enter3DGame}
+      {/* Active Game Module */}
+      {ActiveGameComponent ? (
+        <ActiveGameComponent
+          key={`${activeGame.id}-${sessionKey}`}
           onReturnToHub={returnToWelcome}
           onRestart={() => setSessionKey((k) => k + 1)}
         />
-      )}
-
-      {/* 2. PART 2: ACTIVE 3D LIDAR GAME (Organism) */}
-      {viewMode === "game" && (
-        <Game
-          key={`game-${sessionKey}`}
-          onReturnToHub={returnToWelcome}
-          onRestart={() => setSessionKey((k) => k + 1)}
-        />
-      )}
-
-      {/* 2. EXHIBITION PRESENTATION WELCOME HERO (Organism) */}
-      {viewMode === "welcome" && (
+      ) : (
+        /* Exhibition Presentation Welcome Hero (Organism) */
         <WelcomeHero
           displayTitle={displayTitle}
           isActive={!isDossierOpen}
-          onStartGame={launchGame}
+          games={GAMES}
+          onSelectGame={launchGame}
           onExplain={enterDossier}
         />
       )}

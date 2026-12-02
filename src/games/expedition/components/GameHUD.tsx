@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import type { CaveMapData } from "@/components/organisms/Game";
+import type { CaveMapData } from "./Lidar3DGame";
 import { formatTimer } from "@/utils/format";
 import { bindHoldButton } from "@/utils/touch";
 

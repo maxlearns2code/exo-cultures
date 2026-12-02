@@ -1,5 +1,5 @@
 import React from "react";
-import { PaintMode } from "@/lib/lidar3d/viewmodel";
+import { PaintMode } from "../lib/lidar3d/viewmodel";
 import { formatTimer } from "@/utils/format";
 
 export interface HelmetVisorOverlayProps {

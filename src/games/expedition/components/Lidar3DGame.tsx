@@ -2,22 +2,24 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
-import { GameHUD, GameModal, GameTouchControlKey, HelmetVisorOverlay } from "@/components/molecules";
+import { GameHUD, GameTouchControlKey } from "./GameHUD";
+import { GameModal } from "./GameModal";
+import { HelmetVisorOverlay } from "./HelmetVisorOverlay";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
-import { buildLidarWorld } from "@/lib/lidar3d/level";
+import { buildLidarWorld } from "../lib/lidar3d/level";
 import {
   animateLidarWorld,
   emitLidarScan,
   LidarCallbacks,
   resolvePlayerCollision,
   updateLidarSimulation,
-} from "@/lib/lidar3d/simulation";
-import { LoseReason, MapWallRect } from "@/lib/lidar3d/types";
+} from "../lib/lidar3d/simulation";
+import { LoseReason, MapWallRect } from "../lib/lidar3d/types";
 import {
   createExplorerViewmodel,
   PaintMode,
   updateExplorerViewmodel,
-} from "@/lib/lidar3d/viewmodel";
+} from "../lib/lidar3d/viewmodel";
 import { ArcadeAudio } from "@/utils/audio";
 
 export interface CaveMapData {

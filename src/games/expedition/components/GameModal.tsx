@@ -1,7 +1,7 @@
 import React from "react";
 import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
 import { useMenuNavigation } from "@/hooks/useMenuNavigation";
-import { LoseReason } from "@/lib/lidar3d/types";
+import { LoseReason } from "../lib/lidar3d/types";
 
 export interface GameModalProps {
   gameOver: "win" | "lose" | null;

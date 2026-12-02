@@ -2,13 +2,13 @@
 
 import React, { useEffect, useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CRTOverlay, Intro2DGame, Game } from "@/components";
+import { CRTOverlay } from "@/components";
+import { ExpeditionGame } from "@/games/expedition";
 import { useArcadeInput } from "@/hooks/useArcadeInput";
 import { useIdleTimeout } from "@/hooks/useIdleTimeout";
 
 export default function GamePage() {
   const router = useRouter();
-  const [stage, setStage] = useState<"intro2d" | "game">("intro2d");
   const [sessionKey, setSessionKey] = useState<number>(0);
 
   const handleReturnToHub = useCallback(() => {
@@ -43,20 +43,11 @@ export default function GamePage() {
       hasGamepad={hasGamepad}
       onClose={handleReturnToHub}
     >
-      {stage === "intro2d" ? (
-        <Intro2DGame
-          key={`intro-${sessionKey}`}
-          onEnterBuilding={() => setStage("game")}
-          onReturnToHub={handleReturnToHub}
-          onRestart={() => setSessionKey((k) => k + 1)}
-        />
-      ) : (
-        <Game
-          key={`game-${sessionKey}`}
-          onReturnToHub={handleReturnToHub}
-          onRestart={() => setSessionKey((k) => k + 1)}
-        />
-      )}
+      <ExpeditionGame
+        key={`expedition-${sessionKey}`}
+        onReturnToHub={handleReturnToHub}
+        onRestart={() => setSessionKey((k) => k + 1)}
+      />
     </CRTOverlay>
   );
 }
