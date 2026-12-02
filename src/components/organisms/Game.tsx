@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
-import { GameHUD, GameModal, HelmetVisorOverlay } from "@/components/molecules";
+import { GameHUD, GameModal, GameTouchControlKey, HelmetVisorOverlay } from "@/components/molecules";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
 import { buildLidarWorld } from "@/lib/lidar3d/level";
 import {
@@ -64,6 +64,15 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
   const [mapData, setMapData] = useState<CaveMapData | null>(null);
 
   const arcadeInputsRef = useRef<ArcadeInputs | null>(null);
+  const touchControlsRef = useRef<Record<GameTouchControlKey, boolean>>({
+    forward: false,
+    backward: false,
+    strafeLeft: false,
+    strafeRight: false,
+    paint: false,
+    sprint: false,
+    interact: false,
+  });
 
   const safeReturnToHub = useCallback(() => {
     if (typeof document !== "undefined" && document.exitPointerLock) {
@@ -172,6 +181,46 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
     const keys: Record<string, boolean> = {};
     const mouse: boolean[] = [false, false, false];
     let isPointerLocked = false;
+    let lookTouchId: number | null = null;
+    let lastTouchX = 0;
+    let lastTouchY = 0;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (world.ended) return;
+      if (lookTouchId === null && e.changedTouches.length > 0) {
+        const t = e.changedTouches[0];
+        lookTouchId = t.identifier;
+        lastTouchX = t.clientX;
+        lastTouchY = t.clientY;
+      }
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (lookTouchId === null || world.ended) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === lookTouchId) {
+          e.preventDefault();
+          const dx = t.clientX - lastTouchX;
+          const dy = t.clientY - lastTouchY;
+          lastTouchX = t.clientX;
+          lastTouchY = t.clientY;
+          yaw -= dx * 0.0055;
+          pitch = Math.max(-1.45, Math.min(1.45, pitch - dy * 0.0045));
+          break;
+        }
+      }
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      if (lookTouchId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === lookTouchId) {
+          lookTouchId = null;
+          break;
+        }
+      }
+    };
 
     const handlePointerLockChange = () => {
       const locked = document.pointerLockElement === renderer.domElement;
@@ -247,6 +296,11 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       world.ambientSporeMat.uniforms.uScale.value = nextScale;
     };
 
+    const domEl = renderer.domElement;
+    domEl.addEventListener("touchstart", handleTouchStart, { passive: true });
+    domEl.addEventListener("touchmove", handleTouchMove, { passive: false });
+    domEl.addEventListener("touchend", handleTouchEnd, { passive: true });
+    domEl.addEventListener("touchcancel", handleTouchEnd, { passive: true });
     document.addEventListener("pointerlockchange", handlePointerLockChange);
     document.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("mousedown", handleMouseDown);
@@ -271,7 +325,8 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       const prevPx = px;
       const prevPz = pz;
       let frameMode: PaintMode = "idle";
-      let wantsSprint = Boolean(keys.ShiftLeft || keys.ShiftRight);
+      const touch = touchControlsRef.current;
+      let wantsSprint = Boolean(keys.ShiftLeft || keys.ShiftRight || touch.sprint);
       let isMovingInput = false;
 
       if (exhaustedCooldown > 0) {
@@ -297,6 +352,24 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
         if (arc.action4) {
           frameMode = "focus";
         } else if (arc.action1 || arc.action3) {
+          frameMode = "wide";
+        }
+      }
+
+      if (!world.ended && (touch.forward || touch.backward || touch.strafeLeft || touch.strafeRight || touch.paint)) {
+        const f = (touch.forward ? 1 : 0) - (touch.backward ? 1 : 0);
+        const s = (touch.strafeRight ? 1 : 0) - (touch.strafeLeft ? 1 : 0);
+        if (f !== 0 || s !== 0) {
+          isMovingInput = true;
+          const canSprint = wantsSprint && world.energy > 2;
+          const sp = (canSprint ? 5.2 : 3.1) * dt;
+          [px, pz] = resolvePlayerCollision(
+            world.boxes,
+            px + (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp,
+            pz + (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp
+          );
+        }
+        if (touch.paint) {
           frameMode = "wide";
         }
       }
@@ -354,7 +427,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
 
       const isHoldingInteract = Boolean(
         !world.ended &&
-          (keys.KeyE || keys.Enter || mouse[1] || (arc && arc.action1))
+          (keys.KeyE || keys.Enter || mouse[1] || touch.interact || (arc && arc.action1))
       );
       if (!world.ended) {
         const isPainting = frameMode === "wide" || frameMode === "focus";
@@ -433,6 +506,10 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
     return () => {
       cancelAnimationFrame(animId);
       if (sayTimeout) clearTimeout(sayTimeout);
+      domEl.removeEventListener("touchstart", handleTouchStart);
+      domEl.removeEventListener("touchmove", handleTouchMove);
+      domEl.removeEventListener("touchend", handleTouchEnd);
+      domEl.removeEventListener("touchcancel", handleTouchEnd);
       document.removeEventListener("pointerlockchange", handlePointerLockChange);
       document.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mousedown", handleMouseDown);
@@ -447,6 +524,10 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       world.dispose();
       renderer.dispose();
     };
+  }, []);
+
+  const handleTouchControl = useCallback((control: GameTouchControlKey, pressed: boolean) => {
+    touchControlsRef.current[control] = pressed;
   }, []);
 
   const handleRestart = useCallback(() => {
@@ -478,7 +559,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       <canvas
         ref={canvasRef}
         onClick={handleCanvasClick}
-        className="absolute inset-0 w-full h-full cursor-crosshair z-0 transition-[filter] duration-300"
+        className="absolute inset-0 w-full h-full cursor-crosshair z-0 transition-[filter] duration-300 touch-none"
         style={{ filter: `blur(${activeBlur}px) contrast(1.05)` }}
       />
 
@@ -511,6 +592,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
         doorLocked={doorLocked}
         cureApplied={cureApplied}
         mapData={mapData}
+        onTouchControl={handleTouchControl}
       />
 
       <GameModal

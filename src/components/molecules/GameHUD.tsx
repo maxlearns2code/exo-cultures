@@ -1,6 +1,16 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import type { CaveMapData } from "@/components/organisms/Game";
 import { formatTimer } from "@/utils/format";
+import { bindHoldButton } from "@/utils/touch";
+
+export type GameTouchControlKey =
+  | "forward"
+  | "backward"
+  | "strafeLeft"
+  | "strafeRight"
+  | "paint"
+  | "sprint"
+  | "interact";
 
 export interface GameHUDProps {
   suitFilter: number;
@@ -15,6 +25,7 @@ export interface GameHUDProps {
   doorLocked: boolean;
   cureApplied: boolean;
   mapData: CaveMapData | null;
+  onTouchControl?: (control: GameTouchControlKey, pressed: boolean) => void;
 }
 
 export function GameHUD({
@@ -30,7 +41,19 @@ export function GameHUD({
   doorLocked,
   cureApplied,
   mapData,
+  onTouchControl,
 }: GameHUDProps) {
+  const [hasTouch, setHasTouch] = useState(false);
+
+  useEffect(() => {
+    const touchSupported =
+      typeof window !== "undefined" &&
+      ("ontouchstart" in window || navigator.maxTouchPoints > 0);
+    setHasTouch(touchSupported);
+  }, []);
+
+  const bindTouch = (control: GameTouchControlKey) =>
+    bindHoldButton((pressed) => onTouchControl?.(control, pressed));
   const isCritical = !cureApplied && suitFilter <= 20;
   const isWarn = !cureApplied && suitFilter <= 40 && suitFilter > 20;
   const timerColor = cureApplied
@@ -185,6 +208,85 @@ export function GameHUD({
         <div className="absolute bottom-28 left-0 right-0 z-20 pointer-events-none flex justify-center px-4">
           <div className="px-4 py-2 rounded text-xs font-bold animate-bounce shadow-lg border-2 bg-[#031d0c]/95 border-[#4ade80] text-[#86efac]">
             {promptText}
+          </div>
+        </div>
+      )}
+
+      {/* MOBILE / TOUCH CONTROLS OVERLAY */}
+      {onTouchControl && !gameOver && (
+        <div
+          className={`${
+            hasTouch ? "flex" : "flex md:hidden"
+          } absolute bottom-10 left-3 right-3 z-30 items-end justify-between pointer-events-none select-none touch-none`}
+        >
+          {/* Left Thumb: Move D-Pad */}
+          <div className="grid grid-cols-3 gap-1.5 pointer-events-auto touch-none">
+            <div />
+            <button
+              type="button"
+              aria-label="Move Forward"
+              {...bindTouch("forward")}
+              className="w-11 h-11 rounded-lg border-2 border-[#4ade80]/75 bg-[#021509]/80 active:bg-[#4ade80] active:text-[#021206] text-[#86efac] font-bold text-base flex items-center justify-center touch-none"
+            >
+              ▲
+            </button>
+            <div />
+            <button
+              type="button"
+              aria-label="Strafe Left"
+              {...bindTouch("strafeLeft")}
+              className="w-11 h-11 rounded-lg border-2 border-[#4ade80]/75 bg-[#021509]/80 active:bg-[#4ade80] active:text-[#021206] text-[#86efac] font-bold text-base flex items-center justify-center touch-none"
+            >
+              ◀
+            </button>
+            <button
+              type="button"
+              aria-label="Move Backward"
+              {...bindTouch("backward")}
+              className="w-11 h-11 rounded-lg border-2 border-[#4ade80]/75 bg-[#021509]/80 active:bg-[#4ade80] active:text-[#021206] text-[#86efac] font-bold text-base flex items-center justify-center touch-none"
+            >
+              ▼
+            </button>
+            <button
+              type="button"
+              aria-label="Strafe Right"
+              {...bindTouch("strafeRight")}
+              className="w-11 h-11 rounded-lg border-2 border-[#4ade80]/75 bg-[#021509]/80 active:bg-[#4ade80] active:text-[#021206] text-[#86efac] font-bold text-base flex items-center justify-center touch-none"
+            >
+              ▶
+            </button>
+          </div>
+
+          {/* Right Thumb: Paint Light / Sprint / Interact */}
+          <div className="flex flex-col items-end gap-2 pointer-events-auto touch-none">
+            {promptText && (
+              <button
+                type="button"
+                aria-label="Interact"
+                {...bindTouch("interact")}
+                className="px-3.5 py-2.5 rounded-lg border-2 border-[#86efac] bg-[#15803d]/90 active:bg-[#4ade80] active:text-[#021206] text-[#ecfdf5] font-bold text-[10px] tracking-wider uppercase touch-none animate-pulse"
+              >
+                USE / LOCK
+              </button>
+            )}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Sprint"
+                {...bindTouch("sprint")}
+                className="w-12 h-12 rounded-lg border-2 border-[#38bdf8]/75 bg-[#021509]/80 active:bg-[#38bdf8] active:text-[#021206] text-[#bae6fd] font-bold text-[10px] tracking-wider uppercase flex items-center justify-center touch-none"
+              >
+                RUN
+              </button>
+              <button
+                type="button"
+                aria-label="Paint Light"
+                {...bindTouch("paint")}
+                className="w-16 h-12 rounded-lg border-2 border-[#f8fafc]/80 bg-[#021509]/85 active:bg-[#f8fafc] active:text-[#021206] text-[#f8fafc] font-bold text-[10px] tracking-wider uppercase flex items-center justify-center shadow-[0_0_12px_rgba(255,255,255,0.25)] touch-none"
+              >
+                LIGHT
+              </button>
+            </div>
           </div>
         </div>
       )}

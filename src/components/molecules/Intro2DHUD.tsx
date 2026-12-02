@@ -1,6 +1,4 @@
-import React, { useEffect, useState } from "react";
-
-export type TouchControlKey = "moveLeft" | "moveRight";
+import React from "react";
 
 export interface Intro2DHUDProps {
   distanceMeters: number;
@@ -8,7 +6,6 @@ export interface Intro2DHUDProps {
   statusBanner: string;
   statusLines?: string[];
   transitioning: boolean;
-  onTouchControl?: (control: TouchControlKey, pressed: boolean) => void;
 }
 
 export function Intro2DHUD({
@@ -17,34 +14,7 @@ export function Intro2DHUD({
   statusBanner,
   statusLines = [],
   transitioning,
-  onTouchControl,
 }: Intro2DHUDProps) {
-  const [hasTouch, setHasTouch] = useState(false);
-
-  useEffect(() => {
-    const touchSupported =
-      typeof window !== "undefined" &&
-      ("ontouchstart" in window || navigator.maxTouchPoints > 0);
-    setHasTouch(touchSupported);
-  }, []);
-
-  const bindTouchButton = (control: TouchControlKey) => ({
-    onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
-      e.preventDefault();
-      e.currentTarget.setPointerCapture?.(e.pointerId);
-      onTouchControl?.(control, true);
-    },
-    onPointerUp: (e: React.PointerEvent<HTMLButtonElement>) => {
-      e.preventDefault();
-      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-        e.currentTarget.releasePointerCapture?.(e.pointerId);
-      }
-      onTouchControl?.(control, false);
-    },
-    onPointerCancel: () => onTouchControl?.(control, false),
-    onLostPointerCapture: () => onTouchControl?.(control, false),
-    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
-  });
   return (
     <>
       {/* TOP HUD: Surface Telemetry & Beacon Distance */}
@@ -90,35 +60,6 @@ export function Intro2DHUD({
         </div>
       )}
 
-      {/* MOBILE / TOUCH CONTROLS OVERLAY */}
-      {onTouchControl && !transitioning && (
-        <div
-          className={`${
-            hasTouch ? "flex" : "flex md:hidden"
-          } absolute bottom-14 left-3 right-3 z-30 items-end justify-between pointer-events-none select-none touch-none`}
-        >
-          {/* Left Thumb: Move Left / Right */}
-          <div className="flex items-center gap-2.5 pointer-events-auto touch-none">
-            <button
-              type="button"
-              aria-label="Move Left"
-              {...bindTouchButton("moveLeft")}
-              className="w-14 h-14 rounded-lg border-2 border-[#4ade80]/75 bg-[#021509]/80 active:bg-[#4ade80] active:text-[#021206] text-[#86efac] font-bold text-xl flex items-center justify-center shadow-[0_0_14px_rgba(34,197,94,0.3)] touch-none"
-            >
-              ◀
-            </button>
-            <button
-              type="button"
-              aria-label="Move Right"
-              {...bindTouchButton("moveRight")}
-              className="w-14 h-14 rounded-lg border-2 border-[#4ade80]/75 bg-[#021509]/80 active:bg-[#4ade80] active:text-[#021206] text-[#86efac] font-bold text-xl flex items-center justify-center shadow-[0_0_14px_rgba(34,197,94,0.3)] touch-none"
-            >
-              ▶
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* TRANSITION WASH INTO 3D GAME */}
       {transitioning && (
         <div className="absolute inset-0 z-40 bg-[#4ade80]/25 backdrop-blur-[2px] flex items-center justify-center animate-pulse">
@@ -139,7 +80,7 @@ export function Intro2DHUD({
           [A/D / ←→]: RUN • [SHIFT]: SPRINT • [ESC]: MENU
         </span>
         <span className="sm:hidden font-bold text-[#86efac]/90">
-          TOUCH PAD TO MOVE
+          TOUCH LEFT / RIGHT TO MOVE
         </span>
       </div>
     </>

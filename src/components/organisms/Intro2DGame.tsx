@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
-import { Intro2DHUD, TouchControlKey } from "@/components/molecules";
+import { Intro2DHUD } from "@/components/molecules";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
 import { VIRTUAL_HEIGHT } from "@/lib/intro2d/constants";
 import { loadIntro2DAssets, renderIntro2D } from "@/lib/intro2d/renderer";
@@ -19,7 +19,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const arcadeInputsRef = useRef<ArcadeInputs | null>(null);
-  const touchControlsRef = useRef<Record<TouchControlKey, boolean>>({
+  const touchControlsRef = useRef<{ moveLeft: boolean; moveRight: boolean }>({
     moveLeft: false,
     moveRight: false,
   });
@@ -171,13 +171,29 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
     };
   }, [triggerBuildingEntry]);
 
-  const handleTouchControl = useCallback((control: TouchControlKey, pressed: boolean) => {
-    touchControlsRef.current[control] = pressed;
+  const updateScreenTouch = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    let left = false;
+    let right = false;
+    const midX = rect.left + rect.width * 0.5;
+    for (let i = 0; i < e.touches.length; i++) {
+      if (e.touches[i].clientX < midX) left = true;
+      else right = true;
+    }
+    touchControlsRef.current.moveLeft = left;
+    touchControlsRef.current.moveRight = right;
   }, []);
 
   return (
     <div
       ref={containerRef}
+      onTouchStart={updateScreenTouch}
+      onTouchMove={updateScreenTouch}
+      onTouchEnd={updateScreenTouch}
+      onTouchCancel={() => {
+        touchControlsRef.current.moveLeft = false;
+        touchControlsRef.current.moveRight = false;
+      }}
       className="relative w-full h-full select-none overflow-hidden font-mono flex flex-col justify-between bg-[#080a0d] text-[#4ade80] touch-none"
     >
       <canvas
@@ -192,7 +208,6 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         statusBanner={statusBanner}
         statusLines={statusLines}
         transitioning={transitioning}
-        onTouchControl={handleTouchControl}
       />
 
       {abandonedPlanet && (
