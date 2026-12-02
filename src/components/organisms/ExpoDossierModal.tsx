@@ -210,6 +210,24 @@ export function ExpoDossierModal({
                   Set on a rocky moon of Saturn where zero sunlight penetrates the thick frozen crust. Beings communicate and navigate by projecting colored light waves and heat energy. A father guides his twin sons to discover living warm forms that unlock a swirling portal to our collaborative world.
                 </p>
               </div>
+
+              <div className="space-y-3 bg-[#0a0c0c] p-4 border-2 border-[#e9ecea]/50 text-xs">
+                <div className="font-bold text-[#e9ecea] uppercase border-b border-[#e9ecea]/20 pb-1">
+                  The Shared Narrative Arc Across SIGNAL &amp; EXPEDITION
+                </div>
+                <p className="text-[#d4d8d6]/85">
+                  <strong className="text-white">Day 409 &mdash; The Distress Transmission:</strong>{" "}
+                  A father receives a fading radio signal from his twin sons, <strong className="text-white">Kai and Leo</strong>, who ventured into a pulsing alien tower inside a breathing mycelium forest on <strong className="text-white">Planet Ørgäæ</strong>.
+                </p>
+                <p className="text-[#d4d8d6]/85">
+                  <strong className="text-white">The Virus &amp; The Dark:</strong>{" "}
+                  An invasive viral spore cloud poisons the subterranean air, gradually clouding the explorer&apos;s vision and driving the tall native beings to hunt any sound or scanner beam in the dark.
+                </p>
+                <p className="text-[#d4d8d6]/85">
+                  <strong className="text-white">Two Playable Perspectives:</strong>{" "}
+                  In <strong className="text-white">SIGNAL</strong>, you retrace the twins&apos; 6 audio recordings through the pitch-black tower, hide in alcoves, solve the lever sequence, and awaken the three nodes to step through the folded light portal where Kai and Leo are waiting. In <strong className="text-white">EXPEDITION</strong>, you land on Ørgäæ&apos;s surface and descend into the 3D cave with a photonic LiDAR light-painting gun to seal the virus source, recover the cure, and bring the letter home.
+                </p>
+              </div>
             </div>
           )}
 
