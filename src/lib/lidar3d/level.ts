@@ -198,6 +198,10 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   const floorTex = loadTex("/assets/lidar3d/cave-floor.png");
   const ceilTex = loadTex("/assets/lidar3d/cave-ceiling.png");
   const ribTex = loadTex("/assets/lidar3d/rock-rib.png");
+  const mainDoorTex = loadTex("/assets/lidar3d/main-door.png");
+  const lockerTex = loadTex("/assets/lidar3d/locker.png");
+  const labWallTex = loadTex("/assets/lidar3d/lab-wall.png");
+  const labFloorTex = loadTex("/assets/lidar3d/lab-floor.png");
   const alienTex = track(loader.load("/assets/lidar3d/alien-creature.png"));
   alienTex.colorSpace = THREE.SRGBColorSpace;
   alienTex.magFilter = THREE.NearestFilter;
@@ -395,9 +399,9 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   );
   const doorMat = track(
     new THREE.MeshStandardMaterial({
-      color: 0x475569,
-      roughness: 0.45,
-      metalness: 0.8,
+      map: mainDoorTex,
+      roughness: 0.5,
+      metalness: 0.65,
     })
   );
   const doorIndicatorMat = track(new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
@@ -431,9 +435,85 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     indicatorMat: doorIndicatorMat,
   };
 
-  // === VIRUS SOURCE CORE (inside containment chamber behind Main Door) ===
+  // === VIRUS SOURCE LABORATORY (behind Heavy Main Door: x in [6.45, 12], z in [-12, -8.5]) ===
+  const labWallMat = track(
+    new THREE.MeshStandardMaterial({
+      map: labWallTex,
+      emissiveMap: labWallTex,
+      emissive: new THREE.Color(0x94a3b8),
+      emissiveIntensity: 0.42,
+      roughness: 0.55,
+      metalness: 0.35,
+    })
+  );
+  const labFloorMat = track(
+    new THREE.MeshStandardMaterial({
+      map: labFloorTex,
+      roughness: 0.5,
+      metalness: 0.45,
+    })
+  );
+
+  // Lab floor & tiled interior walls lining the containment chamber
+  const labFloor = new THREE.Mesh(track(new THREE.BoxGeometry(5.5, 0.04, 3.45)), labFloorMat);
+  labFloor.position.set(9.2, 0.02, -10.25);
+  assignTriplanarUVs(labFloor, 1.6);
+  scene.add(labFloor);
+
+  const labBackWall = new THREE.Mesh(track(new THREE.BoxGeometry(5.5, 3.8, 0.08)), labWallMat);
+  labBackWall.position.set(9.2, 1.9, -11.92);
+  assignTriplanarUVs(labBackWall, 1.9);
+  scene.add(labBackWall);
+
+  const labLeftWall = new THREE.Mesh(track(new THREE.BoxGeometry(0.08, 3.8, 3.45)), labWallMat);
+  labLeftWall.position.set(6.5, 1.9, -10.25);
+  assignTriplanarUVs(labLeftWall, 1.9);
+  scene.add(labLeftWall);
+
+  const labRightWall = new THREE.Mesh(track(new THREE.BoxGeometry(0.08, 3.8, 3.45)), labWallMat);
+  labRightWall.position.set(11.92, 1.9, -10.25);
+  assignTriplanarUVs(labRightWall, 1.9);
+  scene.add(labRightWall);
+
+  // Bio-Containment Specimen Tube housing the Virus Source Core
+  const vatBase = new THREE.Mesh(track(new THREE.CylinderGeometry(0.95, 1.05, 0.45, 12)), frameMat);
+  vatBase.position.set(8.6, 0.225, -10.4);
+  scene.add(vatBase);
+
+  const vatCap = new THREE.Mesh(track(new THREE.CylinderGeometry(1.02, 0.95, 0.35, 12)), frameMat);
+  vatCap.position.set(8.6, 2.55, -10.4);
+  scene.add(vatCap);
+
+  const vatGlass = new THREE.Mesh(
+    track(new THREE.CylinderGeometry(0.88, 0.88, 2.0, 14, 1, true)),
+    track(
+      new THREE.MeshBasicMaterial({
+        color: 0x4ade80,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      })
+    )
+  );
+  vatGlass.position.set(8.6, 1.4, -10.4);
+  scene.add(vatGlass);
+
+  // Lab Research Console Desk next to the containment vat
+  const labDesk = new THREE.Mesh(track(new THREE.BoxGeometry(1.2, 0.9, 0.65)), frameMat);
+  labDesk.position.set(10.65, 0.45, -10.85);
+  scene.add(labDesk);
+
+  const labScreen = new THREE.Mesh(
+    track(new THREE.BoxGeometry(0.85, 0.48, 0.06)),
+    track(new THREE.MeshBasicMaterial({ color: 0x4ade80 }))
+  );
+  labScreen.position.set(10.65, 1.18, -11.0);
+  labScreen.rotation.x = -0.22;
+  scene.add(labScreen);
+
   const virusCore = new THREE.Mesh(
-    track(new THREE.IcosahedronGeometry(0.62, 1)),
+    track(new THREE.IcosahedronGeometry(0.54, 1)),
     track(
       new THREE.MeshBasicMaterial({
         color: 0x84cc16,
@@ -441,10 +521,10 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
       })
     )
   );
-  virusCore.position.set(8.6, 1.35, -10.4);
+  virusCore.position.set(8.6, 1.38, -10.4);
   scene.add(virusCore);
 
-  const virusLight = new THREE.PointLight(0x84cc16, 2.6, 8.5, 1.4);
+  const virusLight = new THREE.PointLight(0x84cc16, 2.8, 9.5, 1.4);
   virusLight.position.set(8.6, 1.5, -10.4);
   scene.add(virusLight);
 
@@ -469,7 +549,14 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   lockerBody.position.set(0, 0.925, 0);
   lockerGroup.add(lockerBody);
 
-  const lockerDoorMesh = new THREE.Mesh(track(new THREE.BoxGeometry(0.84, 1.72, 0.08)), doorMat);
+  const lockerDoorMat = track(
+    new THREE.MeshStandardMaterial({
+      map: lockerTex,
+      roughness: 0.48,
+      metalness: 0.65,
+    })
+  );
+  const lockerDoorMesh = new THREE.Mesh(track(new THREE.BoxGeometry(0.84, 1.72, 0.08)), lockerDoorMat);
   lockerDoorMesh.position.set(0, 0.925, 0.36);
   lockerGroup.add(lockerDoorMesh);
 
