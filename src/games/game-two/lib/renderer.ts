@@ -1,0 +1,908 @@
+import { ENDING, INSIDE_X, INTRO, LOGS, MAXP, MH, MONO, OS, PCA, SERIF, TS, VH, VW } from "./constants";
+import type {
+  EndingPlayerState,
+  FakeEye,
+  HintState,
+  LidarBuffer,
+  PlayerState,
+  PulseFxState,
+  SceneryLayer,
+  SignalPhase,
+  SignalScenery,
+  SignalWorld,
+  SubtitleState,
+} from "./types";
+import { chAt, solid } from "./world";
+
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+const ri = (n: number) => Math.floor(Math.random() * n);
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const hash = (n: number) => {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+
+export interface RenderContext {
+  ctx: CanvasRenderingContext2D;
+  cv: HTMLCanvasElement;
+  KS: number;
+  time: number;
+  state: SignalPhase;
+  stateT: number;
+  playTime: number;
+  introT: number;
+  endT: number;
+  world: SignalWorld;
+  scenery: SignalScenery;
+  lidar: LidarBuffer;
+  P: PlayerState;
+  endP: EndingPlayerState | null;
+  cam: { x: number; y: number };
+  inside: number;
+  cont: number;
+  logsTaken: number;
+  pulseCd: number;
+  pulseFx: PulseFxState | null;
+  sub: SubtitleState | null;
+  hint: HintState | null;
+  deathMsg: string;
+  fade: number;
+  shake: number;
+  flash: number;
+  fakeEyes: FakeEye[];
+  watcherGone: boolean;
+  distortion: number;
+  endCamX: number;
+}
+
+function glow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  rgb: string,
+  a: number
+) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(${rgb},${a})`);
+  g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+function eyes(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  gap: number,
+  a = 1,
+  r = 0.55
+) {
+  ctx.fillStyle = `rgba(245,248,246,${a})`;
+  ctx.beginPath();
+  ctx.arc(x - gap, y, r, 0, Math.PI * 2);
+  ctx.arc(x + gap, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  glow(ctx, x, y, 4, "235,240,238", 0.25 * a);
+}
+
+function drawMan(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  face: number,
+  anim: number,
+  col: string,
+  visorA = 1
+) {
+  const s = Math.sin(anim);
+  const c = Math.cos(anim);
+  ctx.strokeStyle = ctx.fillStyle = col;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x - 0.6, y - 5.5);
+  ctx.lineTo(x - 0.6 + s * 2.2, y - 2.6);
+  ctx.lineTo(x - 0.6 + s * 2.8, y - 0.2);
+  ctx.moveTo(x + 0.6, y - 5.5);
+  ctx.lineTo(x + 0.6 - s * 2.2, y - 2.6);
+  ctx.lineTo(x + 0.6 - s * 2.8, y - 0.2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x - 2.1, y - 11.2);
+  ctx.quadraticCurveTo(x - 2.6, y - 7, x - 1.6, y - 5);
+  ctx.lineTo(x + 1.6, y - 5);
+  ctx.quadraticCurveTo(x + 2.6, y - 7, x + 2.1, y - 11.2);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(x - face * 2.3, y - 8.6, 1.1, 2.1, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(x, y - 10.3);
+  ctx.lineTo(x + face * (0.6 + c * 1.6), y - 6.6);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(x + face * 0.25, y - 12.9, 2.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = `rgba(235,242,240,${visorA})`;
+  ctx.beginPath();
+  ctx.ellipse(x + face * 1.2, y - 13.1, 0.75, 0.45, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (visorA > 0.2) glow(ctx, x + face * 1.2, y - 13.1, 3, "230,240,238", 0.35 * visorA);
+}
+
+function drawTall(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  dir: number,
+  t: number,
+  col: string,
+  eyeA = 1,
+  lunge = 0
+) {
+  const sway = Math.sin(t * 2) * 0.6;
+  ctx.strokeStyle = ctx.fillStyle = col;
+  ctx.lineCap = "round";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(x - 1, y - 9);
+  ctx.lineTo(x - 2 + Math.sin(t * 4) * 1.5, y);
+  ctx.moveTo(x + 1, y - 9);
+  ctx.lineTo(x + 2 - Math.sin(t * 4) * 1.5, y);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x - 1.6, y - 9);
+  ctx.quadraticCurveTo(x - 2.2 + sway, y - 17, x - 1 + sway + dir * lunge, y - 23);
+  ctx.lineTo(x + 1 + sway + dir * lunge, y - 23);
+  ctx.quadraticCurveTo(x + 2.2 + sway, y - 17, x + 1.6, y - 9);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  ctx.moveTo(x - 1.2 + sway, y - 21);
+  ctx.quadraticCurveTo(x - 4 + sway, y - 13, x - 3.4 + dir * lunge * 2, y - 6 - lunge);
+  ctx.moveTo(x + 1.2 + sway, y - 21);
+  ctx.quadraticCurveTo(x + 4 + sway, y - 13, x + 3.4 + dir * lunge * 2, y - 6 - lunge);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(x + sway + dir * (lunge + 0.8), y - 25, 2, 2.8, dir * 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  if (eyeA > 0) eyes(ctx, x + sway + dir * (lunge + 1.5), y - 25.4, 0.9, eyeA, 0.42);
+}
+
+function drawChild(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  i: number,
+  col: string,
+  g: number
+) {
+  ctx.fillStyle = ctx.strokeStyle = col;
+  ctx.lineCap = "round";
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(x - 0.6, y - 4);
+  ctx.lineTo(x - 0.8, y);
+  ctx.moveTo(x + 0.6, y - 4);
+  ctx.lineTo(x + 0.8, y);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x - 1.7, y - 8.5);
+  ctx.quadraticCurveTo(x - 2.2, y - 5, x - 1.3, y - 3.6);
+  ctx.lineTo(x + 1.3, y - 3.6);
+  ctx.quadraticCurveTo(x + 2.2, y - 5, x + 1.7, y - 8.5);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(x, y - 10.4, 1.9, 0, Math.PI * 2);
+  ctx.fill();
+  if (col === "#0d0f0e") {
+    eyes(ctx, x - (i ? -0.3 : 0.3), y - 10.6, 0.7, 1, g > 0.5 ? 0.5 : 0.35);
+  }
+}
+
+function drawText(
+  ctx: CanvasRenderingContext2D,
+  s: string,
+  x: number,
+  y: number,
+  size: number,
+  col: string,
+  align: CanvasTextAlign = "left",
+  alpha = 1,
+  font = MONO,
+  spacing = 0
+) {
+  ctx.globalAlpha = alpha;
+  ctx.font = `${size}px ${font}`;
+  ctx.textAlign = align;
+  ctx.textBaseline = "top";
+  if ("letterSpacing" in ctx) {
+    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = spacing + "px";
+  }
+  ctx.fillStyle = "rgba(0,0,0,.55)";
+  ctx.fillText(s, x + 0.3, y + 0.3);
+  ctx.fillStyle = col;
+  ctx.fillText(s, x, y);
+  if ("letterSpacing" in ctx) {
+    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
+  }
+  ctx.globalAlpha = 1;
+}
+
+function wrapText(
+  ctx: CanvasRenderingContext2D,
+  s: string,
+  maxW: number,
+  size: number,
+  font = MONO
+): string[] {
+  ctx.font = `${size}px ${font}`;
+  const words = s.split(" ");
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    const t = line ? line + " " + w : w;
+    if (ctx.measureText(t).width > maxW && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = t;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawGrain(rc: RenderContext, a: number) {
+  const { ctx, cv, KS, scenery } = rc;
+  if (!scenery.grain) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = a;
+  ctx.globalCompositeOperation = "overlay";
+  ctx.translate(-ri(220), -ri(220));
+  ctx.fillStyle = scenery.grain;
+  ctx.fillRect(0, 0, cv.width + 220, cv.height + 220);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
+  ctx.setTransform(KS, 0, 0, KS, 0, 0);
+}
+
+function drawVignette(ctx: CanvasRenderingContext2D, a: number, rgb = "0,0,0") {
+  const g = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.35, VW / 2, VH / 2, VW * 0.65);
+  g.addColorStop(0, `rgba(${rgb},0)`);
+  g.addColorStop(1, `rgba(${rgb},${a})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, VW, VH);
+}
+
+function drawGlitch(rc: RenderContext, level: number) {
+  const { ctx, cv, KS, time } = rc;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (Math.random() < 0.05 + level * 0.08) {
+    for (let k = 0; k < 1 + level * 2; k++) {
+      const y = ri(cv.height);
+      const h = 1 + ri(Math.max(1, Math.floor(cv.height / 20)));
+      const off = Math.round(rnd(-6, 6) * level * KS * 0.5);
+      ctx.drawImage(cv, 0, y, cv.width, h, off, y, cv.width, h);
+    }
+  }
+  if (level >= 1) {
+    ctx.globalAlpha = 0.14 + level * 0.05;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.drawImage(cv, Math.round((1.2 + Math.sin(time * 2)) * level * KS * 0.5), 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+  }
+  ctx.setTransform(KS, 0, 0, KS, 0, 0);
+}
+
+function drawSky(ctx: CanvasRenderingContext2D, top: string, mid: string, bottom: string) {
+  const g = ctx.createLinearGradient(0, 0, 0, VH);
+  g.addColorStop(0, top);
+  g.addColorStop(0.55, mid);
+  g.addColorStop(1, bottom);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, VW, VH);
+}
+
+function drawFog(
+  ctx: CanvasRenderingContext2D,
+  time: number,
+  rgb: string,
+  n: number,
+  a: number,
+  base = 70
+) {
+  for (let i = 0; i < n; i++) {
+    const y = base + i * 24 + Math.sin(time * 0.25 + i * 1.7) * 5;
+    const h = 44 + i * 14;
+    const g = ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, `rgba(${rgb},0)`);
+    g.addColorStop(0.5, `rgba(${rgb},${a})`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, y, VW, h);
+  }
+}
+
+function drawLayer(ctx: CanvasRenderingContext2D, L: SceneryLayer, camX: number, yo: number) {
+  const sx = camX * L.par;
+  ctx.drawImage(L.c, sx * OS, 0, VW * OS, VH * OS, 0, -yo * L.par, VW, VH);
+}
+
+function drawGround(
+  ctx: CanvasRenderingContext2D,
+  map: string[][],
+  time: number,
+  camX: number,
+  camY: number,
+  col: string
+) {
+  const c0 = Math.floor(camX / TS) - 1;
+  const c1 = c0 + Math.ceil(VW / TS) + 2;
+  const r0 = Math.floor(camY / TS);
+  const r1 = r0 + Math.ceil(VH / TS) + 1;
+  ctx.fillStyle = col;
+  ctx.strokeStyle = col;
+  ctx.lineCap = "round";
+
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      if (c >= 90 || r >= MH || !solid(chAt(map, c, r))) continue;
+      const x = c * TS - camX;
+      const y = r * TS - camY;
+      ctx.fillRect(x - 0.2, y - 0.2, TS + 0.4, TS + 0.4);
+      if (!solid(chAt(map, c, r - 1))) {
+        ctx.beginPath();
+        for (let k = 0; k < 3; k++) {
+          ctx.ellipse(
+            x + 1.5 + k * 3.5 + hash(c * 3 + k),
+            y + 0.5,
+            2.6,
+            1.2 + hash(c + k * 7) * 1.4,
+            0,
+            0,
+            Math.PI * 2
+          );
+        }
+        ctx.fill();
+        ctx.lineWidth = 0.3;
+        for (let k = 0; k < 6; k++) {
+          const gx = x + hash(c * 11 + k) * TS;
+          const gh = 1 + hash(c * 5 + k) * 3.5;
+          const sw = Math.sin(time * 1.2 + c + k) * 0.6;
+          ctx.beginPath();
+          ctx.moveTo(gx, y + 0.5);
+          ctx.quadraticCurveTo(gx + sw * 0.5, y - gh * 0.6, gx + sw, y - gh);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+}
+
+function drawOutside(rc: RenderContext) {
+  const { ctx, cam, time, world, scenery, watcherGone } = rc;
+  drawSky(ctx, "#1c201f", "#7d8582", "#b4bab6");
+  const yo = cam.y - 80;
+  glow(ctx, 250 - cam.x * 0.02, 30, 140, "235,238,236", 0.45);
+
+  for (let i = 0; i < 4; i++) {
+    const x = 120 + i * 60 - cam.x * 0.05;
+    const a = 0.05 + 0.03 * Math.sin(time * 0.4 + i);
+    const g = ctx.createLinearGradient(x, 0, x - 60, VH);
+    g.addColorStop(0, `rgba(240,243,241,${a})`);
+    g.addColorStop(1, "rgba(240,243,241,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 18, 0);
+    ctx.lineTo(x - 50, VH);
+    ctx.lineTo(x - 80, VH);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  drawLayer(ctx, scenery.layers[0], cam.x, yo);
+  drawFog(ctx, time, "200,206,203", 2, 0.18, 60);
+  drawLayer(ctx, scenery.layers[1], cam.x, yo);
+
+  const wx = 520 * 0.42 - cam.x * 0.42 + 140;
+  if (!watcherGone) {
+    drawTall(ctx, wx, 156 - yo * 0.42, -1, time * 0.3, "#59605d", 0.9);
+  }
+
+  drawFog(ctx, time, "170,177,174", 2, 0.16, 90);
+  drawLayer(ctx, scenery.layers[2], cam.x, yo);
+
+  const tx = 90 * TS - cam.x;
+  glow(ctx, tx + 70, 60 - yo, 110, "225,235,232", 0.14 + 0.07 * Math.sin(time * 1.6));
+  drawGround(ctx, world.map, time, cam.x, cam.y, "#040505");
+
+  if (tx < VW + 10) {
+    ctx.fillStyle = "#030404";
+    ctx.fillRect(tx, -10, VW - tx + 20, VH + 20);
+    const ent = 15 * TS - cam.y;
+    const a = 0.3 + 0.25 * Math.sin(time * 1.6);
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = `rgba(225,235,232,${(a * (1 - i * 0.25)).toFixed(3)})`;
+      ctx.fillRect(tx + 4 + i * 5, -10, 0.5, ent + 6);
+    }
+    glow(ctx, tx + 10, ent + 15, 30, "225,235,232", a * 0.5);
+  }
+
+  for (const l of world.logs) {
+    if (l.taken || l.x > INSIDE_X) continue;
+    const x = l.x - cam.x;
+    const y = l.y - cam.y;
+    const a = 0.5 + 0.5 * Math.sin(time * 3);
+    ctx.fillStyle = "#040505";
+    ctx.beginPath();
+    ctx.moveTo(x - 6, y + 5);
+    ctx.lineTo(x - 2, y - 1);
+    ctx.lineTo(x + 5, y + 1);
+    ctx.lineTo(x + 7, y + 5);
+    ctx.fill();
+    glow(ctx, x, y, 14, "240,245,243", 0.2 + a * 0.25);
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(x, y, 0.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (let i = 0; i < 50; i++) {
+    const sx = (((hash(i) * 900 - cam.x * 0.9 + time * (3 + hash(i + 3) * 5)) % 900) + 900) % 900 - 250;
+    const sy = (hash(i + 9) * VH + Math.sin(time * 0.7 + i) * 5 + VH) % VH;
+    if (sx >= 0 && sx < VW) {
+      ctx.fillStyle = `rgba(240,244,242,${(0.25 + hash(i + 4) * 0.4).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 0.35 + hash(i + 2) * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawPoints(
+  ctx: CanvasRenderingContext2D,
+  lidar: LidarBuffer,
+  time: number,
+  camX: number,
+  camY: number,
+  dl: number
+) {
+  const life = dl >= 2 ? 4.5 : dl >= 1 ? 6 : 8;
+  const jit = dl >= 2 ? 1 : dl >= 1 ? 0.4 : 0;
+  const sz = 0.7;
+  for (let i = 0; i < MAXP; i++) {
+    const age = time - lidar.ptT[i];
+    if (age > life) continue;
+    const x = lidar.ptX[i] - camX;
+    const y = lidar.ptY[i] - camY;
+    if (x < -2 || y < -2 || x > VW + 2 || y > VH + 2) continue;
+    const a = Math.max(0, Math.min(9, Math.floor((1 - age / life) * 10)));
+    ctx.fillStyle = PCA[lidar.ptC[i]][a];
+    ctx.fillRect(
+      x - sz / 2 + (jit ? rnd(-jit, jit) : 0),
+      y - sz / 2 + (jit ? rnd(-jit, jit) : 0),
+      sz,
+      sz
+    );
+  }
+}
+
+function drawInside(rc: RenderContext) {
+  const { ctx, P, cam, time, world, lidar, distortion, pulseFx, fakeEyes } = rc;
+  ctx.fillStyle = "#020303";
+  ctx.fillRect(0, 0, VW, VH);
+  const hx = P.x - cam.x;
+  const hy = P.y - 10 - cam.y;
+
+  glow(ctx, hx, hy, 56, "130,138,135", P.hidden ? 0.1 : 0.42);
+  const c0 = Math.floor((P.x - 46) / TS);
+  const c1 = Math.floor((P.x + 46) / TS);
+  const r0 = Math.floor((P.y - 56) / TS);
+  const r1 = Math.floor((P.y + 36) / TS);
+
+  ctx.fillStyle = "#020303";
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      if (solid(chAt(world.map, c, r))) {
+        ctx.fillRect(c * TS - cam.x - 0.2, r * TS - cam.y - 0.2, TS + 0.4, TS + 0.4);
+      }
+    }
+  }
+
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      if (chAt(world.map, c, r) === "w") {
+        ctx.fillStyle = "rgba(150,170,130,.12)";
+        ctx.fillRect(c * TS - cam.x, r * TS - cam.y + Math.sin(time * 2 + c) * 0.4, TS, TS);
+      }
+    }
+  }
+
+  drawPoints(ctx, lidar, time, cam.x, cam.y, distortion);
+
+  const sx = (x: number) => x - cam.x;
+  const sy = (y: number) => y - cam.y;
+
+  for (const h of world.hides) {
+    const x = sx(h.x);
+    const y = sy(h.y);
+    if (x < -20 || x > VW + 20) continue;
+    ctx.strokeStyle = "rgba(200,210,206,.18)";
+    ctx.lineWidth = 0.4;
+    ctx.beginPath();
+    ctx.moveTo(x - 5, y);
+    ctx.lineTo(x - 5, y - 13);
+    ctx.quadraticCurveTo(x, y - 18, x + 5, y - 13);
+    ctx.lineTo(x + 5, y);
+    ctx.stroke();
+  }
+
+  for (const c of world.checkpoints) {
+    glow(ctx, sx(c.x), sy(c.y - 7), 26, c.on ? "230,240,236" : "160,168,165", 0.2 + 0.05 * Math.sin(time * 2));
+    ctx.fillStyle = c.on ? "#e9efec" : "#7d8582";
+    ctx.fillRect(sx(c.x) - 0.8, sy(c.y) - 9, 1.6, 9);
+  }
+
+  for (const l of world.logs) {
+    if (l.taken) continue;
+    const a = 0.5 + 0.5 * Math.sin(time * 3 + l.id);
+    glow(ctx, sx(l.x), sy(l.y), 13, "240,245,243", 0.16 + a * 0.22);
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.arc(sx(l.x), sy(l.y), 0.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (const l of world.levers) {
+    glow(ctx, sx(l.x), sy(l.y - 4), 8, l.on ? "200,230,210" : "230,205,160", 0.22);
+    ctx.strokeStyle = l.on ? "#cfe8d6" : "#d8c6a4";
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(sx(l.x), sy(l.y));
+    ctx.lineTo(sx(l.x) + (l.on ? 2 : -2), sy(l.y) - 6);
+    ctx.stroke();
+  }
+
+  for (const n of world.nodes) {
+    glow(ctx, sx(n.x), sy(n.y - 4), n.on ? 28 : 10, "215,208,240", n.on ? 0.3 + 0.08 * Math.sin(time * 3) : 0.12);
+    ctx.fillStyle = n.on ? "#efeaff" : "#5d5870";
+    ctx.fillRect(sx(n.x) - 1.8, sy(n.y) - 5, 3.6, 5);
+  }
+
+  if (world.portal.open) {
+    const px = sx(world.portal.x);
+    const py = sy(world.portal.y - 20);
+    glow(ctx, px, py, 50, "240,240,250", 0.4);
+    ctx.strokeStyle = "rgba(255,255,255,.6)";
+    ctx.lineWidth = 0.35;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.ellipse(px, py, 4 + i * 1.6 + Math.sin(time * 3 + i), 14 + i * 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  for (const e of world.enemies) {
+    if (Math.abs(e.x - P.x) > 175) continue;
+    const near = Math.hypot(e.x - P.x, e.y - P.y) < 44;
+    if (near) drawTall(ctx, sx(e.x), sy(e.y), e.dir, e.t, "#000", 0);
+    const blink = (time + e.blink) % 4 < 0.15;
+    if (!blink) eyes(ctx, sx(e.x) + e.dir * 1.6, sy(e.y) - 25.4, 0.9, e.alert > 0 ? 1 : 0.75, 0.45);
+  }
+
+  if (world.chase.active) {
+    drawTall(ctx, sx(world.chase.x), sy(world.chase.y), 1, world.chase.t * 3, "#000", 1, 2.5 + Math.sin(world.chase.t * 9));
+    glow(ctx, sx(world.chase.x) + 3, sy(world.chase.y) - 25, 10, "255,255,255", 0.25);
+  }
+
+  for (const f of fakeEyes) {
+    const a = Math.min(1, f.t * 2, (f.life - f.t) * 2) * 0.7;
+    eyes(ctx, sx(f.x), sy(f.y), 0.9, a, 0.4);
+  }
+
+  if (pulseFx) {
+    const r = pulseFx.t * 260;
+    const a = Math.max(0, 0.45 - pulseFx.t * 0.5);
+    ctx.strokeStyle = `rgba(235,240,238,${a.toFixed(2)})`;
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.arc(sx(pulseFx.x), sy(pulseFx.y), r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  if (world.scare.t >= 0) {
+    const a = Math.max(0, 1 - world.scare.t / 0.55);
+    glow(ctx, sx(world.scare.x), sy(world.scare.y) - 14, 40, "255,255,255", 0.4 * a);
+    ctx.save();
+    ctx.translate(sx(world.scare.x), sy(world.scare.y));
+    ctx.scale(1.6, 1.6);
+    drawTall(ctx, 0, 0, -1, time * 6, `rgba(0,0,0,${a})`, a, 3);
+    ctx.restore();
+  }
+}
+
+function drawEnding(rc: RenderContext) {
+  const { ctx, endP, endT, time, scenery, lidar, endCamX } = rc;
+  if (!endP) return;
+  const g = Math.max(0, endP.lock ? (endT - 2) / 10 : 0);
+  drawSky(ctx, "#cfd3d0", "#e6e8e5", "#f1f2f0");
+  drawLayer(ctx, scenery.endLayers[0], endCamX, 0);
+  drawFog(ctx, time, "255,255,255", 2, 0.35, 70);
+  drawLayer(ctx, scenery.endLayers[1], endCamX, 0);
+  ctx.fillStyle = "#121413";
+  ctx.fillRect(0, 150, VW, 40);
+
+  const tw = 600 - endCamX;
+  for (const [i, off] of [
+    [0, -9],
+    [1, 7],
+  ] as const) {
+    const gx = g > 0.2 && Math.random() < g * 0.5 ? rnd(-4, 4) * g * 3 : 0;
+    const bx = tw + off + gx;
+    if (g > 0.3) {
+      ctx.globalAlpha = 0.45;
+      drawChild(ctx, bx + g * 2, 150, i, "rgb(255,70,70)", g);
+      drawChild(ctx, bx - g * 2, 150, i, "rgb(70,255,200)", g);
+      ctx.globalAlpha = 1;
+    }
+    drawChild(ctx, bx, 150, i, "#0d0f0e", g);
+    if (g > 0.4 && Math.random() < g * 0.3) {
+      ctx.fillStyle = "rgba(140,190,140,.8)";
+      ctx.fillRect(bx - 7, 138 + ri(12), 14, 0.6);
+    }
+  }
+
+  drawMan(ctx, endP.x - endCamX, 150, endP.face, endP.anim, "#0d0f0e", 1);
+  drawPoints(ctx, lidar, time, endCamX, 0, 3);
+  drawVignette(ctx, 0.35, "120,125,122");
+  if (g > 0) drawGlitch(rc, Math.min(3, g * 3));
+}
+
+function drawSubtitles(ctx: CanvasRenderingContext2D, sub: SubtitleState | null, light: boolean) {
+  if (!sub) return;
+  const size = sub.header ? 7.2 : 9;
+  const font = sub.header ? MONO : SERIF;
+  const lines = wrapText(ctx, sub.text.slice(0, Math.floor(sub.shown)), 250, size, font);
+  let y = VH - 16 - lines.length * (size + 2.2);
+  if (sub.header) {
+    drawText(ctx, sub.header, VW / 2, y - 10, 5.4, light ? "#3d4240" : "#9aa19e", "center", 1, MONO, 0.6);
+  }
+  for (const l of lines) {
+    drawText(ctx, l, VW / 2, y, size, light ? "#111" : "#e9ecea", "center", 1, font);
+    y += size + 2.2;
+  }
+}
+
+export function renderSignalFrame(rc: RenderContext): void {
+  const {
+    ctx,
+    KS,
+    time,
+    state,
+    stateT,
+    playTime,
+    introT,
+    world,
+    scenery,
+    P,
+    cam,
+    inside,
+    cont,
+    logsTaken,
+    pulseCd,
+    sub,
+    hint,
+    deathMsg,
+    fade,
+    shake,
+    flash,
+    distortion,
+  } = rc;
+
+  ctx.setTransform(KS, 0, 0, KS, 0, 0);
+  ctx.save();
+  if (shake > 0) ctx.translate(rnd(-1, 1) * shake * 3, rnd(-1, 1) * shake * 3);
+
+  if (state === "title") {
+    cam.x = 20 + Math.sin(time * 0.05) * 20;
+    cam.y = 80;
+    drawOutside(rc);
+    ctx.drawImage(scenery.foreground, ((cam.x * 1.3) % 600) * OS, 0, VW * OS, VH * OS, 0, 0, VW, VH);
+    drawVignette(ctx, 0.75);
+    ctx.restore();
+    drawGrain(rc, 0.12);
+    drawText(ctx, "SIGNAL", VW / 2, 44, 34, "#eef0ee", "center", 1, SERIF, 10);
+    drawText(ctx, "a father. two sons. a planet that listens.", VW / 2, 86, 8, "#c7ccc9", "center", 1, SERIF);
+    if (Math.floor(time * 1.2) % 2 === 0) {
+      drawText(ctx, "PRESS ANY KEY", VW / 2, 130, 5.5, "#dfe3e1", "center", 1, MONO, 1.5);
+    }
+    if (!document.hasFocus()) {
+      drawText(ctx, "CLICK THE SCREEN FIRST", VW / 2, 146, 5, "#b9a684", "center", 1, MONO, 1);
+    }
+    return;
+  }
+
+  if (state === "intro") {
+    ctx.fillStyle = "#020303";
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+    drawGrain(rc, 0.1);
+    INTRO.forEach((line, i) => {
+      const t0 = i * 2.6;
+      const n = Math.floor(clamp((introT - t0) * 28, 0, line.length));
+      if (n > 0) {
+        drawText(
+          ctx,
+          line.slice(0, n),
+          VW / 2,
+          48 + i * 18,
+          i === 2 ? 8.5 : 6,
+          i === 2 ? "#eef0ee" : i === 3 ? "#b9a684" : "#8f9794",
+          "center",
+          1,
+          i === 2 ? SERIF : MONO,
+          i === 2 ? 0 : 1.2
+        );
+      }
+    });
+    if (introT > INTRO.length * 2.6 + 1 && Math.floor(time * 1.2) % 2 === 0) {
+      drawText(ctx, "PRESS ANY KEY TO LAND", VW / 2, 150, 5.5, "#5f6664", "center", 1, MONO, 1.5);
+    }
+    return;
+  }
+
+  if (state === "final") {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+    drawGrain(rc, 0.1);
+    const f = (t: number) => Math.max(0, Math.min(1, stateT - t));
+    drawText(ctx, "The signal was never theirs.", VW / 2, 48, 15, "#eef0ee", "center", f(0.8), SERIF);
+    drawText(ctx, "LAST VITAL SIGNS FROM THE EXPEDITION: DAY 61", VW / 2, 84, 5.5, "#8f9794", "center", f(3), MONO, 1);
+    drawText(ctx, "DISTRESS SIGNAL SENT: DAY 409", VW / 2, 94, 5.5, "#b9a684", "center", f(4.5), MONO, 1);
+    drawText(ctx, "THE END", VW / 2, 120, 7, "#eef0ee", "center", f(6.5), MONO, 3);
+    const s = Math.floor(playTime);
+    drawText(
+      ctx,
+      `TIME ${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`,
+      VW / 2,
+      134,
+      5,
+      "#5f6664",
+      "center",
+      f(7.5),
+      MONO,
+      1
+    );
+    if (stateT > 9 && Math.floor(time * 1.2) % 2 === 0) {
+      drawText(ctx, "PRESS ANY KEY", VW / 2, 156, 5, "#5f6664", "center", 1, MONO, 1.5);
+    }
+    return;
+  }
+
+  if (state === "ending") {
+    drawEnding(rc);
+    ctx.restore();
+    drawGrain(rc, 0.1);
+    drawSubtitles(ctx, sub, true);
+    if (hint) drawText(ctx, hint.text, VW / 2, 14, 6, "#3d4240", "center", Math.min(1, hint.t), MONO, 1);
+    if (fade > 0) {
+      ctx.fillStyle = `rgba(245,246,244,${fade.toFixed(2)})`;
+      ctx.fillRect(0, 0, VW, VH);
+    }
+    return;
+  }
+
+  // play / portal
+  if (inside < 1) drawOutside(rc);
+  if (inside > 0) {
+    ctx.globalAlpha = inside;
+    drawInside(rc);
+    ctx.globalAlpha = 1;
+  }
+  if (!P.dead) {
+    const body = inside > 0.5 ? (P.hidden ? "#0a0c0c" : "#1c2120") : "#020303";
+    drawMan(ctx, P.x - cam.x, P.y - cam.y, P.face, P.anim, body, P.hidden ? 0.25 : 1);
+  }
+  if (inside < 0.5) {
+    ctx.drawImage(scenery.foreground, ((cam.x * 1.3) % 600) * OS, 0, VW * OS, VH * OS, 0, 8, VW, VH);
+  }
+  ctx.restore();
+
+  if (cont > 0 && inside > 0) drawVignette(ctx, (cont / 100) * 0.7, "70,110,80");
+  drawVignette(ctx, inside > 0.5 ? 0.85 : 0.6);
+  if (distortion && inside > 0.5) drawGlitch(rc, distortion);
+  drawGrain(rc, inside > 0.5 ? 0.16 + distortion * 0.04 : 0.11);
+
+  if (flash > 0) {
+    ctx.fillStyle = `rgba(255,255,255,${(flash * 0.35).toFixed(2)})`;
+    ctx.fillRect(0, 0, VW, VH);
+  }
+
+  if (P.dead) {
+    ctx.fillStyle = `rgba(0,0,0,${Math.min(0.9, P.deadT).toFixed(2)})`;
+    ctx.fillRect(0, 0, VW, VH);
+    drawText(ctx, deathMsg, VW / 2, 78, 16, "#e9ecea", "center", Math.min(1, P.deadT * 1.5), SERIF);
+  }
+
+  if (state === "portal") {
+    ctx.fillStyle = `rgba(245,246,244,${Math.min(1, stateT / 2).toFixed(2)})`;
+    ctx.fillRect(0, 0, VW, VH);
+  }
+
+  if (inside > 0.5 && state === "play") {
+    drawText(ctx, "AIR", 12, VH - 14, 5, "#7d8582", "left", 1, MONO, 1);
+    ctx.fillStyle = "rgba(255,255,255,.08)";
+    ctx.fillRect(26, VH - 12.4, 46, 1.6);
+    ctx.fillStyle = cont > 60 ? (Math.floor(time * 4) % 2 ? "#d8c6a4" : "#e59a95") : "#dfe3e1";
+    ctx.fillRect(26, VH - 12.4, 46 * (1 - cont / 100), 1.6);
+    drawText(ctx, `${logsTaken} / ${LOGS.length}  RECORDINGS`, VW - 12, VH - 22, 5, "#9aa19e", "right", 1, MONO, 1);
+    drawText(
+      ctx,
+      pulseCd > 0 ? "PULSE" : "PULSE READY",
+      VW - 12,
+      VH - 14,
+      5,
+      pulseCd > 0 ? "#353a38" : "#7d8582",
+      "right",
+      1,
+      MONO,
+      1
+    );
+  }
+
+  if (state === "play" && !P.dead) {
+    for (const o of [...world.levers, ...world.nodes]) {
+      if (Math.abs(P.x - o.x) < 12 && Math.abs(P.y - o.y) < 16 && !o.on) {
+        drawText(ctx, "E", o.x - cam.x, o.y - cam.y - 19, 6, "#e9ecea", "center", 0.55 + 0.45 * Math.sin(time * 5), MONO);
+      }
+    }
+    if (!P.hidden) {
+      for (const h of world.hides) {
+        if (Math.abs(P.x - h.x) < 10 && Math.abs(P.y - h.y) < 14) {
+          drawText(ctx, "E  hide", h.x - cam.x, h.y - cam.y - 24, 5.5, "#e9ecea", "center", 0.55 + 0.45 * Math.sin(time * 5), MONO);
+        }
+      }
+    }
+  }
+
+  if (fade > 0) {
+    ctx.fillStyle = `rgba(0,0,0,${fade.toFixed(2)})`;
+    ctx.fillRect(0, 0, VW, VH);
+  }
+
+  drawSubtitles(ctx, sub, false);
+  if (hint) {
+    drawText(
+      ctx,
+      hint.text,
+      VW / 2,
+      14,
+      hint.text === "RUN" ? 14 : 6,
+      "#dfe3e1",
+      "center",
+      Math.min(1, hint.t),
+      hint.text === "RUN" ? SERIF : MONO,
+      hint.text === "RUN" ? 6 : 1
+    );
+  }
+}

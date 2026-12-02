@@ -1,1 +1,1 @@
-export { GameTwo } from "./GameTwo";
+export { SignalGame } from "./SignalGame";

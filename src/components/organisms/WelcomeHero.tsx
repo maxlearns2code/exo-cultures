@@ -54,16 +54,9 @@ export function WelcomeHero({
                 selectedIndex === idx ? "ring-2 ring-[#bbf7d0] ring-offset-2 ring-offset-[#021206]" : ""
               }`}
             >
-              <span className="inline-flex flex-col items-center justify-center gap-1">
-                <span className="inline-flex items-center justify-center gap-2">
-                  <PlayArrowIcon />
-                  <span>{game.buttonLabel}</span>
-                </span>
-                {game.subtitle && (
-                  <span className="font-mono text-[9px] tracking-widest opacity-80">
-                    {game.subtitle}
-                  </span>
-                )}
+              <span className="inline-flex items-center justify-center gap-2">
+                <PlayArrowIcon />
+                <span>{game.buttonLabel}</span>
               </span>
             </ArcadeButton>
           ))}

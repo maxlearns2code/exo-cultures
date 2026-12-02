@@ -26,6 +26,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
   });
   const enteredRef = useRef<boolean>(false);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const triggerBuildingEntryRef = useRef<() => void>(() => {});
 
   const [distanceMeters, setDistanceMeters] = useState<number>(115);
   const [signalStrength, setSignalStrength] = useState<number>(8);
@@ -51,6 +52,8 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
       onEnterBuilding();
     }, 950);
   }, [onEnterBuilding]);
+
+  triggerBuildingEntryRef.current = triggerBuildingEntry;
 
   useEffect(() => {
     return () => {
@@ -150,7 +153,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         enteredRef.current,
         {
           onFootstep: () => ArcadeAudio.playFootstep(),
-          onEnterDoor: triggerBuildingEntry,
+          onEnterDoor: () => triggerBuildingEntryRef.current(),
           onTouchdown: () => ArcadeAudio.playLandingTouchdown(),
           onBoardShip: () => {
             setShipDeparting(true);
@@ -190,7 +193,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("resize", resize);
     };
-  }, [triggerBuildingEntry]);
+  }, []);
 
   const updateScreenTouch = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();

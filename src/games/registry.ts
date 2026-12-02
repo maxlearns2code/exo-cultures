@@ -1,21 +1,21 @@
 import { ExpeditionGame } from "./expedition";
-import { GameTwo } from "./game-two";
+import { SignalGame } from "./game-two";
 import type { GameDefinition } from "./types";
 
 export const GAMES: GameDefinition[] = [
   {
     id: "expedition",
     title: "EXO-EXPEDITION",
-    buttonLabel: "PLAY GAME 01: EXPEDITION",
+    buttonLabel: "GAME 1",
     subtitle: "2D Surface & 3D LiDAR Cave",
     component: ExpeditionGame,
   },
   {
-    id: "game-two",
-    title: "NEW MISSION",
-    buttonLabel: "PLAY GAME 02",
-    subtitle: "In Development",
-    component: GameTwo,
+    id: "signal",
+    title: "SIGNAL",
+    buttonLabel: "GAME 2",
+    subtitle: "2D LiDAR & Stealth Horror",
+    component: SignalGame,
   },
 ];
 

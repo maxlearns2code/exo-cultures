@@ -9,6 +9,10 @@ export function ExpeditionGame({ onReturnToHub, onRestart }: GameEntryProps) {
   const [stage, setStage] = useState<"intro2d" | "lidar3d">("intro2d");
   const [localSessionKey, setLocalSessionKey] = useState<number>(0);
 
+  const handleEnterBuilding = useCallback(() => {
+    setStage("lidar3d");
+  }, []);
+
   const handleRestart = useCallback(() => {
     setLocalSessionKey((k) => k + 1);
     onRestart?.();
@@ -18,7 +22,7 @@ export function ExpeditionGame({ onReturnToHub, onRestart }: GameEntryProps) {
     return (
       <Intro2DGame
         key={`expedition-intro-${localSessionKey}`}
-        onEnterBuilding={() => setStage("lidar3d")}
+        onEnterBuilding={handleEnterBuilding}
         onReturnToHub={onReturnToHub}
         onRestart={handleRestart}
       />
