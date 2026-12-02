@@ -150,7 +150,6 @@ export interface SceneryLayer {
 export interface SignalScenery {
   layers: SceneryLayer[];
   endLayers: SceneryLayer[];
-  foreground: HTMLCanvasElement;
   grain: CanvasPattern | null;
 }
 

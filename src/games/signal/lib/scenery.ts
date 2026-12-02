@@ -178,43 +178,6 @@ function makeLayer(widthU: number, o: LayerOptions): HTMLCanvasElement {
   return b;
 }
 
-function makeForeground(widthU: number): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = widthU * OS;
-  c.height = VH * OS;
-  const g = c.getContext("2d");
-  if (!g) return c;
-
-  g.scale(OS, OS);
-  g.fillStyle = g.strokeStyle = "#000";
-  g.lineCap = "round";
-  const R0 = seeded(5);
-  const R = (a: number, b: number) => a + R0() * (b - a);
-
-  for (let i = 0; i < 26; i++) {
-    const x = R(0, widthU);
-    const y = VH + 6;
-    const n = 5 + Math.floor(R(0, 6));
-    for (let k = 0; k < n; k++) {
-      g.lineWidth = R(0.6, 1.6);
-      g.beginPath();
-      g.moveTo(x, y);
-      g.quadraticCurveTo(x + R(-10, 10), y - R(12, 25), x + R(-18, 18), y - R(20, 48));
-      g.stroke();
-    }
-  }
-
-  const b = document.createElement("canvas");
-  b.width = c.width;
-  b.height = c.height;
-  const bg = b.getContext("2d");
-  if (bg) {
-    bg.filter = `blur(${2.2 * OS}px)`;
-    bg.drawImage(c, 0, 0);
-  }
-  return b;
-}
-
 export function buildScenery(ctx: CanvasRenderingContext2D): SignalScenery {
   const layers = [
     {
@@ -285,8 +248,6 @@ export function buildScenery(ctx: CanvasRenderingContext2D): SignalScenery {
     },
   ];
 
-  const foreground = makeForeground(1400);
-
   const n = document.createElement("canvas");
   n.width = n.height = 220;
   const ng = n.getContext("2d");
@@ -302,5 +263,5 @@ export function buildScenery(ctx: CanvasRenderingContext2D): SignalScenery {
     grain = ctx.createPattern(n, "repeat");
   }
 
-  return { layers, endLayers, foreground, grain };
+  return { layers, endLayers, grain };
 }

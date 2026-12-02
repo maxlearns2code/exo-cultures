@@ -32,7 +32,6 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
   const [signalStrength, setSignalStrength] = useState<number>(8);
   const [statusBanner, setStatusBanner] = useState<string>("");
   const [statusLines, setStatusLines] = useState<string[]>([]);
-  const [shipDeparting, setShipDeparting] = useState<boolean>(false);
   const [abandonedPlanet, setAbandonedPlanet] = useState<boolean>(false);
   const [transitioning, setTransitioning] = useState<boolean>(false);
 
@@ -156,7 +155,6 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
           onEnterDoor: () => triggerBuildingEntryRef.current(),
           onTouchdown: () => ArcadeAudio.playLandingTouchdown(),
           onBoardShip: () => {
-            setShipDeparting(true);
             ArcadeAudio.playLandingDescent();
           },
           onShipDeparted: () => {

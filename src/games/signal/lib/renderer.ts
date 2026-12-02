@@ -1,4 +1,4 @@
-import { ENDING, INSIDE_X, INTRO, LOGS, MAXP, MH, MONO, OS, PCA, SERIF, TS, VH, VW } from "./constants";
+import { INSIDE_X, INTRO, LOGS, MAXP, MH, MONO, OS, PCA, SERIF, TS, VH, VW } from "./constants";
 import type {
   EndingPlayerState,
   FakeEye,
@@ -719,7 +719,6 @@ export function renderSignalFrame(rc: RenderContext): void {
     playTime,
     introT,
     world,
-    scenery,
     P,
     cam,
     inside,
