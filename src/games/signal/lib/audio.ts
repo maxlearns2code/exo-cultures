@@ -15,6 +15,7 @@ const AUDIO_PATHS = {
   longerSong: "/assets/Audio/Audio_Music/Longer Song.mp3",
   shorterSong: "/assets/Audio/Audio_Music/Shorter Song.mp3",
   scanner: "/assets/Audio/Audio_Sounds/Audio_Scanner.mp3",
+  buttonPress: "/assets/Audio/Audio_Sounds/Buttons Press.mp3",
   footsteps:
     "/assets/Audio/Audio_Sounds/ES_Footsteps, Human, Sneakers, Rocks, Large, Walk, Distant - Epidemic Sound.mp3",
   spaceship:
@@ -219,6 +220,10 @@ export class SignalAudio {
 
   staticBurst(vol = 0.25, dur = 0.5): void {
     this.playBuffer("static", vol, { dur });
+  }
+
+  click(): void {
+    this.playBuffer("buttonPress", 0.5);
   }
 
   die(): void {

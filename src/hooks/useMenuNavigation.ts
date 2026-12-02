@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ArcadeAudio } from "@/utils/audio";
 
 interface UseMenuNavigationOptions {
   enabled: boolean;
@@ -39,6 +40,7 @@ export function useMenuNavigation({
         if (document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
         }
+        ArcadeAudio.playButtonPress();
         setSelectedIndex((prev) => (prev - 1 + count) % count);
       } else if (e.code === "ArrowDown" || e.code === "ArrowRight") {
         e.preventDefault();
@@ -46,6 +48,7 @@ export function useMenuNavigation({
         if (document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
         }
+        ArcadeAudio.playButtonPress();
         setSelectedIndex((prev) => (prev + 1) % count);
       } else if (
         !e.repeat &&

@@ -3,6 +3,9 @@
 
 let audioCtx: AudioContext | null = null;
 let isMutedState = false;
+let buttonPressBuf: AudioBuffer | null = null;
+let buttonPressLoading = false;
+let buttonPressSource: AudioBufferSourceNode | null = null;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -26,6 +29,53 @@ export const ArcadeAudio = {
   toggleMute(): boolean {
     isMutedState = !isMutedState;
     return isMutedState;
+  },
+
+  playButtonPress() {
+    if (isMutedState) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const play = (buf: AudioBuffer) => {
+      if (buttonPressSource) {
+        try {
+          buttonPressSource.stop();
+        } catch {
+          // Ignore if already stopped
+        }
+        buttonPressSource = null;
+      }
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      src.buffer = buf;
+      gain.gain.value = 0.45;
+      src.connect(gain);
+      gain.connect(ctx.destination);
+      src.onended = () => {
+        if (buttonPressSource === src) buttonPressSource = null;
+      };
+      buttonPressSource = src;
+      src.start();
+    };
+
+    if (buttonPressBuf) {
+      play(buttonPressBuf);
+      return;
+    }
+
+    if (!buttonPressLoading) {
+      buttonPressLoading = true;
+      void fetch(encodeURI("/assets/Audio/Audio_Sounds/Buttons Press.mp3"))
+        .then((res) => (res.ok ? res.arrayBuffer() : null))
+        .then((arr) => (arr ? ctx.decodeAudioData(arr) : null))
+        .then((buf) => {
+          if (buf) {
+            buttonPressBuf = buf;
+            play(buf);
+          }
+        })
+        .catch(() => {});
+    }
   },
 
   playSelect() {

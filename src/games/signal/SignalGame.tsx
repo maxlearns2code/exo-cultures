@@ -778,6 +778,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
             if (l.on) {
               break;
             }
+            sfx.click();
             if (l.key === "a") {
               l.on = true;
               openDoor(1);
@@ -800,6 +801,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
               if (n.on) {
                 break;
               }
+              sfx.click();
               if (logsTaken < LOGS.length) {
                 hint = {
                   text: `The node is dead. Something is missing  (${logsTaken}/${LOGS.length} recordings)`,

@@ -25,14 +25,17 @@ export default function ArcadeLauncherHub() {
   const activeGame = getGameById(activeGameId);
 
   const returnToWelcome = useCallback(() => {
+    ArcadeAudio.playButtonPress();
     setActiveGameId(null);
   }, []);
 
   const enterDossier = useCallback(() => {
+    ArcadeAudio.playButtonPress();
     setIsDossierOpen(true);
   }, []);
 
   const launchGame = useCallback((gameId: string) => {
+    ArcadeAudio.playButtonPress();
     setSessionKey((k) => k + 1);
     setActiveGameId(gameId);
   }, []);
@@ -42,6 +45,7 @@ export default function ArcadeLauncherHub() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" || e.code === "Escape") {
         if (isDossierOpen) {
+          ArcadeAudio.playButtonPress();
           setIsDossierOpen(false);
         } else if (activeGameId !== null) {
           returnToWelcome();
