@@ -1083,7 +1083,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
   return (
     <div
       ref={containerRef}
-      className="flex-1 w-full h-full bg-[#050606] text-[#b9bfbc] flex flex-col items-center justify-center p-2 overflow-hidden"
+      className="flex-1 w-full h-full bg-black text-[#b9bfbc] flex flex-col items-center justify-center p-2 overflow-hidden"
     >
       <canvas
         ref={canvasRef}

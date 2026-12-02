@@ -35,7 +35,7 @@ export function CRTOverlay({
       {/* Full-Screen Responsive CRT Display Box */}
       <div
         className={`crt-aspect-box relative transition-colors duration-200 ${
-          isMono ? "bg-[#050606] text-[#e9ecea]" : "phosphor-crt-screen text-[#4ade80]"
+          isMono ? "bg-black text-[#e9ecea]" : "phosphor-crt-screen text-[#4ade80]"
         } ${activeFXType === "flash" ? "fx-phosphor-flash" : ""} ${
           activeFXType === "glitch" ? "fx-cryo-glitch" : ""
         }`}
