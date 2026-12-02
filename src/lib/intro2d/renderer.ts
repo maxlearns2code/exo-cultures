@@ -76,19 +76,21 @@ export function renderIntro2D(
   state: Intro2DState,
   assets: Intro2DAssets,
   viewW: number,
-  entered: boolean
+  entered: boolean,
+  viewH = VIRTUAL_HEIGHT
 ) {
   const { shipW, shipH, bldgW, bldgH, buildingX, doorCenterX, doorCenterY } = getLandmarkMetrics(assets);
   const pulseBeacon = 0.55 + 0.45 * Math.sin(state.time * 3.1);
   const shakeX = state.shakeAmount > 0.05 ? Math.round((Math.random() - 0.5) * 2 * state.shakeAmount) : 0;
   const shakeY = state.shakeAmount > 0.05 ? Math.round((Math.random() - 0.5) * 2 * state.shakeAmount) : 0;
+  const offsetY = Math.round((viewH - VIRTUAL_HEIGHT) * 0.5);
 
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = "#0a0d11";
-  ctx.fillRect(0, 0, viewW, VIRTUAL_HEIGHT);
+  ctx.fillRect(0, 0, viewW, viewH);
 
   ctx.save();
-  ctx.translate(shakeX, shakeY);
+  ctx.translate(shakeX, shakeY + offsetY);
 
   // 1. Parallax Sky (0.08x scroll)
   if (assets.sky.complete && assets.sky.naturalWidth > 0) {

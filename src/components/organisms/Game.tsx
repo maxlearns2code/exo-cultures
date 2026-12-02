@@ -114,8 +114,14 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
 
+    const initialAspect = width / Math.max(1, height);
+    const getResponsiveFov = (aspect: number) =>
+      aspect < 1
+        ? Math.min(106, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(42)) / Math.max(0.48, aspect))))
+        : 70;
+
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(70, width / height, 0.05, 120);
+    const camera = new THREE.PerspectiveCamera(getResponsiveFov(initialAspect), initialAspect, 0.05, 120);
     camera.rotation.order = "YXZ";
     scene.add(camera);
 
@@ -288,7 +294,9 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       if (!container) return;
       width = container.clientWidth || 800;
       height = container.clientHeight || 600;
-      camera.aspect = width / height;
+      const nextAspect = width / Math.max(1, height);
+      camera.aspect = nextAspect;
+      camera.fov = getResponsiveFov(nextAspect);
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
       const nextScale = height * Math.min(window.devicePixelRatio || 1, 2) * 0.52;

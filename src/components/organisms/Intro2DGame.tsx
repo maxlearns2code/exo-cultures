@@ -94,12 +94,15 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
     window.addEventListener("keyup", onKeyUp);
 
     let viewW = 960;
+    let viewH = VIRTUAL_HEIGHT;
     const resize = () => {
       const cw = container.clientWidth || 960;
       const ch = container.clientHeight || 540;
-      viewW = Math.round(VIRTUAL_HEIGHT * (cw / Math.max(1, ch)));
+      const rawW = Math.round(VIRTUAL_HEIGHT * (cw / Math.max(1, ch)));
+      viewW = Math.max(700, rawW);
+      viewH = Math.max(VIRTUAL_HEIGHT, Math.round(viewW * (ch / Math.max(1, cw))));
       canvas.width = viewW;
-      canvas.height = VIRTUAL_HEIGHT;
+      canvas.height = viewH;
     };
     resize();
     window.addEventListener("resize", resize);
@@ -158,7 +161,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         }
       }
 
-      renderIntro2D(ctx, state, assets, viewW, enteredRef.current);
+      renderIntro2D(ctx, state, assets, viewW, enteredRef.current, viewH);
     };
 
     animId = requestAnimationFrame(frame);
