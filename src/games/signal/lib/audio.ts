@@ -1,15 +1,56 @@
+import { ArcadeAudio } from "@/utils/audio";
+
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+
+const AUDIO_PATHS = {
+  insideScream:
+    "/assets/Audio/Audio_Aliens/Inside_Alien_Scream/ES_Metal, Friction, Metal Object, Scrape On Metal, Harsh Shrill 02 - Epidemic Sound.mp3",
+  insideAlien1: "/assets/Audio/Audio_Aliens/Inside_Alien_Sound/Version 1.mp3",
+  insideAlien2: "/assets/Audio/Audio_Aliens/Inside_Alien_Sound/Version 2.mp3",
+  outsideAlien:
+    "/assets/Audio/Audio_Aliens/Outside_Alien_Sound/ES_Voices, Alien, Cartoony, High Pitched, Happy Expressions, Variations - Epidemic Sound.mp3",
+  insideAmbiance: "/assets/Audio/Audio_Ambiance/Inside.mp3",
+  outsideAmbiance: "/assets/Audio/Audio_Ambiance/Outside.mp3",
+  recorderText: "/assets/Audio/Audio_Audio_Recorder/Audio_Recorder_Text.mp3",
+  static: "/assets/Audio/Audio_Audio_Recorder/Static.mp3",
+  door: "/assets/Audio/Audio_Entrance_2nd Stage/ES_Doors, Electric, Automatic, Metal, Open, Close, Creak - Epidemic Sound.mp3",
+  longerSong: "/assets/Audio/Audio_Music/Longer Song.mp3",
+  shorterSong: "/assets/Audio/Audio_Music/Shorter Song.mp3",
+  scanner: "/assets/Audio/Audio_Sounds/Audio_Scanner.mp3",
+  footsteps:
+    "/assets/Audio/Audio_Sounds/ES_Footsteps, Human, Sneakers, Rocks, Large, Walk, Distant - Epidemic Sound.mp3",
+  spaceship:
+    "/assets/Audio/Audio_SpaceShip/ES_Aircraft, Rocket, Huge, Take Off, Close - Epidemic Sound.mp3",
+} as const;
+
+type AudioKey = keyof typeof AUDIO_PATHS;
+
+interface LoopState {
+  gain: GainNode;
+  source: AudioBufferSourceNode | null;
+}
+
+export interface SignalMixState {
+  outsideAmbiance: number;
+  insideAmbiance: number;
+  longerSong: number;
+  shorterSong: number;
+  staticLoop: number;
+  scanner: number;
+  footsteps: number;
+}
 
 export class SignalAudio {
   private ac: AudioContext | null = null;
   private master: GainNode | null = null;
-  private droneGain: GainNode | null = null;
-  private droneFilter: BiquadFilterNode | null = null;
-  private noiseBuf: AudioBuffer | null = null;
-  private lastTick = 0;
+  private buffers = new Map<AudioKey, AudioBuffer>();
+  private loadingStarted = false;
+  private disposed = false;
+  private loops = new Map<AudioKey, LoopState>();
 
   init(): void {
     try {
+      this.disposed = false;
       if (!this.ac) {
         const AudioCtx =
           window.AudioContext ||
@@ -19,42 +60,26 @@ export class SignalAudio {
         this.master.gain.value = 0.55;
         this.master.connect(this.ac.destination);
 
-        this.noiseBuf = this.ac.createBuffer(1, this.ac.sampleRate * 2, this.ac.sampleRate);
-        const d = this.noiseBuf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-
-        this.droneFilter = this.ac.createBiquadFilter();
-        this.droneFilter.type = "lowpass";
-        this.droneFilter.frequency.value = 400;
-        this.droneGain = this.ac.createGain();
-        this.droneGain.gain.value = 0;
-        this.droneFilter.connect(this.droneGain);
-        this.droneGain.connect(this.master);
-
-        for (const f of [41.2, 41.6, 61.7]) {
-          const o = this.ac.createOscillator();
-          o.type = f > 60 ? "sine" : "sawtooth";
-          o.frequency.value = f;
-          const gn = this.ac.createGain();
-          gn.gain.value = f > 60 ? 0.12 : 0.07;
-          o.connect(gn);
-          gn.connect(this.droneFilter);
-          o.start();
+        const loopKeys: AudioKey[] = [
+          "outsideAmbiance",
+          "insideAmbiance",
+          "longerSong",
+          "shorterSong",
+          "static",
+          "scanner",
+          "footsteps",
+        ];
+        for (const key of loopKeys) {
+          const gain = this.ac.createGain();
+          gain.gain.value = 0;
+          gain.connect(this.master);
+          this.loops.set(key, { gain, source: null });
         }
 
-        const wn = this.ac.createBufferSource();
-        wn.buffer = this.noiseBuf;
-        wn.loop = true;
-        const bp = this.ac.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.value = 420;
-        bp.Q.value = 0.6;
-        const wg = this.ac.createGain();
-        wg.gain.value = 0.07;
-        wn.connect(bp);
-        bp.connect(wg);
-        wg.connect(this.droneFilter);
-        wn.start();
+        if (!this.loadingStarted) {
+          this.loadingStarted = true;
+          void this.preloadAll();
+        }
       }
       if (this.ac.state === "suspended") {
         void this.ac.resume();
@@ -64,14 +89,56 @@ export class SignalAudio {
     }
   }
 
+  private async preloadAll(): Promise<void> {
+    const entries = Object.entries(AUDIO_PATHS) as Array<[AudioKey, string]>;
+    await Promise.all(
+      entries.map(async ([key, path]) => {
+        try {
+          const res = await fetch(encodeURI(path));
+          if (!res.ok || this.disposed || !this.ac) return;
+          const arr = await res.arrayBuffer();
+          if (this.disposed || !this.ac) return;
+          const buf = await this.ac.decodeAudioData(arr);
+          if (this.disposed || !this.ac) return;
+          this.buffers.set(key, buf);
+          const loop = this.loops.get(key);
+          if (loop && !loop.source) {
+            this.startLoopSource(loop, buf);
+          }
+        } catch {
+          // Ignore individual asset load failures
+        }
+      })
+    );
+  }
+
+  private startLoopSource(loop: LoopState, buf: AudioBuffer): void {
+    if (!this.ac || this.disposed) return;
+    const src = this.ac.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.connect(loop.gain);
+    src.start(0);
+    loop.source = src;
+  }
+
   dispose(): void {
+    this.disposed = true;
+    for (const loop of this.loops.values()) {
+      try {
+        loop.source?.stop();
+      } catch {
+        // Ignore stop errors
+      }
+      loop.source = null;
+    }
+    this.loops.clear();
+    this.buffers.clear();
+    this.loadingStarted = false;
     if (this.ac) {
       void this.ac.close().catch(() => {});
       this.ac = null;
       this.master = null;
-      this.droneGain = null;
-      this.droneFilter = null;
-      this.noiseBuf = null;
     }
   }
 
@@ -79,167 +146,94 @@ export class SignalAudio {
     return !!this.ac && this.ac.state === "running";
   }
 
-  updateDrone(targetGain: number, targetFreq: number): void {
-    if (!this.ac || !this.droneGain || !this.droneFilter || !this.live()) return;
-    this.droneGain.gain.setTargetAtTime(targetGain, this.ac.currentTime, 0.5);
-    this.droneFilter.frequency.setTargetAtTime(targetFreq, this.ac.currentTime, 0.6);
-  }
-
-  tone(
-    f: number,
-    dur: number,
-    type: OscillatorType = "sine",
-    vol = 0.2,
-    when = 0,
-    slide = 0
+  private playBuffer(
+    key: AudioKey,
+    vol = 0.5,
+    opts?: { rate?: number; offset?: number; dur?: number }
   ): void {
     if (!this.ac || !this.master || !this.live()) return;
-    const t0 = this.ac.currentTime + when;
-    const o = this.ac.createOscillator();
+    if (ArcadeAudio.isMuted()) return;
+    const buf = this.buffers.get(key);
+    if (!buf) return;
+    const t0 = this.ac.currentTime;
+    const src = this.ac.createBufferSource();
     const gn = this.ac.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(f, t0);
-    if (slide) {
-      o.frequency.exponentialRampToValueAtTime(Math.max(20, f * slide), t0 + dur);
-    }
-    gn.gain.setValueAtTime(0.0001, t0);
-    gn.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
-    gn.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    o.connect(gn);
+    src.buffer = buf;
+    if (opts?.rate) src.playbackRate.value = opts.rate;
+    gn.gain.setValueAtTime(vol, t0);
+    src.connect(gn);
     gn.connect(this.master);
-    o.start(t0);
-    o.stop(t0 + dur + 0.05);
+    const offset = opts?.offset ?? 0;
+    if (opts?.dur) {
+      gn.gain.setValueAtTime(vol, t0 + Math.max(0.01, opts.dur - 0.08));
+      gn.gain.exponentialRampToValueAtTime(0.001, t0 + opts.dur);
+      src.start(t0, offset, opts.dur + 0.02);
+    } else {
+      src.start(t0, offset);
+    }
   }
 
-  noise(
-    dur: number,
-    vol = 0.2,
-    freq = 2000,
-    q = 1,
-    when = 0,
-    sweepTo = 0
-  ): void {
-    if (!this.ac || !this.master || !this.noiseBuf || !this.live()) return;
-    const t0 = this.ac.currentTime + when;
-    const s = this.ac.createBufferSource();
-    const f = this.ac.createBiquadFilter();
-    const gn = this.ac.createGain();
-    s.buffer = this.noiseBuf;
-    f.type = "bandpass";
-    f.frequency.setValueAtTime(freq, t0);
-    f.Q.value = q;
-    if (sweepTo) {
-      f.frequency.exponentialRampToValueAtTime(sweepTo, t0 + dur);
-    }
-    gn.gain.setValueAtTime(0.0001, t0);
-    gn.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.15, dur / 3));
-    gn.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    s.connect(f);
-    f.connect(gn);
-    gn.connect(this.master);
-    s.start(t0, Math.random());
-    s.stop(t0 + dur + 0.05);
+  private setLoopGain(key: AudioKey, target: number, tau: number): void {
+    if (!this.ac || !this.live()) return;
+    const loop = this.loops.get(key);
+    if (!loop) return;
+    loop.gain.gain.setTargetAtTime(target, this.ac.currentTime, tau);
   }
 
-  tick(time: number): void {
-    if (time - this.lastTick > 0.05) {
-      this.lastTick = time;
-      this.noise(0.025, 0.04, 4200, 5);
-    }
+  updateMix(mix: SignalMixState): void {
+    if (!this.ac || !this.master || !this.live()) return;
+    this.master.gain.setTargetAtTime(ArcadeAudio.isMuted() ? 0 : 0.55, this.ac.currentTime, 0.05);
+    this.setLoopGain("outsideAmbiance", mix.outsideAmbiance, 0.45);
+    this.setLoopGain("insideAmbiance", mix.insideAmbiance, 0.45);
+    this.setLoopGain("longerSong", mix.longerSong, 0.8);
+    this.setLoopGain("shorterSong", mix.shorterSong, 0.8);
+    this.setLoopGain("static", mix.staticLoop, 0.25);
+    this.setLoopGain("scanner", mix.scanner, 0.05);
+    this.setLoopGain("footsteps", mix.footsteps, 0.06);
   }
 
   pulse(): void {
-    this.tone(700, 0.7, "sine", 0.12, 0, 0.15);
-    this.noise(0.5, 0.08, 1500, 1, 0, 300);
+    this.playBuffer("scanner", 0.45, { rate: 1.15, dur: 0.7 });
   }
 
   log(): void {
-    this.noise(0.5, 0.14, 1800, 0.6);
-    this.tone(520, 0.09, "sine", 0.06, 0.5);
-    this.tone(780, 0.12, "sine", 0.05, 0.62);
+    this.playBuffer("recorderText", 0.5);
   }
 
   growl(): void {
-    this.tone(62, 1.1, "sawtooth", 0.16, 0, 0.55);
-    this.noise(0.8, 0.14, 260, 2);
+    const key: AudioKey = Math.random() < 0.5 ? "insideAlien1" : "insideAlien2";
+    this.playBuffer(key, 0.45, { rate: rnd(0.92, 1.08) });
   }
 
   scream(): void {
-    this.noise(1.4, 0.32, 900, 3, 0, 2600);
-    this.tone(330, 1.3, "sawtooth", 0.1, 0, 0.5);
-    this.tone(347, 1.3, "sawtooth", 0.1, 0, 0.48);
+    this.playBuffer("insideScream", 0.55);
   }
 
   sting(): void {
-    for (const f of [233, 247, 370, 392]) {
-      this.tone(f, 1.6, "sawtooth", 0.07);
-    }
-    this.noise(0.9, 0.3, 3000, 0.8, 0, 400);
+    this.playBuffer("insideScream", 0.48, { rate: 1.15, dur: 1.6 });
+  }
+
+  outsideAlien(): void {
+    this.playBuffer("outsideAlien", 0.35, { dur: 3.5 });
+  }
+
+  spaceship(): void {
+    this.playBuffer("spaceship", 0.38, { dur: 6.0 });
+  }
+
+  staticBurst(vol = 0.25, dur = 0.5): void {
+    this.playBuffer("static", vol, { dur });
   }
 
   die(): void {
-    this.noise(1.4, 0.3, 500, 0.5, 0, 120);
-    this.tone(98, 1.4, "sawtooth", 0.18, 0, 0.3);
-  }
-
-  click(): void {
-    this.tone(1200, 0.04, "square", 0.05);
-    this.tone(420, 0.07, "square", 0.05, 0.03);
-  }
-
-  wrong(): void {
-    this.tone(140, 0.35, "square", 0.09);
-    this.tone(133, 0.35, "square", 0.09);
+    this.playBuffer("static", 0.35, { dur: 0.9 });
   }
 
   door(): void {
-    this.noise(1.6, 0.25, 130, 1);
-    this.tone(46, 1.6, "sawtooth", 0.1);
+    this.playBuffer("door", 0.55);
   }
 
   slam(): void {
-    this.noise(0.5, 0.5, 180, 0.7);
-    this.tone(40, 0.9, "square", 0.25, 0, 0.6);
-  }
-
-  heart(): void {
-    this.tone(55, 0.14, "sine", 0.4);
-    this.tone(50, 0.16, "sine", 0.32, 0.2);
-  }
-
-  save(): void {
-    this.tone(392, 0.5, "sine", 0.07);
-    this.tone(523, 0.7, "sine", 0.05, 0.15);
-  }
-
-  node(): void {
-    this.tone(294, 0.9, "sine", 0.1);
-    this.tone(440, 1.1, "sine", 0.08, 0.2);
-  }
-
-  portal(): void {
-    [196, 247, 294, 392, 494].forEach((f, i) => {
-      this.tone(f, 2.2, "sine", 0.06, i * 0.22);
-    });
-  }
-
-  whisper(): void {
-    for (let i = 0; i < 3; i++) {
-      this.noise(rnd(0.5, 1), 0.05, rnd(900, 1600), 8, i * rnd(0.3, 0.6), rnd(2000, 3200));
-    }
-  }
-
-  knock(): void {
-    for (let i = 0; i < 3; i++) {
-      this.tone(70, 0.18, "sine", 0.25, i * 0.32);
-    }
-  }
-
-  hide(): void {
-    this.noise(0.3, 0.06, 500, 1);
-  }
-
-  nope(): void {
-    this.tone(180, 0.1, "sine", 0.05);
+    this.playBuffer("door", 0.65, { rate: 1.25, dur: 1.4 });
   }
 }

@@ -125,6 +125,9 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
     let whisperT = 14;
     let fakeEyes: FakeEye[] = [];
     let watcherGone = false;
+    let watcherSpotted = false;
+    let isScanningNow = false;
+    let isWalkingNow = false;
 
     const timers: Array<ReturnType<typeof setTimeout>> = [];
     const scheduleTimeout = (fn: () => void, ms: number) => {
@@ -228,6 +231,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
       flash = 0;
       fakeEyes = [];
       watcherGone = false;
+      watcherSpotted = false;
       cam.x = 0;
       cam.y = 80;
     };
@@ -593,8 +597,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
         for (const [t, line] of ENDING) {
           if (endT >= t && endT - dt < t) {
             say("", line, 1.6);
-            sfx.noise(0.3, 0.07, 1500, 0.5);
-            sfx.tone(220 - t * 8, 1.2, "sine", 0.06);
+            sfx.staticBurst(0.14, 0.35);
           }
         }
         if (endT > 13) {
@@ -602,7 +605,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
           for (let i = 0; i < Math.min(n, 320); i++) {
             addPoint(rnd(0, VW) + endCamX(), rnd(0, VH), Math.random() < 0.8 ? 3 : 4);
           }
-          if (Math.random() < 0.3) sfx.noise(0.2, 0.1, rnd(300, 3000), 2);
+          if (Math.random() < 0.25) sfx.staticBurst(0.18, 0.25);
         }
         if (endT > 17.5) {
           state = "final";
@@ -636,7 +639,6 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
       if (P.hidden) {
         if (IN.use || IN.jump || IN.left || IN.right) {
           P.hidden = null;
-          sfx.hide();
         }
       } else if (IN.use) {
         const h = world.hides.find((item) => Math.abs(P.x - item.x) < 10 && Math.abs(P.y - item.y) < 14);
@@ -644,7 +646,6 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
           P.hidden = h;
           P.x = h.x;
           P.vx = 0;
-          sfx.hide();
           IN.use = false;
           setHint("hidden", "Hidden. Press E or move to leave", 3);
         }
@@ -660,7 +661,6 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
           P.vy = -235;
           P.buf = 0;
           P.coyote = 0;
-          sfx.noise(0.06, 0.04, 800, 2);
         }
         if (!IN.jumpHeld && P.vy < -80) P.vy += 900 * dt;
       } else {
@@ -669,9 +669,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
 
       P.vy = Math.min(420, P.vy + 620 * dt);
       moveX(P.x + P.vx * dt);
-      const wasGround = P.ground;
       moveY(P.y + P.vy * dt);
-      if (P.ground && !wasGround) sfx.noise(0.05, 0.04, 400, 2);
       P.anim += dt * Math.abs(P.vx) * 0.14;
       if (P.x < 6) P.x = 6;
       if (P.y > (isIn ? MH * TS + 20 : 285)) {
@@ -683,6 +681,10 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
         return;
       }
 
+      if (!watcherGone && !watcherSpotted && P.x > 160) {
+        watcherSpotted = true;
+        sfx.outsideAlien();
+      }
       if (!watcherGone && P.x > 380) watcherGone = true;
 
       inside = clamp(inside + (isIn ? dt : -dt) * 1.4, 0, 1);
@@ -706,8 +708,9 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
           if (dl && Math.random() < dl * 0.14) continue;
           ray(eyeX, eyeY, aim + rnd(-0.65, 0.65), 175);
         }
-        sfx.tick(time);
       }
+      isScanningNow = scanning;
+      isWalkingNow = !P.hidden && P.ground && Math.abs(P.vx) > 15;
 
       let pulsed = false;
       if (IN.pulse && pulseCd <= 0 && !P.hidden) {
@@ -739,7 +742,6 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
             for (const o of world.checkpoints) o.on = false;
             c.on = true;
             respawn = { x: c.x, y: c.y };
-            sfx.save();
             setHint("filter", "Filter station. The air is clean here", 4);
           }
           cont = Math.max(0, cont - 30 * dt);
@@ -754,7 +756,6 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
         heartT -= dt;
         if (heartT <= 0) {
           heartT = 1.4 - (cont - 60) / 60;
-          sfx.heart();
         }
       }
 
@@ -775,10 +776,8 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
           if (Math.abs(P.x - l.x) < 12 && Math.abs(P.y - l.y) < 16) {
             used = true;
             if (l.on) {
-              sfx.nope();
               break;
             }
-            sfx.click();
             if (l.key === "a") {
               l.on = true;
               openDoor(1);
@@ -789,7 +788,6 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
             } else {
               seqIdx = 0;
               for (const o of world.levers) if (o.key !== "a") o.on = false;
-              sfx.wrong();
               cont = Math.min(99, cont + 10);
               hint = { text: "Wrong order. The levers reset", t: 3 };
             }
@@ -800,11 +798,9 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
           for (const n of world.nodes) {
             if (Math.abs(P.x - n.x) < 12 && Math.abs(P.y - n.y) < 16) {
               if (n.on) {
-                sfx.nope();
                 break;
               }
               if (logsTaken < LOGS.length) {
-                sfx.wrong();
                 hint = {
                   text: `The node is dead. Something is missing  (${logsTaken}/${LOGS.length} recordings)`,
                   t: 4,
@@ -812,10 +808,8 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
                 break;
               }
               n.on = true;
-              sfx.node();
               if (world.nodes.every((o) => o.on)) {
                 world.portal.open = true;
-                sfx.portal();
                 hint = { text: "The light folds open", t: 4 };
               }
               break;
@@ -910,8 +904,6 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
         whisperT -= dt;
         if (whisperT <= 0) {
           whisperT = rnd(12, 24);
-          if (Math.random() < 0.6) sfx.whisper();
-          else sfx.knock();
         }
         if (Math.random() < dt * 0.25 && fakeEyes.length < 2) {
           fakeEyes.push({
@@ -930,7 +922,6 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
         if (Math.abs(P.x - world.portal.x) < 10 && Math.abs(P.y - world.portal.y) < 20) {
           state = "portal";
           stateT = 0;
-          sfx.portal();
         }
       }
 
@@ -959,22 +950,33 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
       shake = Math.max(0, shake - dt);
       flash = Math.max(0, flash - dt * 3);
 
-      const targetGain =
-        state === "final"
-          ? 0
-          : state === "title" || state === "intro"
-            ? 0.3
-            : 0.4 + inside * 0.35 + (world.chase.active ? 0.3 : 0);
-      const targetFreq =
-        state === "ending" ? 1300 : world.chase.active ? 900 : 560 - inside * 320;
-      sfx.updateDrone(targetGain, targetFreq);
+      const endingWalking = state === "ending" && !!endP && !endP.lock && (IN.left || IN.right);
+      if (state !== "play") isScanningNow = false;
+      if (state !== "play" && state !== "ending") isWalkingNow = false;
+
+      sfx.updateMix({
+        outsideAmbiance: state === "play" ? (1 - inside) * 0.45 : 0,
+        insideAmbiance: state === "play" ? inside * 0.55 : 0,
+        longerSong: state === "play" ? 0.22 : 0,
+        shorterSong:
+          state === "intro" || state === "portal" || state === "ending" ? 0.24 : 0,
+        staticLoop:
+          state === "intro"
+            ? 0.16
+            : state === "ending" && endP?.lock && endT > 13
+              ? 0.32
+              : 0,
+        scanner: state === "play" && isScanningNow && !P.dead && !P.hidden ? 0.38 : 0,
+        footsteps:
+          (state === "play" && isWalkingNow && !P.dead) || endingWalking ? 0.28 : 0,
+      });
 
       if (state === "title") {
         if (stateT > 0.5 && IN.anyKey) {
           state = "intro";
           stateT = 0;
           introT = 0;
-          sfx.noise(0.7, 0.2, 1500, 0.5);
+          sfx.staticBurst(0.28, 0.7);
         }
         return;
       }
@@ -989,6 +991,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
             resetGame();
             state = "play";
             stateT = 0;
+            sfx.spaceship();
             setHint("move", "A / D to move     W or Space to jump", 6);
           }
         }

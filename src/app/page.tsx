@@ -31,17 +31,14 @@ export default function ArcadeLauncherHub() {
   const activeGame = getGameById(activeGameId);
 
   const returnToWelcome = useCallback(() => {
-    ArcadeAudio.playCancel();
     setActiveGameId(null);
   }, []);
 
   const enterDossier = useCallback(() => {
-    ArcadeAudio.playSelect();
     setIsDossierOpen(true);
   }, []);
 
   const launchGame = useCallback((gameId: string) => {
-    ArcadeAudio.playSelect();
     setSessionKey((k) => k + 1);
     setActiveGameId(gameId);
   }, []);
@@ -52,7 +49,6 @@ export default function ArcadeLauncherHub() {
       if (e.key === "Escape" || e.code === "Escape") {
         if (isDossierOpen) {
           setIsDossierOpen(false);
-          ArcadeAudio.playCancel();
         } else if (activeGameId !== null) {
           returnToWelcome();
         }
@@ -85,14 +81,12 @@ export default function ArcadeLauncherHub() {
     if (mode === "off") return;
 
     if (mode === "flash") {
-      ArcadeAudio.playPhosphorFlash();
       setActiveFXType("flash");
       setTimeout(() => setActiveFXType(null), 380);
       return;
     }
 
     if (mode === "glitch") {
-      ArcadeAudio.playAlienGlitch();
       setActiveFXType("glitch");
 
       let count = 0;
@@ -114,7 +108,6 @@ export default function ArcadeLauncherHub() {
     }
 
     if (mode === "dual") {
-      ArcadeAudio.playAlienGlitch();
       setActiveFXType("glitch");
 
       let count = 0;
@@ -129,7 +122,6 @@ export default function ArcadeLauncherHub() {
         if (count >= 8) {
           clearInterval(interval);
           setDisplayTitle("EXO-CULTURES");
-          ArcadeAudio.playPhosphorFlash();
           setActiveFXType("flash");
           setTimeout(() => setActiveFXType(null), 380);
         }
@@ -139,7 +131,6 @@ export default function ArcadeLauncherHub() {
 
   // Top Calibration Button: Switch between Flash, Glitch, Dual, and Off modes
   const handleToggleFX = useCallback(() => {
-    ArcadeAudio.playSelect();
     setFxMode((prev) => {
       const modes: AttractionFXMode[] = ["dual", "flash", "glitch", "off"];
       const nextMode = modes[(modes.indexOf(prev) + 1) % modes.length];
@@ -177,7 +168,6 @@ export default function ArcadeLauncherHub() {
           (currentInputs.select && (!prev || !prev.select))
         ) {
           setIsDossierOpen(false);
-          ArcadeAudio.playCancel();
         }
         return;
       }
@@ -195,7 +185,6 @@ export default function ArcadeLauncherHub() {
 
       // Action 4 [Y Button] opens the Expo Dossier
       if (currentInputs.action4 && (!prev || !prev.action4)) {
-        ArcadeAudio.playSelect();
         setIsDossierOpen(true);
         return;
       }

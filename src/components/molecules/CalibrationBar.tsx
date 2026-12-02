@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import { ArcadeAudio } from "@/utils/audio";
+import React from "react";
 
 export type AttractionFXMode = "dual" | "flash" | "glitch" | "off";
 
@@ -16,14 +15,6 @@ export function CalibrationBar({
   onToggleFX,
   theme = "phosphor",
 }: CalibrationBarProps) {
-  const [isMuted, setIsMuted] = useState(false);
-
-  const handleToggleSound = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const muted = ArcadeAudio.toggleMute();
-    setIsMuted(muted);
-  };
-
   const buttonClass =
     theme === "monochrome"
       ? "bg-[#050606]/90 hover:bg-[#e9ecea] hover:text-[#050606] text-[#e9ecea] border-[#e9ecea]/60"
@@ -33,6 +24,10 @@ export function CalibrationBar({
     theme === "monochrome"
       ? "bg-[#050606]/90 border-[#e9ecea]/60 text-[#e9ecea]"
       : "bg-[#021509]/85 border-[#22c55e]/60 text-[#4ade80]";
+
+  if (!hasGamepad && !(onToggleFX && fxMode)) {
+    return null;
+  }
 
   return (
     <div className="fixed md:absolute top-2 right-2 z-[300] flex items-center gap-1.5 font-mono select-none">
@@ -53,15 +48,6 @@ export function CalibrationBar({
           <span>FX: {fxMode.toUpperCase()}</span>
         </button>
       )}
-
-      {/* Mute/Sound Button */}
-      <button
-        onClick={handleToggleSound}
-        className={`px-2 py-0.5 text-[9px] font-bold border transition-colors cursor-pointer ${buttonClass}`}
-        title={isMuted ? "Unmute audio" : "Mute audio"}
-      >
-        <span>{isMuted ? "MUTED" : "AUDIO ON"}</span>
-      </button>
     </div>
   );
 }

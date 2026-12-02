@@ -19,6 +19,10 @@ function getAudioContext(): AudioContext | null {
 }
 
 export const ArcadeAudio = {
+  isMuted(): boolean {
+    return isMutedState;
+  },
+
   toggleMute(): boolean {
     isMutedState = !isMutedState;
     return isMutedState;
