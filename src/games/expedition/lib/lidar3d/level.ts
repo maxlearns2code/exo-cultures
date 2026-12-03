@@ -335,61 +335,60 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   addBox(-12, -1, -12, 12, 0, 12, 0, true, "floor", 0);
   addBox(-12, 4, -12, 12, 5, 12, 0, true, "ceiling", 0.12);
 
-  // Outer Mountain Cavern Perimeter
-  addBox(-13, 0, -13, 13, 4, -12, 0, true, "wall", 0.12);
-  addBox(-13, 0, 12, 13, 4, 13, 0, true, "wall", 0.12);
-  addBox(-13, 0, -13, -12, 4, 13, 0, true, "wall", 0.12);
-  addBox(12, 0, -13, 13, 4, 13, 0, true, "wall", 0.12);
+  // Carved 24x24 Mountain Cave Grid (each cell = 1m x 1m in [-12, 12] x [-12, 12])
+  // '#' = solid rock wall, '.' = walkable cave floor
+  const CAVE_GRID: string[] = [
+    "########################", // r00: z = -12..-11
+    "##################.....#", // r01: z = -11..-10 (END containment lab)
+    "###.......########.....#", // r02: z = -10..-9  (Upper loop top + END lab)
+    "###.......########..####", // r03: z = -9..-8   (Upper loop top + Doorway at cols 18..19)
+    "###..###..#####.......##", // r04: z = -8..-7   (Upper loop L/R + Final E to door)
+    "###..###...####..#######", // r05: z = -7..-6   (East hiding alcove on loop + Final N)
+    "###..###..#####..#######", // r06: z = -6..-5
+    "###..###..#####....#####", // r07: z = -5..-4   (Final W jog)
+    "###..###..#####....#####", // r08: z = -4..-3
+    "####.......#######..####", // r09: z = -3..-2   (Central-Left Chamber + Final S)
+    "####..........####..####", // r10: z = -2..-1   (Central-Left Chamber + E exit)
+    "####..........####..####", // r11: z = -1..0
+    "####.......#..####..####", // r12: z = 0..1     (Mid corridor)
+    "#.#....##..#....##...###", // r13: z = 1..2     (Alcove + Round mid alcove + E alcove)
+    "#.....###..#....##..####", // r14: z = 2..3     (Corridor1 top bend)
+    "#..#..###..##..###..####", // r15: z = 3..4
+    "#..#..###..##..###..####", // r16: z = 4..5
+    "#..#..###..##..###..####", // r17: z = 5..6
+    "#..#..###..#........####", // r18: z = 6..7     (Bottom-Right Chamber)
+    "#..#.......#...........#", // r19: z = 7..8     (START + Dip + Bottom-Right + E dead-end)
+    "#...#......#...........#", // r20: z = 8..9     (START + Dip + Bottom-Right + E dead-end)
+    "#...#......#........####", // r21: z = 9..10    (START + Bottom hiding alcove + Bottom-Right)
+    "#...####################", // r22: z = 10..11   (START)
+    "########################", // r23: z = 11..12
+  ];
 
-  // Interior Carved Mountain Labyrinth Walls
-  addBox(-12, 0, -3, -4, 4, -2.55, 0, true, "wall", 0.12);
-  addBox(0, 0, -3, 12, 4, -2.55, 0, true, "wall", 0.12);
-  addBox(3, 0, -12, 3.45, 4, -6, 0, true, "wall", 0.12);
-  addBox(-4, 0, 3, -3.55, 4, 12, 0, true, "wall", 0.12);
-  addBox(3.45, 0, 2.2, 12, 4, 2.65, 0, true, "wall", 0.12);
-  addBox(-8.2, 0, -8.5, -7.75, 4, -3, 0, true, "wall", 0.12);
-
-  // Virus Source Containment Chamber Walls (NE corner: x in [6.2, 12], z in [-12, -8.4])
-  // Doorway gap is at x in [7.2, 9.2], z = -8.4
-  addBox(6.0, 0, -12.0, 6.45, 4, -8.2, 0, true, "wall", 0.08);
-  addBox(6.0, 0, -8.6, 7.2, 4, -8.2, 0, true, "wall", 0.06);
-  addBox(9.2, 0, -8.6, 12.0, 4, -8.2, 0, true, "wall", 0.06);
-
-  // Jagged Cave Stalagmite Pillars & Fallen Boulder Outcrops
-  addBox(-1, 0, -8, 0.2, 4, -6.8, 0, true, "rock", 0.18);
-  addBox(5.2, 0, -0.5, 6.4, 4, 0.7, 0, true, "rock", 0.18);
-  addBox(-2.2, 0, 4.6, -1.1, 4, 5.7, 0, true, "rock", 0.17);
-  addBox(7, 0, -1, 8.5, 1.25, 0.3, 0, true, "rock", 0.15);
-  addBox(-9, 0, -1, -7.6, 0.95, 0.2, 0, true, "rock", 0.14);
-  addBox(8, 0, 8, 9.4, 1.7, 9.4, 0, true, "rock", 0.16);
-  addBox(-12, 0, -8, -10, 2.2, -6.4, 0, true, "rock", 0.16);
-
-  // Receding Cave Tunnel Ribs
-  for (const cz of [10.4, 8.2, 6.0, 3.8]) {
-    addCaveRibArch(0, cz, 2.45, 0.36, "z", 2.7);
-  }
-  for (const cz of [1.5, -0.7, -2.8]) {
-    addCaveRibArch(-1.9, cz, 1.85, 0.36, "z", 2.7);
-  }
-  for (const cz of [-5.0, -7.2, -9.4]) {
-    addCaveRibArch(-3.6, cz, 1.95, 0.36, "z", 2.7);
-  }
-  for (const cx of [1.6, 4.1, 9.8]) {
-    addCaveRibArch(cx, 0.0, 1.75, 0.36, "x", 2.65);
-  }
-  for (const cx of [-5.8, -8.8]) {
-    addCaveRibArch(cx, 6.8, 1.85, 0.38, "x", 2.75);
-  }
-  for (const cz of [-5.4, -7.2]) {
-    addCaveRibArch(8.2, cz, 1.8, 0.36, "z", 2.75);
+  // Merge horizontal '#' runs into wall boxes
+  for (let r = 0; r < 24; r++) {
+    const row = CAVE_GRID[r];
+    let c = 0;
+    while (c < 24) {
+      if (row[c] === "#") {
+        const startC = c;
+        while (c < 24 && row[c] === "#") c++;
+        const x0 = startC - 12;
+        const x1 = c - 12;
+        const z0 = r - 12;
+        const z1 = r + 1 - 12;
+        addBox(x0, 0, z0, x1, 4, z1, 0, true, "wall", 0);
+      } else {
+        c++;
+      }
+    }
   }
 
-  // Carved Stone Threshold Pad at Cave Entrance Spawn (0, 9)
-  addBox(-1.5, 0, 7.8, 1.5, 0.08, 10.2, 3, false, "rock", 0.04);
+  // Carved Stone Threshold Pad at START (bottom-left: x = -10.0, z = 9.5)
+  addBox(-11.2, 0, 8.2, -8.8, 0.08, 10.6, 3, false, "rock", 0.04);
 
-  // === HEAVY MAIN DOOR (at x = 8.2, z = -8.4) ===
+  // === HEAVY MAIN DOOR (at x = 7.0, z = -8.1, front of END lab doorway) ===
   const doorGroup = new THREE.Group();
-  doorGroup.position.set(8.2, 0, -8.4);
+  doorGroup.position.set(7.0, 0, -8.1);
   const frameMat = track(
     new THREE.MeshStandardMaterial({
       color: 0x334155,
@@ -414,9 +413,9 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   indicatorBar.position.set(0, 2.85, 0);
   doorGroup.add(indicatorBar);
 
-  // Sliding heavy door panel (starts slid open to the right, slides to x=0 when locked)
+  // Sliding heavy door panel (starts slid fully open to the right, slides to x=0 when locked)
   const doorPanel = new THREE.Mesh(track(new THREE.BoxGeometry(2.05, 2.7, 0.28)), doorMat);
-  doorPanel.position.set(1.85, 1.35, 0);
+  doorPanel.position.set(2.15, 1.35, 0);
   doorGroup.add(doorPanel);
 
   const doorStatusLight = new THREE.PointLight(0xf43f5e, 1.8, 6.5, 1.5);
@@ -425,8 +424,8 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   scene.add(doorGroup);
 
   const mainDoor: MainDoorState = {
-    x: 8.2,
-    z: -8.4,
+    x: 7.0,
+    z: -8.1,
     locked: false,
     lockProgress: 0,
     mesh: doorGroup,
@@ -435,7 +434,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     indicatorMat: doorIndicatorMat,
   };
 
-  // === VIRUS SOURCE LABORATORY (behind Heavy Main Door: x in [6.45, 12], z in [-12, -8.5]) ===
+  // === VIRUS SOURCE LABORATORY (behind Heavy Main Door: x in [6, 11], z in [-11, -9]) ===
   const labWallMat = track(
     new THREE.MeshStandardMaterial({
       map: labWallTex,
@@ -455,37 +454,37 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   );
 
   // Lab floor & tiled interior walls lining the containment chamber
-  const labFloor = new THREE.Mesh(track(new THREE.BoxGeometry(5.5, 0.04, 3.45)), labFloorMat);
-  labFloor.position.set(9.2, 0.02, -10.25);
+  const labFloor = new THREE.Mesh(track(new THREE.BoxGeometry(5.0, 0.04, 2.4)), labFloorMat);
+  labFloor.position.set(8.5, 0.02, -9.8);
   assignTriplanarUVs(labFloor, 1.6);
   scene.add(labFloor);
 
-  const labBackWall = new THREE.Mesh(track(new THREE.BoxGeometry(5.5, 3.8, 0.08)), labWallMat);
-  labBackWall.position.set(9.2, 1.9, -11.92);
+  const labBackWall = new THREE.Mesh(track(new THREE.BoxGeometry(5.0, 3.8, 0.08)), labWallMat);
+  labBackWall.position.set(8.5, 1.9, -10.95);
   assignTriplanarUVs(labBackWall, 1.9);
   scene.add(labBackWall);
 
-  const labLeftWall = new THREE.Mesh(track(new THREE.BoxGeometry(0.08, 3.8, 3.45)), labWallMat);
-  labLeftWall.position.set(6.5, 1.9, -10.25);
+  const labLeftWall = new THREE.Mesh(track(new THREE.BoxGeometry(0.08, 3.8, 2.4)), labWallMat);
+  labLeftWall.position.set(6.05, 1.9, -9.8);
   assignTriplanarUVs(labLeftWall, 1.9);
   scene.add(labLeftWall);
 
-  const labRightWall = new THREE.Mesh(track(new THREE.BoxGeometry(0.08, 3.8, 3.45)), labWallMat);
-  labRightWall.position.set(11.92, 1.9, -10.25);
+  const labRightWall = new THREE.Mesh(track(new THREE.BoxGeometry(0.08, 3.8, 2.4)), labWallMat);
+  labRightWall.position.set(10.95, 1.9, -9.8);
   assignTriplanarUVs(labRightWall, 1.9);
   scene.add(labRightWall);
 
   // Bio-Containment Specimen Tube housing the Virus Source Core
-  const vatBase = new THREE.Mesh(track(new THREE.CylinderGeometry(0.95, 1.05, 0.45, 12)), frameMat);
-  vatBase.position.set(8.6, 0.225, -10.4);
+  const vatBase = new THREE.Mesh(track(new THREE.CylinderGeometry(0.85, 0.95, 0.45, 12)), frameMat);
+  vatBase.position.set(8.4, 0.225, -9.9);
   scene.add(vatBase);
 
-  const vatCap = new THREE.Mesh(track(new THREE.CylinderGeometry(1.02, 0.95, 0.35, 12)), frameMat);
-  vatCap.position.set(8.6, 2.55, -10.4);
+  const vatCap = new THREE.Mesh(track(new THREE.CylinderGeometry(0.92, 0.85, 0.35, 12)), frameMat);
+  vatCap.position.set(8.4, 2.55, -9.9);
   scene.add(vatCap);
 
   const vatGlass = new THREE.Mesh(
-    track(new THREE.CylinderGeometry(0.88, 0.88, 2.0, 14, 1, true)),
+    track(new THREE.CylinderGeometry(0.78, 0.78, 2.0, 14, 1, true)),
     track(
       new THREE.MeshBasicMaterial({
         color: 0x4ade80,
@@ -496,24 +495,24 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
       })
     )
   );
-  vatGlass.position.set(8.6, 1.4, -10.4);
+  vatGlass.position.set(8.4, 1.4, -9.9);
   scene.add(vatGlass);
 
   // Lab Research Console Desk next to the containment vat
-  const labDesk = new THREE.Mesh(track(new THREE.BoxGeometry(1.2, 0.9, 0.65)), frameMat);
-  labDesk.position.set(10.65, 0.45, -10.85);
+  const labDesk = new THREE.Mesh(track(new THREE.BoxGeometry(1.1, 0.9, 0.6)), frameMat);
+  labDesk.position.set(10.0, 0.45, -10.2);
   scene.add(labDesk);
 
   const labScreen = new THREE.Mesh(
-    track(new THREE.BoxGeometry(0.85, 0.48, 0.06)),
+    track(new THREE.BoxGeometry(0.8, 0.45, 0.06)),
     track(new THREE.MeshBasicMaterial({ color: 0x4ade80 }))
   );
-  labScreen.position.set(10.65, 1.18, -11.0);
+  labScreen.position.set(10.0, 1.18, -10.35);
   labScreen.rotation.x = -0.22;
   scene.add(labScreen);
 
   const virusCore = new THREE.Mesh(
-    track(new THREE.IcosahedronGeometry(0.54, 1)),
+    track(new THREE.IcosahedronGeometry(0.5, 1)),
     track(
       new THREE.MeshBasicMaterial({
         color: 0x84cc16,
@@ -521,23 +520,23 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
       })
     )
   );
-  virusCore.position.set(8.6, 1.38, -10.4);
+  virusCore.position.set(8.4, 1.38, -9.9);
   scene.add(virusCore);
 
   const virusLight = new THREE.PointLight(0x84cc16, 2.8, 9.5, 1.4);
-  virusLight.position.set(8.6, 1.5, -10.4);
+  virusLight.position.set(8.4, 1.5, -9.9);
   scene.add(virusLight);
 
   const virusSource: VirusSourceState = {
-    x: 8.6,
-    z: -10.4,
+    x: 8.4,
+    z: -9.9,
     core: virusCore,
     light: virusLight,
   };
 
-  // === SURVIVAL LOCKER RIGHT NEXT TO THE MAIN DOOR (x = 5.35, z = -8.4) ===
+  // === SURVIVAL LOCKER AT NW CORNER BEFORE MAIN DOOR (x = 3.45, z = -7.62, facing South) ===
   const lockerGroup = new THREE.Group();
-  lockerGroup.position.set(5.35, 0, -8.4);
+  lockerGroup.position.set(3.45, 0, -7.62);
   const lockerBodyMat = track(
     new THREE.MeshStandardMaterial({
       color: 0x1e293b,
@@ -572,16 +571,16 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
 
   // Add collision box for locker
   boxes.push({
-    min: [4.9, 0, -8.75],
-    max: [5.8, 1.85, -8.05],
+    min: [3.05, 0, -7.95],
+    max: [3.85, 1.85, -7.25],
     t: 5,
     hits: 0,
     collide: true,
   });
 
   const locker: LockerState = {
-    x: 5.35,
-    z: -8.4,
+    x: 3.45,
+    z: -7.62,
     opened: false,
     openProgress: 0,
     mesh: lockerGroup,
@@ -590,51 +589,70 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     indicatorMat: lockerIndicatorMat,
   };
 
-  // === PATROLLING INFECTED ALIENS ===
+  // === PATROLLING INFECTED ALIENS (matching the 4 monster zones on the cave map) ===
   const aliens: AlienPatrol[] = [
     createInfectedAlienMesh(
       0,
-      -6.5,
-      6.5,
+      -8.0,
+      -9.0,
       [
-        [-9.5, 8.5],
-        [-9.5, 0.5],
-        [-1.8, 0.5],
-        [-1.8, 4.0],
-        [-9.5, 4.0],
+        [-8.0, -9.0],
+        [-3.0, -9.0],
+      ],
+      1.6,
+      alienTex,
+      track
+    ),
+    createInfectedAlienMesh(
+      1,
+      -5.5,
+      -0.5,
+      [
+        [-6.5, -1.5],
+        [-2.5, -1.5],
+        [-2.5, 1.0],
+        [-6.5, 1.0],
+      ],
+      1.55,
+      alienTex,
+      track
+    ),
+    createInfectedAlienMesh(
+      2,
+      1.0,
+      -1.2,
+      [
+        [-0.5, -1.2],
+        [1.5, -1.2],
+        [1.5, 4.0],
+      ],
+      1.5,
+      alienTex,
+      track
+    ),
+    createInfectedAlienMesh(
+      3,
+      4.5,
+      7.5,
+      [
+        [1.5, 7.5],
+        [6.5, 7.5],
+        [6.5, 9.2],
+        [1.5, 9.2],
       ],
       1.65,
       alienTex,
       track
     ),
     createInfectedAlienMesh(
-      1,
-      4.5,
-      -0.2,
+      4,
+      4.0,
+      -6.5,
       [
-        [9.8, -0.2],
-        [1.5, -0.2],
-        [-1.8, -0.2],
-        [-1.8, -5.5],
-        [-1.8, -0.2],
+        [4.0, -7.5],
+        [4.0, -4.0],
       ],
-      1.8,
-      alienTex,
-      track
-    ),
-    createInfectedAlienMesh(
-      2,
-      -3.5,
-      -6.0,
-      [
-        [-5.8, -5.5],
-        [-5.8, -10.2],
-        [1.2, -10.2],
-        [1.2, -4.8],
-        [6.0, -4.8],
-        [1.2, -4.8],
-      ],
-      1.95,
+      1.5,
       alienTex,
       track
     ),

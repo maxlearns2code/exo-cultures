@@ -4,6 +4,7 @@ import { LevelBox, LidarWorld, LoseReason } from "./types";
 
 export interface LidarCallbacks {
   onMessage: (text: string) => void;
+  onDoorLocked?: () => void;
   onSelectCue: () => void;
   onPowerupCue: () => void;
   onHazardCue?: () => void;
@@ -298,14 +299,15 @@ export function updateLidarSimulation(
         world.mainDoor.statusLight.color.setHex(0x22c55e);
         // Add solid door collision so virus is sealed inside
         world.boxes.push({
-          min: [7.15, 0, -8.6],
-          max: [9.25, 3.0, -8.2],
+          min: [world.mainDoor.x - 1.05, 0, world.mainDoor.z - 0.2],
+          max: [world.mainDoor.x + 1.05, 3.0, world.mainDoor.z + 0.2],
           t: 4,
           hits: 0,
           collide: true,
         });
         callbacks.onPowerupCue();
-        callbacks.onMessage("MAIN DOOR LOCKED! Virus trapped inside. Open the LOCKER next to the door!");
+        callbacks.onMessage("MAIN DOOR LOCKED! Virus trapped inside — now it's time to open the LOCKER!");
+        callbacks.onDoorLocked?.();
       }
     } else {
       world.mainDoor.lockProgress = Math.max(0, world.mainDoor.lockProgress - dt * 2);
@@ -314,7 +316,7 @@ export function updateLidarSimulation(
     if (!world.mainDoor.locked) {
       promptText = "LOCK THE MAIN DOOR FIRST TO TRAP THE VIRUS";
     } else {
-      promptText = "HOLD [E] / [A] TO OPEN LOCKER (CURE & TWIN SONS' LETTER)";
+      promptText = "HOLD [E] / [A] TO OPEN LOCKER";
       if (isHoldingInteract) {
         world.locker.openProgress = Math.min(1, world.locker.openProgress + dt / 0.95);
         interactProgress = world.locker.openProgress;

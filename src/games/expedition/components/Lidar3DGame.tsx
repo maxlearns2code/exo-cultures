@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { GameHUD, GameTouchControlKey } from "./GameHUD";
-import { GameModal } from "./GameModal";
+import { DoorLockedModal, GameModal } from "./GameModal";
 import { HelmetVisorOverlay } from "./HelmetVisorOverlay";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
 import { buildLidarWorld } from "../lib/lidar3d/level";
@@ -56,14 +56,14 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
   const [energy, setEnergy] = useState<number>(100);
   const [isHiddenInDark, setIsHiddenInDark] = useState<boolean>(true);
   const [doorLocked, setDoorLocked] = useState<boolean>(false);
+  const [doorModalOpen, setDoorModalOpen] = useState<boolean>(false);
+  const doorModalOpenRef = useRef<boolean>(false);
   const [cureApplied, setCureApplied] = useState<boolean>(false);
   const [alertedAliens, setAlertedAliens] = useState<number>(0);
   const [paintMode, setPaintMode] = useState<PaintMode>("idle");
   const [interactProgress, setInteractProgress] = useState<number>(0);
   const [promptText, setPromptText] = useState<string | null>(null);
-  const [systemMessage, setSystemMessage] = useState<string>(
-    "Click viewport to aim. Spray white light dots [LMB/SPACE], check Map [M], hide in the dark from infected aliens."
-  );
+  const [systemMessage, setSystemMessage] = useState<string>("");
   const [mapData, setMapData] = useState<CaveMapData | null>(null);
 
   const arcadeInputsRef = useRef<ArcadeInputs | null>(null);
@@ -154,6 +154,13 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
         if (sayTimeout) clearTimeout(sayTimeout);
         sayTimeout = setTimeout(() => setSystemMessage(""), 6000);
       },
+      onDoorLocked: () => {
+        doorModalOpenRef.current = true;
+        setDoorModalOpen(true);
+        if (document.exitPointerLock) {
+          document.exitPointerLock();
+        }
+      },
       onSelectCue: () => audio.playScanner(),
       onPowerupCue: () => audio.playRecorder(),
       onHazardCue: () => audio.playHazard(),
@@ -188,8 +195,8 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       },
     };
 
-    let px = 0;
-    let pz = 9;
+    let px = -10.0;
+    let pz = 9.5;
     let yaw = 0;
     let pitch = 0;
     let scrollImpulse = 0;
@@ -281,12 +288,6 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
     const handleKeyDown = (e: KeyboardEvent) => {
       audio.init();
       keys[e.code] = true;
-      if (!e.repeat && (e.code === "KeyM" || e.code === "Tab")) {
-        e.preventDefault();
-        audio.playButton();
-        setIsMapOpen((prev) => !prev);
-        return;
-      }
       if (
         e.key === "Escape" ||
         e.code === "Escape" ||
@@ -354,7 +355,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       }
 
       const arc = arcadeInputsRef.current;
-      if (arc && !world.ended) {
+      if (arc && !world.ended && !doorModalOpenRef.current) {
         const f = (arc.up ? 1 : 0) - (arc.down ? 1 : 0);
         const s = (arc.right ? 1 : 0) - (arc.left ? 1 : 0);
         if (f !== 0 || s !== 0) {
@@ -375,7 +376,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
         }
       }
 
-      if (!world.ended && (touch.forward || touch.backward || touch.strafeLeft || touch.strafeRight || touch.paint)) {
+      if (!world.ended && !doorModalOpenRef.current && (touch.forward || touch.backward || touch.strafeLeft || touch.strafeRight || touch.paint)) {
         const f = (touch.forward ? 1 : 0) - (touch.backward ? 1 : 0);
         const s = (touch.strafeRight ? 1 : 0) - (touch.strafeLeft ? 1 : 0);
         if (f !== 0 || s !== 0) {
@@ -393,7 +394,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
         }
       }
 
-      if (isPointerLocked && !world.ended) {
+      if (isPointerLocked && !world.ended && !doorModalOpenRef.current) {
         const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
         const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
         if (f !== 0 || s !== 0) {
@@ -446,9 +447,10 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
 
       const isHoldingInteract = Boolean(
         !world.ended &&
+          !doorModalOpenRef.current &&
           (keys.KeyE || keys.Enter || mouse[1] || touch.interact || (arc && arc.action1))
       );
-      if (!world.ended) {
+      if (!world.ended && !doorModalOpenRef.current) {
         const isPainting = frameMode === "wide" || frameMode === "focus";
         updateLidarSimulation(
           world,
@@ -487,9 +489,9 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       viewmodel.muzzleAnchor.getWorldPosition(muzzleWorldPos);
 
       if (frameMode === "focus") {
-        emitLidarScan(world, camera, Math.ceil(4500 * dt), 0.05, 1, muzzleWorldPos);
+        emitLidarScan(world, camera, Math.ceil(1200 * dt), 0.05, 1, muzzleWorldPos);
       } else if (frameMode === "wide") {
-        emitLidarScan(world, camera, Math.ceil(11000 * dt), 0.24, 0.12, muzzleWorldPos);
+        emitLidarScan(world, camera, Math.ceil(2800 * dt), 0.24, 0.12, muzzleWorldPos);
       }
 
       if (frameMode !== lastUiMode) {
@@ -614,6 +616,16 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
         cureApplied={cureApplied}
         mapData={mapData}
         onTouchControl={handleTouchControl}
+      />
+
+      <DoorLockedModal
+        isOpen={doorModalOpen && !gameOver}
+        onContinue={() => {
+          audioRef.current?.playButton();
+          doorModalOpenRef.current = false;
+          setDoorModalOpen(false);
+          canvasRef.current?.requestPointerLock?.();
+        }}
       />
 
       <GameModal

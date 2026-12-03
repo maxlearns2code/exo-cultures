@@ -66,7 +66,7 @@ export function HelmetVisorOverlay({
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 78% 72% at 50% 48%, transparent 58%, rgba(245, 158, 11, 0.045) 78%, rgba(12, 18, 22, 0.55) 94%, rgba(4, 7, 10, 0.88) 100%)",
+            "radial-gradient(ellipse 88% 82% at 50% 48%, transparent 66%, rgba(245, 158, 11, 0.04) 84%, rgba(12, 18, 22, 0.45) 95%, rgba(4, 7, 10, 0.82) 100%)",
         }}
       />
 
@@ -78,79 +78,60 @@ export function HelmetVisorOverlay({
         }}
       />
 
-      {/* Pixel-Art Explorer Helmet Frame Asset */}
+      {/* 2D Pixel-Art Photonic LiDAR Light Gun Sprite (transparent PNG, behind helmet frame) */}
+      <img
+        src="/assets/expedition/lidar3d/light-gun.png"
+        alt=""
+        draggable={false}
+        className={`absolute bottom-[1%] right-[7%] w-[36%] max-w-[300px] aspect-square object-contain pointer-events-none select-none transition-transform duration-100 ${
+          mode === "idle"
+            ? "translate-y-0 scale-100 brightness-95"
+            : mode === "focus"
+              ? "-translate-x-1 -translate-y-1.5 scale-[1.03] brightness-110"
+              : "-translate-x-0.5 -translate-y-1 scale-[1.02] brightness-105"
+        }`}
+        style={{ imageRendering: "pixelated" }}
+      />
+
+      {/* Pixel-Art Explorer Helmet Frame Asset (scaled slightly outward to expand visor view) */}
       <img
         src="/assets/expedition/lidar3d/helmet-interior.png"
         alt=""
         draggable={false}
-        className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
+        className="absolute inset-0 w-full h-full object-fill scale-[1.16] origin-center pointer-events-none select-none"
         style={{ imageRendering: "pixelated" }}
       />
 
-      {/* Inside-Visor Left Screen: Remaining Time & Running Energy */}
-      <div
-        className={`hidden sm:flex absolute left-[21%] flex-col gap-1.5 text-[9px] font-mono tracking-widest bg-[#050606]/75 border border-[#e9ecea]/35 px-2.5 py-1.5 rounded transition-all ${
-          isMapOpen ? "top-14" : "top-11"
-        }`}
-      >
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-[#b9bfbc]/80">TIME LEFT:</span>
-          <span
-            className={`font-bold ${
+      {/* Inside-Visor Top-Left: Remaining Time Bar */}
+      <div className="hidden sm:flex absolute top-9 left-[13%] w-36 text-[8px] font-mono tracking-widest drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
+        <div className="relative w-full h-3.5 rounded bg-[#010a04]/75 overflow-hidden flex items-center justify-center">
+          <div
+            className={`absolute inset-y-0 left-0 transition-all duration-150 ${
               cureApplied
-                ? "text-[#e9ecea]"
-                : remainingSec <= 60
-                ? "text-[#fb7185] animate-pulse"
-                : remainingSec <= 120
-                ? "text-[#fbbf24]"
-                : "text-[#e9ecea]"
-            }`}
-          >
-            {cureApplied ? "CURED" : formatTimer(remainingSec)}
+                ? "bg-gradient-to-r from-[#15803d] to-[#4ade80]"
+                : "bg-gradient-to-r from-[#991b1b] to-[#ef4444]"
+            } ${!cureApplied && remainingSec <= 60 ? "animate-pulse" : ""}`}
+            style={{ width: `${cureApplied ? 100 : Math.max(0, Math.min(100, suitFilter))}%` }}
+          />
+          <span className="relative z-10 font-bold text-[#f8fafc] drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+            {cureApplied ? "TIME CURED" : `TIME ${formatTimer(remainingSec)}`}
           </span>
         </div>
+      </div>
 
-        <div className="flex flex-col gap-0.5 w-36">
-          <div className="flex items-center justify-between text-[8px]">
-            <span className="text-[#38bdf8]">ENERGY:</span>
-            <span className="text-[#bae6fd]">{energy}%</span>
-          </div>
-          <div className="w-full h-1.5 rounded bg-[#010a04] border border-[#38bdf8]/40 overflow-hidden">
-            <div
-              className="h-full transition-all duration-150 bg-gradient-to-r from-[#0284c7] to-[#38bdf8]"
-              style={{ width: `${energy}%` }}
-            />
-          </div>
+      {/* Inside-Visor Top-Right: Running Energy */}
+      <div className="hidden sm:flex absolute top-9 right-[13%] w-36 text-[8px] font-mono tracking-widest drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
+        <div className="relative w-full h-3.5 rounded bg-[#010a04]/75 overflow-hidden flex items-center justify-center">
+          <div
+            className="absolute inset-y-0 left-0 transition-all duration-150 bg-gradient-to-r from-[#0284c7] to-[#38bdf8]"
+            style={{ width: `${energy}%` }}
+          />
+          <span className="relative z-10 font-bold text-[#f8fafc] drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+            ENERGY {energy}%
+          </span>
         </div>
       </div>
 
-      {/* Inside-Visor Right Screen: Light Gun & Stealth Status */}
-      <div
-        className={`hidden sm:flex absolute right-[21%] flex-col items-end gap-1 text-[8px] font-mono tracking-widest transition-all ${
-          isMapOpen ? "top-14" : "top-11"
-        }`}
-      >
-        <div className={`px-2 py-0.5 rounded border bg-[#050606]/75 ${modeColor}`}>
-          {modeLabel}
-        </div>
-        <div className={`px-2 py-0.5 rounded border bg-[#050606]/75 ${stealthColor}`}>
-          {stealthLabel}
-        </div>
-        {!isLocked && (
-          <span className="text-[#fbbf24]/85">CLICK VIEWPORT TO AIM HELMET</span>
-        )}
-      </div>
-
-      {/* Subtle Bottom-Right Tool Action Legend */}
-      <div
-        className={`hidden md:flex absolute right-[21%] flex-col items-end gap-0.5 text-[8px] font-mono tracking-wider text-[#b9bfbc]/70 transition-all ${
-          isMapOpen ? "bottom-14" : "bottom-11"
-        }`}
-      >
-        <span>[LMB / SPACE] SPRAY WHITE DOTS</span>
-        <span>[SHIFT] SPRINT • [M] CAVE MAP</span>
-        <span>[E] LOCK DOOR / OPEN LOCKER</span>
-      </div>
     </div>
   );
 }

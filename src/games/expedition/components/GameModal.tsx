@@ -3,7 +3,52 @@ import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
 import { useMenuNavigation } from "@/hooks/useMenuNavigation";
 import { LoseReason } from "../lib/lidar3d/types";
 
-export interface GameModalProps {
+export interface DoorLockedModalProps {
+  isOpen: boolean;
+  onContinue: () => void;
+}
+
+export function DoorLockedModal({ isOpen, onContinue }: DoorLockedModalProps) {
+  useMenuNavigation({
+    enabled: isOpen,
+    count: 1,
+    initialIndex: 0,
+    onSelect: () => onContinue(),
+  });
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="absolute inset-0 z-50 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-6 text-center select-none font-mono bg-black/88">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-lg p-6 text-center overflow-hidden bg-[#050606] border-2 border-[#e9ecea]/80 shadow-[0_0_32px_rgba(233,236,234,0.18)]"
+      >
+        <div className="relative z-10">
+          <h2 className="text-base md:text-lg font-bold mb-3 uppercase tracking-wider leading-relaxed arcade-text text-[#e9ecea]">
+            MAIN DOOR LOCKED — VIRUS TRAPPED
+          </h2>
+          <p className="text-xs leading-relaxed mb-5 text-[#d4d8d6]/90">
+            You sealed the heavy main door, trapping the virus deep inside the mountain cave. Now it&apos;s time to open the locker!
+          </p>
+          <ArcadeButton
+            variant="mono-primary"
+            size="md"
+            onClick={onContinue}
+            className="w-full sm:w-auto px-8 py-2.5 arcade-text text-[10px] ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#050606]"
+          >
+            <span className="inline-flex items-center justify-center gap-2">
+              <span>CONTINUE</span>
+              <PlayArrowIcon />
+            </span>
+          </ArcadeButton>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface GameModalProps {
   gameOver: "win" | "lose" | null;
   loseReason?: LoseReason;
   onReturnToHub: () => void;
@@ -41,7 +86,7 @@ export function GameModal({
                 VISION CLEARED — MISSION COMPLETE
               </h2>
               <p className="text-xs leading-relaxed mb-4 text-[#d4d8d6]/90">
-                You sealed the heavy main door, trapping the virus deep inside the mountain cave. Inside the locker next to the door, you took the cure—and found a letter tucked beside it:
+                Inside the locker, you took the cure—and found a letter tucked beside it:
               </p>
 
               <div className="text-left p-3.5 mb-5 rounded border border-[#e9ecea]/40 bg-[#0a0c0c] text-[11px] leading-relaxed text-[#e9ecea]">

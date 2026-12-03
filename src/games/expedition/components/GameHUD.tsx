@@ -66,116 +66,52 @@ export function GameHUD({
 
   return (
     <>
-      {/* TOP CENTER: CAVE MAP TOGGLE + COMPACT TELEMETRY */}
-      <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-[60] select-none">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleMap();
-          }}
-          className={`px-3 py-0.5 text-[9px] font-bold border backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2 ${
-            isMapOpen
-              ? "bg-[#e9ecea] text-[#050606] border-[#e9ecea] shadow-[0_0_12px_rgba(233,236,234,0.28)]"
-              : "bg-[#050606]/85 hover:bg-[#151818] text-[#e9ecea] border-[#e9ecea]/45"
-          }`}
-          title="Toggle Cave Map [M]"
-        >
-          <span>{isMapOpen ? "[✕ CLOSE MAP]" : "[M] CAVE MAP"}</span>
-          {!isMapOpen && (
-            <span className="hidden sm:inline text-[8px] opacity-90">
-              • <span className={timerColor}>{cureApplied ? "CURED" : formatTimer(remainingSec)}</span> •{" "}
-              <span className="text-[#38bdf8]">ENG {energy}%</span>
-            </span>
-          )}
-        </button>
-      </div>
-
-      {/* CAVE MAP OVERLAY (found in the cave — toggle with [M]) */}
-      {isMapOpen && mapData && !gameOver && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="absolute top-12 left-1/2 -translate-x-1/2 z-50 w-[290px] sm:w-[330px] p-3 bg-[#050606]/95 border-2 border-[#e9ecea]/75 shadow-[0_0_24px_rgba(233,236,234,0.18)] backdrop-blur-sm select-none"
-        >
-          <div className="flex items-center justify-between mb-2 border-b border-[#e9ecea]/25 pb-1">
-            <span className="text-[10px] font-bold arcade-text text-[#e9ecea]">
-              CAVE SURVEY MAP
-            </span>
-            <span className="text-[8px] text-[#b9bfbc]/80">
-              {doorLocked ? "DOOR LOCKED" : "OBJECTIVE: NE DOOR"}
-            </span>
-          </div>
-
-          <svg
-            viewBox="-13 -13 26 26"
-            className="w-full h-56 bg-[#020303] border border-[#e9ecea]/30"
-          >
-            {/* Cave Walls */}
-            {mapData.walls.map((w, idx) => (
+      {/* ALWAYS-ON CORNER CAVE MINIMAP (floating cleanly inside the explorer's visor vision) */}
+      {mapData && !gameOver && (
+        <div className="hidden sm:block absolute bottom-14 left-[7%] z-30 w-28 h-28 md:w-32 md:h-32 pointer-events-none select-none opacity-90">
+          <div className="relative w-full h-full">
+            <img
+              src="/assets/expedition/lidar3d/cave-map.png"
+              alt="Cave Map"
+              draggable={false}
+              className="w-full h-full object-cover"
+            />
+            <svg viewBox="-12 -12 24 24" className="absolute inset-0 w-full h-full pointer-events-none">
+              {/* Main Door Marker */}
               <rect
-                key={idx}
-                x={w.minX}
-                y={w.minZ}
-                width={Math.max(0.2, w.maxX - w.minX)}
-                height={Math.max(0.2, w.maxZ - w.minZ)}
-                fill="#27272a"
-                stroke="#a1a1aa"
-                strokeWidth="0.08"
+                x={mapData.doorX - 0.9}
+                y={mapData.doorZ - 0.45}
+                width={1.8}
+                height={0.9}
+                fill={mapData.doorLocked ? "#22c55e" : "#f43f5e"}
               />
-            ))}
-
-            {/* Main Door Marker */}
-            <rect
-              x={mapData.doorX - 0.9}
-              y={mapData.doorZ - 0.35}
-              width={1.8}
-              height={0.7}
-              fill={mapData.doorLocked ? "#22c55e" : "#f43f5e"}
-            />
-
-            {/* Locker Marker */}
-            <rect
-              x={mapData.lockerX - 0.45}
-              y={mapData.lockerZ - 0.45}
-              width={0.9}
-              height={0.9}
-              fill={mapData.lockerOpened ? "#4ade80" : "#38bdf8"}
-            />
-
-            {/* Patrolling Infected Aliens */}
-            {mapData.aliens.map((a, idx) => (
-              <circle
-                key={idx}
-                cx={a.x}
-                cy={a.z}
-                r={a.alerted ? 0.55 : 0.42}
-                fill={a.alerted ? "#fb7185" : "#a855f7"}
+              {/* Locker Marker */}
+              <rect
+                x={mapData.lockerX - 0.55}
+                y={mapData.lockerZ - 0.55}
+                width={1.1}
+                height={1.1}
+                fill={mapData.lockerOpened ? "#4ade80" : "#38bdf8"}
               />
-            ))}
-
-            {/* Father (Player) Position + Facing Arrow */}
-            <g
-              transform={`translate(${mapData.playerX}, ${mapData.playerZ}) rotate(${
-                (-mapData.playerYaw * 180) / Math.PI
-              })`}
-            >
-              <polygon points="0,-0.85 0.52,0.55 0,0.28 -0.52,0.55" fill="#facc15" />
-            </g>
-          </svg>
-
-          <div className="mt-2 grid grid-cols-2 gap-1 text-[8px] text-[#d4d8d6]/85">
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 bg-[#facc15]" /> YOU
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 bg-[#f43f5e]" /> MAIN DOOR
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 bg-[#38bdf8]" /> CURE LOCKER
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="inline-block w-2 h-2 rounded-full bg-[#a855f7]" /> INFECTED ALIEN
-            </span>
+              {/* Patrolling Infected Aliens */}
+              {mapData.aliens.map((a, idx) => (
+                <circle
+                  key={idx}
+                  cx={a.x}
+                  cy={a.z}
+                  r={a.alerted ? 0.7 : 0.52}
+                  fill={a.alerted ? "#fb7185" : "#ef4444"}
+                />
+              ))}
+              {/* Explorer Position + Facing Arrow */}
+              <g
+                transform={`translate(${mapData.playerX}, ${mapData.playerZ}) rotate(${
+                  (-mapData.playerYaw * 180) / Math.PI
+                })`}
+              >
+                <polygon points="0,-1.05 0.65,0.68 0,0.34 -0.65,0.68" fill="#facc15" />
+              </g>
+            </svg>
           </div>
         </div>
       )}
@@ -193,10 +129,10 @@ export function GameHUD({
 
       {/* SYSTEM ANNOUNCEMENT BANNER */}
       {systemMessage && (
-        <div className="absolute top-20 left-0 right-0 z-20 pointer-events-none flex justify-center px-4 text-center">
+        <div className="absolute top-24 left-0 right-0 z-40 pointer-events-none flex justify-center px-4 text-center">
           <div
             key={systemMessage}
-            className="animate-slow-text text-xs font-bold tracking-wider text-[#e9ecea] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]"
+            className="px-4 py-2 rounded bg-[#050606]/92 border border-[#e9ecea]/80 text-xs font-bold tracking-wider text-[#e9ecea] shadow-[0_0_20px_rgba(0,0,0,0.95)]"
           >
             {systemMessage}
           </div>
