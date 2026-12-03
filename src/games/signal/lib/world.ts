@@ -91,7 +91,8 @@ export function buildWorld(): SignalWorld {
   S(84, 18, 89, 18);
   log(55, 19);
 
-  // the tower
+  // the tower (entrance flower checkpoint + interior)
+  cp(81, 17);
   S(90, 18, MW - 1, 25);
   S(90, 0, MW - 1, 3);
   S(90, 4, 91, 14);

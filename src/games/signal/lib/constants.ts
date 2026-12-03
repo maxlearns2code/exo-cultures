@@ -16,6 +16,7 @@ export const SIGNAL_ASSET_PATHS = {
   background: "/assets/signal/background.png",
   foreground: "/assets/signal/foreground.png",
   building: "/assets/signal/Building.png",
+  flower: "/assets/signal/Flower_1.png",
 } as const;
 
 export const SEQ_ORDER = ["x", "y", "z"] as const;

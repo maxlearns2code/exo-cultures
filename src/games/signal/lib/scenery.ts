@@ -12,6 +12,7 @@ export function loadSignalAssets(): SignalAssets {
     background: loadImg(SIGNAL_ASSET_PATHS.background),
     foreground: loadImg(SIGNAL_ASSET_PATHS.foreground),
     building: loadImg(SIGNAL_ASSET_PATHS.building),
+    flower: loadImg(SIGNAL_ASSET_PATHS.flower),
   };
 }
 
@@ -38,7 +39,17 @@ export function buildForegroundMask(img: HTMLImageElement): ForegroundMask | nul
       data[i] = 1;
     }
   }
-  return { width, height, data };
+  // Strip thin decorative grass blades (< 9px wide) so the player walks smoothly across grass
+  const filtered = new Uint8Array(data);
+  for (let y = 90; y < height; y++) {
+    const row = y * width;
+    for (let x = 4; x < width - 4; x++) {
+      if (data[row + x] === 1 && data[row + x - 4] === 0 && data[row + x + 4] === 0) {
+        filtered[row + x] = 0;
+      }
+    }
+  }
+  return { width, height, data: filtered };
 }
 
 export function isForegroundSolid(mask: ForegroundMask, x: number, y: number): boolean {

@@ -8,7 +8,7 @@ export interface ArcadeInputs {
   left: boolean;
   right: boolean;
   action1: boolean; // Button A / Space / Z
-  action2: boolean; // Button B / Enter / X
+  action2: boolean; // Button B / X
   action3: boolean; // Button X / Shift / C
   action4: boolean; // Button Y / KeyQ / V
   start: boolean;   // START / Escape / P
@@ -131,7 +131,7 @@ export function useArcadeInput(
         left: padLeft || keys.has("ArrowLeft") || keys.has("KeyA"),
         right: padRight || keys.has("ArrowRight") || keys.has("KeyD"),
         action1: btnA || keys.has("Space") || keys.has("KeyZ"),
-        action2: btnB || keys.has("Enter") || keys.has("KeyX"),
+        action2: btnB || keys.has("KeyX"),
         action3: btnX || keys.has("ShiftLeft") || keys.has("KeyC"),
         action4: btnY || keys.has("KeyQ") || keys.has("KeyV"),
         start: btnStart || keys.has("Escape") || keys.has("KeyP"),

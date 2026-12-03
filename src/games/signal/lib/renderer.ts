@@ -399,6 +399,38 @@ function drawGround(
   }
 }
 
+function drawFlowerCheckpoint(
+  ctx: CanvasRenderingContext2D,
+  flowerImg: HTMLImageElement,
+  x: number,
+  y: number,
+  on: boolean,
+  time: number
+) {
+  const wave = Math.sin(time * 2.6 + x * 0.05);
+  glow(ctx, x, y - 11, 20, "215,155,230", 0.36 + 0.14 * wave);
+  glow(ctx, x, y - 11, 10, "248,225,255", 0.3 + 0.12 * wave);
+  if (flowerImg.complete && flowerImg.naturalWidth > 0) {
+    const h = on ? 11 : 14;
+    const w = h * (flowerImg.naturalWidth / flowerImg.naturalHeight);
+    ctx.save();
+    ctx.shadowColor = "rgba(228, 168, 245, 0.92)";
+    ctx.shadowBlur = 8 + 4 * wave;
+    ctx.drawImage(flowerImg, x - w * 0.5, y - h, w, h);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "#d89ed2";
+    ctx.fillRect(x - 0.8, y - 9, 1.6, 9);
+  }
+  for (let i = 0; i < 3; i++) {
+    const phase = (time * 0.7 + i * 0.33 + x * 0.01) % 1;
+    const mx = x + Math.sin(time * 2 + i * 2.1) * 5;
+    const my = y - 6 - phase * 12;
+    ctx.fillStyle = `rgba(245,215,255,${((1 - phase) * 0.75).toFixed(2)})`;
+    ctx.fillRect(mx - 0.5, my - 0.5, 1, 1);
+  }
+}
+
 function drawOutside(rc: RenderContext) {
   const { ctx, cam, time, world, scenery, assets, watcherGone } = rc;
   const yo = cam.y - 80;
@@ -442,6 +474,12 @@ function drawOutside(rc: RenderContext) {
 
   const tx = 90 * TS - cam.x;
   glow(ctx, tx + 70, 60 - yo, 110, "225,235,232", 0.14 + 0.07 * Math.sin(time * 1.6));
+
+  for (const c of world.checkpoints) {
+    if (!c.on && c.x <= INSIDE_X) {
+      drawFlowerCheckpoint(ctx, assets.flower, c.x - cam.x, c.y - cam.y, c.on, time);
+    }
+  }
 
   if (assets.foreground.complete && assets.foreground.naturalWidth > 0) {
     const fgW = 90 * TS;
@@ -539,7 +577,7 @@ function drawPoints(
 }
 
 function drawInside(rc: RenderContext) {
-  const { ctx, P, cam, time, world, lidar, distortion, pulseFx, fakeEyes } = rc;
+  const { ctx, P, cam, time, world, assets, lidar, distortion, pulseFx, fakeEyes } = rc;
   ctx.fillStyle = "#020303";
   ctx.fillRect(0, 0, VW, VH);
   const hx = P.x - cam.x;
@@ -589,9 +627,9 @@ function drawInside(rc: RenderContext) {
   }
 
   for (const c of world.checkpoints) {
-    glow(ctx, sx(c.x), sy(c.y - 7), 26, c.on ? "230,240,236" : "160,168,165", 0.2 + 0.05 * Math.sin(time * 2));
-    ctx.fillStyle = c.on ? "#e9efec" : "#7d8582";
-    ctx.fillRect(sx(c.x) - 0.8, sy(c.y) - 9, 1.6, 9);
+    if (!c.on && c.x > INSIDE_X) {
+      drawFlowerCheckpoint(ctx, assets.flower, sx(c.x), sy(c.y), c.on, time);
+    }
   }
 
   for (const l of world.logs) {

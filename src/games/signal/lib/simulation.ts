@@ -128,6 +128,19 @@ export function createSignalEngine(
           }
         }
       }
+      if (fgMask) {
+        for (const c of world.checkpoints) {
+          if (c.x < 90 * TS) {
+            const cx = Math.floor(c.x);
+            for (let y = 90; y < fgMask.height; y++) {
+              if (isForegroundSolid(fgMask, cx, y)) {
+                c.y = y;
+                break;
+              }
+            }
+          }
+        }
+      }
     }
   };
 
@@ -401,20 +414,17 @@ export function createSignalEngine(
       let rate = 0.7;
       if (overlapsTile(P, world, "v")) {
         rate = 7;
-        setHint("virus", "The air is poisoned. Reach the next filter station", 5);
+        setHint("virus", "The air is poisoned. Find a flower to survive", 5);
       }
       cont += rate * dt;
     }
 
     for (const c of world.checkpoints) {
-      if (Math.abs(P.x - c.x) < 14 && Math.abs(P.y - c.y) < 16) {
-        if (!c.on) {
-          for (const o of world.checkpoints) o.on = false;
-          c.on = true;
-          respawn = { x: c.x, y: c.y };
-          setHint("filter", "Filter station. The air is clean here", 4);
-        }
-        cont = Math.max(0, cont - 30 * dt);
+      if (!c.on && Math.abs(P.x - c.x) < 14 && Math.abs(P.y - c.y) < 16) {
+        c.on = true;
+        respawn = { x: c.x, y: c.y };
+        cont = 0;
+        setHint("filter", "Flower eaten. Checkpoint saved and air cleansed", 4);
       }
     }
 

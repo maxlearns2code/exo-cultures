@@ -157,6 +157,7 @@ export interface SignalAssets {
   background: HTMLImageElement;
   foreground: HTMLImageElement;
   building: HTMLImageElement;
+  flower: HTMLImageElement;
 }
 
 export interface ForegroundMask {
