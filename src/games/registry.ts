@@ -17,6 +17,7 @@ export const GAMES: GameDefinition[] = [
     buttonLabel: "EXPEDITION",
     subtitle: "2D Surface & 3D LiDAR Cave",
     theme: "monochrome",
+    hidden: true,
     component: ExpeditionGame,
   },
 ];

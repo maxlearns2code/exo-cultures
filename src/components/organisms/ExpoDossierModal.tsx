@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { ArcadeButton } from "@/components/atoms/Button";
 import { ArcadeAudio } from "@/utils/audio";
 
 interface ExpoDossierModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onLaunchGame?: (gameId: string) => void;
 }
 
 type DossierTab = "vision" | "story" | "prototype" | "tech" | "team";
@@ -14,6 +16,7 @@ const DOSSIER_TABS: DossierTab[] = ["vision", "story", "prototype", "tech", "tea
 export function ExpoDossierModal({
   isOpen,
   onClose,
+  onLaunchGame,
 }: ExpoDossierModalProps) {
   const [activeTab, setActiveTab] = useState<DossierTab>("vision");
 
@@ -52,13 +55,43 @@ export function ExpoDossierModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="relative z-10 p-3 md:p-4 border-b-2 border-[#e9ecea]/35 bg-[#0a0c0c]">
-          <h2 className="arcade-text text-[#e9ecea] text-[11px] md:text-xs font-bold uppercase tracking-wider leading-relaxed">
-            EXPO DOSSIER • HYPER ISLAND WEEK 51, 2026
-          </h2>
-          <p className="text-[10px] text-[#b9bfbc]/80 mt-1">
-            The Intergalactic Worlds Expo — Unified Group Pavilion &amp; Collaborative Game
-          </p>
+        <div className="relative z-10 p-3 md:p-4 border-b-2 border-[#e9ecea]/35 bg-[#0a0c0c] flex items-start justify-between gap-3">
+          <div>
+            <h2 className="arcade-text text-[#e9ecea] text-[11px] md:text-xs font-bold uppercase tracking-wider leading-relaxed">
+              EXPO DOSSIER • HYPER ISLAND WEEK 51, 2026
+            </h2>
+            <p className="text-[10px] text-[#b9bfbc]/80 mt-1">
+              The Intergalactic Worlds Expo — Unified Group Pavilion &amp; Collaborative Game
+            </p>
+          </div>
+          <div className="shrink-0 flex items-center gap-2">
+            {onLaunchGame && (
+              <button
+                type="button"
+                onClick={() => onLaunchGame("expedition")}
+                title="v1.0 Archive: EXPEDITION"
+                aria-label="Launch v1.0 Archive: EXPEDITION"
+                className="w-10 h-10 flex items-center justify-center rounded border border-[#e9ecea]/30 bg-[#050606] hover:border-[#e9ecea]/85 hover:bg-[#151818] transition-colors cursor-pointer opacity-80 hover:opacity-100"
+              >
+                <img
+                  src="/assets/egg.png"
+                  alt=""
+                  draggable={false}
+                  className="w-7 h-7 object-contain"
+                  style={{ imageRendering: "pixelated" }}
+                />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              title="Close"
+              aria-label="Close"
+              className="px-3 h-10 flex items-center justify-center rounded border border-[#e9ecea]/30 bg-[#050606] hover:border-[#e9ecea]/85 hover:bg-[#151818] text-[#e9ecea] arcade-text text-[10px] font-bold transition-colors cursor-pointer opacity-80 hover:opacity-100 whitespace-nowrap"
+            >
+              X CLOSE
+            </button>
+          </div>
         </div>
 
         {/* Tab Navigation: 5 Distinct Focused Tabs */}
@@ -270,23 +303,35 @@ export function ExpoDossierModal({
                 </div>
 
                 <div className="p-4 bg-[#0a0c0c] border-2 border-[#e9ecea]/60 space-y-2">
-                  <h4 className="font-bold text-[#e9ecea] text-xs uppercase">Playable Game 1: SIGNAL (2D Monochrome LiDAR &amp; Stealth Horror)</h4>
+                  <h4 className="font-bold text-[#e9ecea] text-xs uppercase">Final Version: SIGNAL (2D Monochrome LiDAR &amp; Stealth Horror)</h4>
                   <p className="text-xs text-[#d4d8d6]/85">
                     <strong className="text-white">Across the Forest &amp; Into the Tower:</strong> Following a distress transmission from his twin sons Kai and Leo, a father crosses a misty alien forest into a pitch-black subterranean tower. Using a handheld LiDAR scanner (<code className="text-white">[F]</code> / Mouse) and 360° sonar pulse (<code className="text-white">[Q]</code>), he maps walls, hazards, and patrolling entities in real time.
                   </p>
                   <p className="text-xs text-[#d4d8d6]/85">
-                    <strong className="text-white">Stealth, Recordings &amp; The Portal:</strong> Collect all 6 audio logs, hide in dark alcoves (<code className="text-white">[E]</code>) when the tall ones hear your scanner, solve the sequence levers to unlock the deeper chambers, and awaken the three nodes to fold open the light portal.
+                    <strong className="text-white">Stealth, Healing Flowers &amp; The Portal:</strong> Eat glowing alien flowers to save and cleanse the poisoned air, collect all 6 audio logs, hide in dark alcoves (<code className="text-white">[E]</code>) when the tall ones hear your scanner, solve the sequence levers, and awaken the three nodes to fold open the light portal.
                   </p>
                 </div>
 
                 <div className="p-4 bg-[#0a0c0c] border border-[#e9ecea]/35 space-y-2">
-                  <h4 className="font-bold text-[#e9ecea] text-xs uppercase">Playable Game 2: EXPEDITION (4:3 CRT • 2D Surface → 3D Dark Cave)</h4>
+                  <h4 className="font-bold text-[#e9ecea] text-xs uppercase">
+                    First Version (v1.0 Archive): EXPEDITION (4:3 CRT • 2D Surface → 3D Dark Cave)
+                  </h4>
                   <p className="text-xs text-[#d4d8d6]/85">
-                    <strong className="text-white">Part 1 — Across the Planet Surface (2D Pixel Art):</strong> A father lands his spaceship on planet Ørgäæ under a starry sky. Story prompts fade in as you run east toward the mountain cave entrance—or walk back to your ship to launch and abandon the planet.
+                    <strong className="text-white">Part 1 — Across the Planet Surface (2D Pixel Art):</strong> Our first collaborative prototype where a father lands his spaceship on planet Ørgäæ under a starry sky and walks east toward the mountain cave entrance—or returns to his ship to abandon the planet.
                   </p>
                   <p className="text-xs text-[#d4d8d6]/85">
-                    <strong className="text-white">Part 2 — Inside the Dark Cave (First-Person 3D):</strong> Viewed from inside his space helmet, he uses a light-painting gun that sprays persistent glowing white dots onto pitch-black walls. Check the Cave Survey Map (<code className="text-white">[M]</code>), manage sprint energy (<code className="text-white">[Shift]</code>), hide from patrolling infected aliens, lock the main door at the virus source, and open the locker for the cure and letter.
+                    <strong className="text-white">Part 2 — Inside the Dark Cave (First-Person 3D):</strong> Viewed from inside his space helmet, he uses a light-painting gun that sprays persistent white dots onto pitch-black walls, follows the visor cave map, avoids patrolling infected aliens, locks the main door at the virus source, and opens the locker for the cure and letter.
                   </p>
+                  {onLaunchGame && (
+                    <ArcadeButton
+                      variant="mono-primary"
+                      size="lg"
+                      onClick={() => onLaunchGame("expedition")}
+                      className="w-full mt-2 py-3 text-[10px] sm:text-xs"
+                    >
+                      EXPEDITION — Step back into our first prototype and try it here →
+                    </ArcadeButton>
+                  )}
                 </div>
               </div>
             </div>

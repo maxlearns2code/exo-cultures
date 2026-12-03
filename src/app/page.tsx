@@ -170,12 +170,16 @@ export default function ArcadeLauncherHub() {
       hasGamepad={hasGamepad}
       activeFXType={activeFXType}
       theme={activeGame ? (activeGame.theme ?? "phosphor") : "monochrome"}
-      onClose={isDossierOpen ? () => setIsDossierOpen(false) : activeGameId !== null ? returnToWelcome : undefined}
+      onClose={activeGameId !== null && !isDossierOpen ? returnToWelcome : undefined}
     >
       {/* Dossier Modal Overlay (Organism) */}
       <ExpoDossierModal
         isOpen={isDossierOpen}
         onClose={() => setIsDossierOpen(false)}
+        onLaunchGame={(gameId) => {
+          setIsDossierOpen(false);
+          launchGame(gameId);
+        }}
       />
 
       {/* Active Game Module */}
@@ -189,7 +193,7 @@ export default function ArcadeLauncherHub() {
         /* Exhibition Presentation Welcome Hero (Organism) */
         <WelcomeHero
           isActive={!isDossierOpen}
-          games={GAMES}
+          games={GAMES.filter((g) => !g.hidden)}
           onSelectGame={launchGame}
           onExplain={enterDossier}
         />
