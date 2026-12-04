@@ -1,4 +1,4 @@
-import { INSIDE_X, INTRO, LOGS, MAXP, MH, MONO, OS, PCA, SERIF, TS, VH, VW } from "./constants";
+import { INSIDE_X, INTRO, LOGS, MAXP, MH, MONO, OS, PCA, SERIF, SUB_FONT, TITLE_FONT, TS, VH, VW } from "./constants";
 import { getForegroundRect } from "./scenery";
 import type {
   EndingPlayerState,
@@ -835,8 +835,13 @@ export function renderSignalFrame(rc: RenderContext): void {
     drawVignette(ctx, 0.75);
     ctx.restore();
     drawGrain(rc, 0.12);
-    drawText(ctx, "SIGNAL", VW / 2, 44, 34, "#eef0ee", "center", 1, SERIF, 10);
-    drawText(ctx, "a father. two sons. a planet that listens.", VW / 2, 86, 8, "#c7ccc9", "center", 1, SERIF);
+    ctx.save();
+    ctx.translate(VW / 2, 46);
+    ctx.transform(1, 0, -0.22, 1, 0, 0);
+    drawText(ctx, "lost signal", -1.4, 1.2, 34, "#0b28d4", "center", 0.95, TITLE_FONT, 2);
+    drawText(ctx, "lost signal", 1.1, -0.9, 34, "#dc101c", "center", 0.92, TITLE_FONT, 2);
+    ctx.restore();
+    drawText(ctx, "Chapter 1: Landing", VW / 2 - 4, 84, 7.5, "#eef0ee", "center", 0.95, SUB_FONT, 2.4);
     if (Math.floor(time * 1.2) % 2 === 0) {
       drawText(ctx, "PRESS ANY KEY", VW / 2, 130, 5.5, "#dfe3e1", "center", 1, MONO, 1.5);
     }
