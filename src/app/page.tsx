@@ -10,6 +10,7 @@ import { GAMES, getGameById } from "@/games/registry";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
 import { useIdleTimeout } from "@/hooks/useIdleTimeout";
 import { ArcadeAudio } from "@/utils/audio";
+import { readNormalizedGamepad } from "@/utils/gamepad";
 
 export default function ArcadeLauncherHub() {
   // Active game ID: null = Welcome Hero screen, otherwise renders the matching game module
@@ -55,6 +56,34 @@ export default function ArcadeLauncherHub() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeGameId, isDossierOpen, returnToWelcome]);
+
+  // Hidden LT (pad.l2) fullscreen toggle from main menu (or anywhere in the hub)
+  useEffect(() => {
+    let rafId = 0;
+    let prevL2 = false;
+    const pollFullscreen = () => {
+      const pad = readNormalizedGamepad();
+      if (pad.connected) {
+        if (pad.l2 && !prevL2) {
+          try {
+            if (document.fullscreenElement) {
+              void document.exitFullscreen().catch(() => {});
+            } else {
+              void document.documentElement.requestFullscreen().catch(() => {});
+            }
+          } catch {
+            // Ignore fullscreen errors
+          }
+        }
+        prevL2 = pad.l2;
+      } else {
+        prevL2 = false;
+      }
+      rafId = requestAnimationFrame(pollFullscreen);
+    };
+    rafId = requestAnimationFrame(pollFullscreen);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
 
   const handleIdleTimeout = useCallback(() => {
     if (typeof document !== "undefined" && document.exitPointerLock) {

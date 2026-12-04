@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useRef } from "react";
 import type { GameEntryProps } from "../types";
 import { SignalLegend } from "./components/SignalLegend";
 import { SignalAudio } from "./lib/audio";
@@ -15,20 +15,6 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const onReturnToHubRef = useRef(onReturnToHub);
   onReturnToHubRef.current = onReturnToHub;
-
-  const handleFullscreen = useCallback(() => {
-    const target = containerRef.current ?? document.documentElement;
-    try {
-      if (document.fullscreenElement) {
-        void document.exitFullscreen().catch(() => {});
-      } else {
-        void target.requestFullscreen().catch(() => {});
-      }
-    } catch {
-      // Ignore fullscreen errors
-    }
-    canvasRef.current?.focus();
-  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -105,7 +91,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
         aria-label="Signal game screen"
         className="block cursor-crosshair shadow-[0_0_0_1px_#151818] focus:outline-none"
       />
-      <SignalLegend onFullscreen={handleFullscreen} />
+      <SignalLegend />
     </div>
   );
 }
