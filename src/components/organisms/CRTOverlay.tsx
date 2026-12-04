@@ -29,8 +29,8 @@ export function CRTOverlay({
       {/* Full-Screen Responsive CRT Display Box */}
       <div
         className={`crt-aspect-box relative bg-black text-[#e9ecea] transition-colors duration-200 ${
-          activeFXType === "flash" ? "fx-phosphor-flash" : ""
-        } ${activeFXType === "glitch" ? "fx-cryo-glitch" : ""}`}
+          activeFXType === "glitch" ? "fx-cryo-glitch" : ""
+        }`}
       >
         {!isMono && <CRTEffects activeFXType={activeFXType} />}
 
@@ -62,6 +62,18 @@ export function CRTOverlay({
         {/* Top-Right Quick Calibration: Gamepad indicator */}
         <CalibrationBar hasGamepad={hasGamepad} theme={theme} />
       </div>
+
+      {/* Full-Screen Broken Glass Shatter Overlay */}
+      {activeFXType === "flash" && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-[400] pointer-events-none select-none bg-center bg-cover fx-broken-glass-flash"
+          style={{
+            backgroundImage: "url('/assets/broken-glass.jpg')",
+            filter: "contrast(4.5) brightness(1.15)",
+          }}
+        />
+      )}
     </div>
   );
 }

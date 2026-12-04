@@ -18,7 +18,7 @@ export default function ArcadeLauncherHub() {
   const [sessionKey, setSessionKey] = useState<number>(0);
   const [isDossierOpen, setIsDossierOpen] = useState<boolean>(false);
 
-  const [activeFXType, setActiveFXType] = useState<"glitch" | null>(null);
+  const [activeFXType, setActiveFXType] = useState<"flash" | "glitch" | null>(null);
 
   const lastEyeCatcherRef = useRef<number>(Date.now());
   const prevInputsRef = useRef<ArcadeInputs | null>(null);
@@ -103,10 +103,10 @@ export default function ArcadeLauncherHub() {
     onActivity: handleUserActivity,
   });
 
-  // Trigger Eye-Catcher Glitch Animation
+  // Trigger Eye-Catcher Broken Glass Flash
   const triggerFX = useCallback(() => {
-    setActiveFXType("glitch");
-    setTimeout(() => setActiveFXType(null), 750);
+    setActiveFXType("flash");
+    setTimeout(() => setActiveFXType(null), 850);
   }, []);
 
   const handleInputs = useCallback(
@@ -171,7 +171,7 @@ export default function ArcadeLauncherHub() {
 
     const interval = setInterval(() => {
       const idleTime = Date.now() - lastEyeCatcherRef.current;
-      if (idleTime >= 18000) {
+      if (idleTime >= 10000) {
         triggerFX();
         lastEyeCatcherRef.current = Date.now();
       }
@@ -209,6 +209,7 @@ export default function ArcadeLauncherHub() {
         /* Exhibition Presentation Welcome Hero (Organism) */
         <WelcomeHero
           isActive={!isDossierOpen}
+          isFlashing={activeFXType === "flash"}
           games={GAMES.filter((g) => !g.hidden)}
           onSelectGame={launchGame}
           onExplain={enterDossier}

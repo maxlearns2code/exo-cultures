@@ -158,6 +158,40 @@ body.arcade-cursor-hidden * {
   animation: phosphorStrobeInvert 0.38s ease-out forwards;
 }
 
+@keyframes brokenGlassFlash {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0.1;
+  }
+  38% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 0.15;
+  }
+  66% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.2;
+  }
+  90% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.fx-broken-glass-flash {
+  animation: brokenGlassFlash 0.85s steps(2, end) forwards;
+}
+
 @keyframes cryoGlitchJitter {
   0% {
     transform: translate(0, 0);

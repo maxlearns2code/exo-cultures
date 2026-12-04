@@ -6,6 +6,7 @@ import type { GameDefinition } from "@/games/types";
 
 interface WelcomeHeroProps {
   isActive?: boolean;
+  isFlashing?: boolean;
   games: GameDefinition[];
   onSelectGame: (gameId: string) => void;
   onExplain: () => void;
@@ -13,6 +14,7 @@ interface WelcomeHeroProps {
 
 export function WelcomeHero({
   isActive = true,
+  isFlashing = false,
   games,
   onSelectGame,
   onExplain,
@@ -35,7 +37,11 @@ export function WelcomeHero({
     <div className="flex-1 flex flex-col items-center justify-center p-6 text-center select-none relative">
       <div className="flex flex-col items-center gap-10 md:gap-12 w-full max-w-md">
         {/* Game Launch Buttons + Concept Dossier */}
-        <div className="w-full max-w-xs flex flex-col gap-3.5">
+        <div
+          className={`w-full max-w-xs flex flex-col gap-3.5 transition-transform duration-200 ${
+            isFlashing ? "scale-[1.6]" : "scale-100"
+          }`}
+        >
           {games.map((game, idx) => (
             <ArcadeButton
               key={game.id}
