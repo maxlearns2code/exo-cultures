@@ -1,0 +1,218 @@
+{
+  "tabs": [
+    { "id": "vision", "label": "01. EXPO & VISION" },
+    { "id": "story", "label": "02. COMBINED STORY" },
+    { "id": "prototype", "label": "03. OUR PROTOTYPE" },
+    { "id": "tech", "label": "04. HARDWARE & SCENOGRAPHY" },
+    { "id": "team", "label": "05. TEAM ROLES" }
+  ],
+  "vision": {
+    "title": "The Intergalactic Worlds Expo — Earth Pavilion",
+    "subtitle": "Location: Hyper Island Campus • Timing: Week 51, December 2026",
+    "briefingHeading": "[OFFICIAL BRIEFING CONTEXT]",
+    "briefingQuote": "“The Intergalactic Worlds Expo is taking place on Earth, Hyper Island campus, Week 51, 2026. Due to the limited space, neighbouring worlds will join together to present in group pavilions; however, each culture should advertise themselves and the expo ahead of time.”",
+    "strategyHeading": "Our Unified Group Pavilion Strategy",
+    "strategyParagraphs": [
+      [
+        { "text": "Rather than fragmenting the pavilion into disconnected, isolated mini-demos, our team (Aisah, Mana, Martin, and Maxime Dewynter) decided to " },
+        { "text": "combine our speculative fiction into one common collaborative game", "strong": true },
+        { "text": "." }
+      ],
+      [
+        { "text": "We built a " },
+        { "text": "hybrid physical and digital arcade installation", "strong": true },
+        { "text": " centered on an authentic 14\" CRT retro-futuristic arcade cabinet powered by a Raspberry Pi 400 and custom 8BitDo arcade stick, enveloped by tactile alien scenography. Visitors step up to the physical controls to navigate an alien subterranean abyss using real-time 3D photonic LiDAR echolocation." }
+      ]
+    ],
+    "speculativeHeading": "Speculative Vision: With Unlimited Time & Resources, What Would We Have Built?",
+    "speculativeSubtitle": "The unconstrained blueprint of our collaborative installation",
+    "speculativeCards": [
+      {
+        "title": "[1] Full-Scale Subterranean Immersion Pod",
+        "body": "A physical zero-lux climate chamber with atmospheric mist, where visitors wear photonic haptic suits translating raycasted LiDAR points into gentle tactile vibrations across their skin."
+      },
+      {
+        "title": "[2] Physical Resonant Floral Beacons",
+        "body": "Kinetic mechanical sculptures surrounding the cabinet that physically bloom in real time when charged by the focused beam, emitting ultrasonic acoustic pulses and warm amber light."
+      },
+      {
+        "title": "[3] Volumetric 3D Laser Echolocation Tank",
+        "body": "A 360-degree holographic glass sphere projecting 220,000 real-time LiDAR particles floating in mid-air, allowing onlookers to watch the cavern illuminate from every angle."
+      },
+      {
+        "title": "[4] Bioluminescent Spore Defense Grid",
+        "body": "Chilled nitrogen tubes venting aerosol vapors when viral spores approach, challenging players to defend the resonant ecosystem across physical and digital space."
+      }
+    ]
+  },
+  "story": {
+    "title": "The Combined Story: Four Worlds, One Journey",
+    "subtitle": "Narrative Fusion of Aisah, Mana, Martin & Maxime",
+    "mergedHeading": "How We Merged Our Four Real Concepts & Letters of Intent",
+    "mergedConcepts": [
+      {
+        "lead": "1. The Mycelium Forest & The Silent Hill (Aisah — “Cutting Exchange”):",
+        "body": "A vast moss forest operating as one interconnected consciousness like fungal mycelium. An invasive virus weakens the network, severing senses (“We used to hear the hill from here”). Survival depends on passing rare virus-eating root cuttings hand-to-hand at the communal gathering."
+      },
+      {
+        "lead": "2. The Non-Digital Society (Mana — “Wanna Go To A Better Planet? // NewLife”):",
+        "body": "A provocative satire questioning digital overload, artificial intelligence, and capitalist power. It envisions an organic existence stripped of screens, mirrors, and technology, proving that tactile, physical community and love prevail over darkness."
+      },
+      {
+        "lead": "3. 3D LiDAR, Astronomy & Floral Mate-Summoning (Martin — “Ørgäæ”):",
+        "body": "Orbiting a binary star system in the Andromeda Galaxy with 4D spatial perception. To reproduce and communicate across the void, beings interact with rare resonant flowers that pulse, sing, and dance, mapped through 3D photonic LiDAR echolocation scans."
+      },
+      {
+        "lead": "4. Life Beneath the Ice & Light Wave Communication (Maxime — “Chromatic Symbiosis”):",
+        "body": "Set on a rocky moon of Saturn where zero sunlight penetrates the thick frozen crust. Beings communicate and navigate by projecting colored light waves and heat energy. A father guides his twin sons to discover living warm forms that unlock a swirling portal to our collaborative world."
+      }
+    ],
+    "arcHeading": "The Shared Narrative Arc Across SIGNAL & EXPEDITION",
+    "arcParagraphs": [
+      [
+        { "text": "Day 409 — The Distress Transmission: ", "strong": true },
+        { "text": "A father receives a fading radio signal from his twin sons, " },
+        { "text": "Kai and Leo", "strong": true },
+        { "text": ", who ventured into a pulsing alien tower inside a breathing mycelium forest on " },
+        { "text": "Planet Ørgäæ", "strong": true },
+        { "text": "." }
+      ],
+      [
+        { "text": "The Virus & The Dark: ", "strong": true },
+        { "text": "An invasive viral spore cloud poisons the subterranean air, gradually clouding the explorer's vision and driving the tall native beings to hunt any sound or scanner beam in the dark." }
+      ],
+      [
+        { "text": "Two Playable Perspectives: ", "strong": true },
+        { "text": "In " },
+        { "text": "SIGNAL", "strong": true },
+        { "text": ", you retrace the twins' 6 audio recordings through the pitch-black tower, hide in alcoves, solve the lever sequence, and awaken the three nodes to step through the folded light portal where Kai and Leo are waiting. In " },
+        { "text": "EXPEDITION", "strong": true },
+        { "text": ", you land on Ørgäæ's surface and descend into the 3D cave with a photonic LiDAR light-painting gun to seal the virus source, recover the cure, and bring the letter home." }
+      ]
+    ]
+  },
+  "prototype": {
+    "title": "Question 2: What Did We Build? (Our Working Prototype)",
+    "subtitle": "The Physical Kiosk + 2D Surface Intro & First-Person 3D Helmet Light-Painting Engine",
+    "intro": [
+      { "text": "To bring this vision to life within exhibition constraints, we engineered an authentic " },
+      { "text": "retro-futuristic arcade installation", "strong": true },
+      { "text": ":" }
+    ],
+    "pillars": [
+      {
+        "title": "1. Physical Scenography",
+        "body": "A physical booth surrounding the CRT monitor decorated with alien bedrock soil, preserved moss, cold UV lighting, and umbilical cable conduits."
+      },
+      {
+        "title": "2. Hardware Engine",
+        "body": "Raspberry Pi 400 + Recalbox RGB Dual feeding native 15kHz analog RGB via SCART to a 14\" CRT TV, controlled with an 8BitDo Arcade Stick."
+      },
+      {
+        "title": "3. Digital Game Software",
+        "body": "Custom Next.js 15, HTML5 Canvas 2D, and Three.js 3D WebGL experiences running at 60 FPS with LiDAR point-cloud rendering and a local Web Audio AudioBuffer engine."
+      }
+    ],
+    "signalTitle": "Final Version: SIGNAL (2D Monochrome LiDAR & Stealth Horror)",
+    "signalParagraphs": [
+      [
+        { "text": "Across the Forest & Into the Tower: ", "strong": true },
+        { "text": "Following a distress transmission from his twin sons Kai and Leo, a father crosses a misty alien forest into a pitch-black subterranean tower. Using a handheld LiDAR scanner (" },
+        { "text": "[F]", "code": true },
+        { "text": " / Mouse) and 360° sonar pulse (" },
+        { "text": "[Q]", "code": true },
+        { "text": "), he maps walls, hazards, and patrolling entities in real time." }
+      ],
+      [
+        { "text": "Stealth, Healing Flowers & The Portal: ", "strong": true },
+        { "text": "Eat glowing alien flowers to save and cleanse the poisoned air, collect all 6 audio logs, hide in dark alcoves (" },
+        { "text": "[E]", "code": true },
+        { "text": ") when the tall ones hear your scanner, solve the sequence levers, and awaken the three nodes to fold open the light portal." }
+      ]
+    ],
+    "expeditionTitle": "First Version (v1.0 Archive): EXPEDITION (4:3 CRT • 2D Surface → 3D Dark Cave)",
+    "expeditionParagraphs": [
+      [
+        { "text": "Part 1 — Across the Planet Surface (2D Pixel Art): ", "strong": true },
+        { "text": "Our first collaborative prototype where a father lands his spaceship on planet Ørgäæ under a starry sky and walks east toward the mountain cave entrance—or returns to his ship to abandon the planet." }
+      ],
+      [
+        { "text": "Part 2 — Inside the Dark Cave (First-Person 3D): ", "strong": true },
+        { "text": "Viewed from inside his space helmet, he uses a light-painting gun that sprays persistent white dots onto pitch-black walls, follows the visor cave map, avoids patrolling infected aliens, locks the main door at the virus source, and opens the locker for the cure and letter." }
+      ]
+    ],
+    "expeditionCta": "EXPEDITION — Step back into our first prototype and try it here →"
+  },
+  "tech": {
+    "title": "Hardware Choices, Technical Architecture & Scenography",
+    "subtitle": "Engineering the 15kHz CRT Machine & Gallery Booth Installation",
+    "rationale": [
+      {
+        "title": "Why 14\" Analog RGB CRT TV (15kHz SCART)?",
+        "body": "True CRT phosphors emit light organically with zero digital latency and authentic natural scanlines. It provides physical weight, warmth, and retro-futuristic realism to ground our speculative alien universe."
+      },
+      {
+        "title": "Why Raspberry Pi 400 & 8BitDo Arcade Stick?",
+        "body": "An exhibition cabinet must be an uncrashable standalone appliance. The Pi 400 auto-boots directly into fullscreen kiosk mode. The heavy arcade stick with sanwa-style switches gives visitors immediate, tactile, intuitive play without needing instructions."
+      },
+      {
+        "title": "Why Next.js, Three.js 3D & Local Web Audio?",
+        "body": "Universal portability: the same codebase powers the physical arcade machine offline AND the public web exhibition on Vercel. Three.js provides high-performance 220,000-point dynamic buffer geometries, while pre-decoded local Web Audio AudioBuffer loops and Foley SFX guarantee 100% offline playback with zero latency."
+      }
+    ],
+    "scenographyHeading": "Physical Scenography: Building the Scene Around the CRT",
+    "scenographySubtitle": "Bridging the physical gallery space and the digital void",
+    "scenographyCards": [
+      {
+        "title": "1. Black Bedrock & Preserved Moss Base",
+        "body": "The podium supporting the 14\" CRT monitor is wrapped in textured matte black fabric, covered with volcanic rock fragments and preserved moss echoing the subterranean layer."
+      },
+      {
+        "title": "2. Alien Umbilical Conduits",
+        "body": "Power and SCART cables are encased in ribbed industrial conduit tubing, dressed like organic bio-technological umbilicals linking the arcade cabinet to the planet's mantle."
+      },
+      {
+        "title": "3. Cold UV vs Warm Thermal Lighting",
+        "body": "A hidden cold ultraviolet backlight casts an abyssal glow behind the CRT monitor, while a warm amber downlight focuses on the 8BitDo Arcade Stick, physically embodying the thermal guidance theme."
+      },
+      {
+        "title": "4. Gallery Wall Poster Hangings",
+        "body": "The official collaborative exhibition poster is printed and mounted directly beside the cabinet, acting as the speculative beacon for the shared world."
+      }
+    ]
+  },
+  "team": {
+    "title": "Team Members & Collaborative Contributions",
+    "subtitle": "Hyper Island Group Collaboration • Week 51, 2026",
+    "members": [
+      {
+        "name": "Aisah",
+        "badge": "MYCELIUM & THREAT",
+        "concept": "We used to hear the hill from here",
+        "body": "Moss forest collective mycelium consciousness, invasive viral disruption, and communal cutting exchanges. Co-constructed alien skeletal anatomy and inspired the in-game viral spore hazard.",
+        "highlight": false
+      },
+      {
+        "name": "Mana",
+        "badge": "SPECULATIVE SATIRE",
+        "concept": "NewLife // Anti-Digital Society",
+        "body": "Satirical critique of digital alienation, AI marketing, and cosmetic pressure vs pure organic existence. Established the physical, hands-on arcade philosophy of our installation.",
+        "highlight": false
+      },
+      {
+        "name": "Martin",
+        "badge": "3D ENGINE & BOTANY",
+        "concept": "Ørgäæ",
+        "body": "Binary star astronomy, 4D perception, and pulsing floral mate-summoning mechanics. Designed the 3D Three.js LiDAR raycasting engine (220,000 point-cloud reflections) and flower blooming physics.",
+        "highlight": true
+      },
+      {
+        "name": "Maxime Dewynter",
+        "badge": "ARCADE & NARRATIVE",
+        "concept": "Chromatic Symbiosis",
+        "body": "Sub-ice moon ecology, light-wave & heat sensory communication, father-and-twins portal journey. Engineered the CRT arcade cabinet architecture, 8BitDo gamepad input engine, and unified exhibition launcher.",
+        "highlight": true
+      }
+    ]
+  }
+}
