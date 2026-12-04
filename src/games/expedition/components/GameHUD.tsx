@@ -1,7 +1,25 @@
 import React, { useEffect, useState } from "react";
 import type { CaveMapData } from "./Lidar3DGame";
+import { ControlHints, ControlHintItem } from "@/components/molecules/ControlHints";
+import { useGamepadConnected } from "@/hooks/useGamepadConnected";
 import { formatTimer } from "@/utils/format";
 import { bindHoldButton } from "@/utils/touch";
+
+const GAMEPAD_HINTS: ControlHintItem[] = [
+  { keys: "Stick", label: "move / turn" },
+  { keys: "A", label: "paint scan" },
+  { keys: "B", label: "use / lock" },
+  { keys: "B + Stick", label: "look up/down" },
+  { keys: "Select + Start", label: "exit" },
+];
+
+const KEYBOARD_HINTS: ControlHintItem[] = [
+  { keys: "WASD / ←↑↓→", label: "move" },
+  { keys: "Click / Space", label: "paint scan" },
+  { keys: "E", label: "use / lock" },
+  { keys: "Shift", label: "sprint" },
+  { keys: "Esc", label: "exit" },
+];
 
 export type GameTouchControlKey =
   | "forward"
@@ -44,6 +62,7 @@ export function GameHUD({
   onTouchControl,
 }: GameHUDProps) {
   const [hasTouch, setHasTouch] = useState(false);
+  const hasGamepad = useGamepadConnected();
 
   useEffect(() => {
     const touchSupported =
@@ -226,6 +245,11 @@ export function GameHUD({
           </div>
         </div>
       )}
+
+      {/* DESKTOP BOTTOM CONTROL BAR */}
+      <div className="hidden sm:flex absolute bottom-0 left-0 right-0 z-20 p-2.5 backdrop-blur-sm flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px] sm:text-[11px] uppercase tracking-[0.06em] bg-[#050606]/85 border-t border-[#e9ecea]/30 text-[#5f6664] pointer-events-none select-none">
+        <ControlHints items={hasGamepad ? GAMEPAD_HINTS : KEYBOARD_HINTS} />
+      </div>
 
       {/* MOBILE / LOW-RES TELEMETRY FOOTER */}
       <div className="sm:hidden absolute bottom-2 left-2 right-2 z-20 pointer-events-none flex justify-between text-[9px] font-bold bg-[#050606]/85 border border-[#e9ecea]/35 px-2.5 py-1 rounded">

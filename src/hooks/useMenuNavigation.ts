@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArcadeAudio } from "@/utils/audio";
+import { readNormalizedGamepad } from "@/utils/gamepad";
 
 interface UseMenuNavigationOptions {
   enabled: boolean;
@@ -61,7 +62,36 @@ export function useMenuNavigation({
     };
 
     window.addEventListener("keydown", handleKeyDown, true);
-    return () => window.removeEventListener("keydown", handleKeyDown, true);
+
+    let rafId = 0;
+    let prevPad = { up: false, down: false, select: false };
+    const pollPad = () => {
+      const pad = readNormalizedGamepad();
+      if (pad.connected) {
+        const upNow = pad.up || pad.left;
+        const downNow = pad.down || pad.right;
+        const selNow = pad.a;
+        if (upNow && !prevPad.up) {
+          ArcadeAudio.playButtonPress();
+          setSelectedIndex((prev) => (prev - 1 + count) % count);
+        } else if (downNow && !prevPad.down) {
+          ArcadeAudio.playButtonPress();
+          setSelectedIndex((prev) => (prev + 1) % count);
+        } else if (selNow && !prevPad.select) {
+          onSelectRef.current(selectedRef.current);
+        }
+        prevPad = { up: upNow, down: downNow, select: selNow };
+      } else {
+        prevPad = { up: false, down: false, select: false };
+      }
+      rafId = requestAnimationFrame(pollPad);
+    };
+    rafId = requestAnimationFrame(pollPad);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("keydown", handleKeyDown, true);
+    };
   }, [enabled, count]);
 
   return { selectedIndex, setSelectedIndex };

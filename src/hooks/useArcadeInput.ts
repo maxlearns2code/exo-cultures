@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { readNormalizedGamepad } from "@/utils/gamepad";
 
 export interface ArcadeInputs {
   up: boolean;
@@ -36,11 +37,9 @@ export function useArcadeInput(
 ) {
   const [inputs, setInputs] = useState<ArcadeInputs>(DEFAULT_INPUTS);
   const [hasGamepad, setHasGamepad] = useState<boolean>(false);
-  const [exitHoldProgress, setExitHoldProgress] = useState<number>(0);
 
   const inputsRef = useRef<ArcadeInputs>(DEFAULT_INPUTS);
   const keysDown = useRef<Set<string>>(new Set());
-  const exitHoldStartRef = useRef<number | null>(null);
   const callbackRef = useRef(onInputStateChange);
   const exitCallbackRef = useRef(onExitCombo);
 
@@ -71,59 +70,38 @@ export function useArcadeInput(
 
     // 2. Gamepad Polling Loop (60Hz)
     let animationId: number;
-    const EXIT_HOLD_DURATION_MS = 2000;
+    let wasExitPressed = false;
 
-    const poll = (timestamp: number) => {
-      const gamepads = typeof navigator !== "undefined" && navigator.getGamepads ? navigator.getGamepads() : [];
-      let pad: Gamepad | null = null;
-      for (let i = 0; i < gamepads.length; i++) {
-        if (gamepads[i]) {
-          pad = gamepads[i];
-          break;
-        }
-      }
-
-      setHasGamepad(Boolean(pad));
+    const poll = () => {
+      const pad = readNormalizedGamepad();
+      setHasGamepad(pad.connected);
 
       const keys = keysDown.current;
 
       // Stick / D-Pad
-      const padUp = pad ? pad.axes[1] < -0.4 || pad.buttons[12]?.pressed : false;
-      const padDown = pad ? pad.axes[1] > 0.4 || pad.buttons[13]?.pressed : false;
-      const padLeft = pad ? pad.axes[0] < -0.4 || pad.buttons[14]?.pressed : false;
-      const padRight = pad ? pad.axes[0] > 0.4 || pad.buttons[15]?.pressed : false;
+      const padUp = pad.up;
+      const padDown = pad.down;
+      const padLeft = pad.left;
+      const padRight = pad.right;
 
       // Buttons (8BitDo mapping standard)
-      const btnA = pad?.buttons[0]?.pressed ?? false;
-      const btnB = pad?.buttons[1]?.pressed ?? false;
-      const btnX = pad?.buttons[2]?.pressed ?? false;
-      const btnY = pad?.buttons[3]?.pressed ?? false;
-      const btnSelect = pad?.buttons[8]?.pressed ?? false;
-      const btnStart = pad?.buttons[9]?.pressed ?? false;
+      const btnA = pad.a;
+      const btnB = pad.b;
+      const btnX = pad.x;
+      const btnY = pad.y;
+      const btnSelect = pad.select;
+      const btnStart = pad.start;
 
       // Exit combo detection:
-      // Physical arcade stick only: SELECT + START held together
+      // Physical arcade stick: SELECT + START pressed together (instant edge trigger)
       const isExitPressed = Boolean(btnSelect && btnStart);
 
-      if (isExitPressed) {
-        if (exitHoldStartRef.current === null) {
-          exitHoldStartRef.current = timestamp;
+      if (isExitPressed && !wasExitPressed) {
+        if (exitCallbackRef.current) {
+          exitCallbackRef.current();
         }
-        const elapsed = timestamp - exitHoldStartRef.current;
-        const progress = Math.min(1, elapsed / EXIT_HOLD_DURATION_MS);
-        setExitHoldProgress(progress);
-
-        if (progress >= 1) {
-          if (exitCallbackRef.current) {
-            exitCallbackRef.current();
-          }
-          exitHoldStartRef.current = null;
-          setExitHoldProgress(0);
-        }
-      } else {
-        exitHoldStartRef.current = null;
-        setExitHoldProgress(0);
       }
+      wasExitPressed = isExitPressed;
 
       const state: ArcadeInputs = {
         up: padUp || keys.has("ArrowUp") || keys.has("KeyW"),
@@ -158,5 +136,5 @@ export function useArcadeInput(
     };
   }, []);
 
-  return { inputs, inputsRef, hasGamepad, exitHoldProgress };
+  return { inputs, inputsRef, hasGamepad, exitHoldProgress: 0 };
 }

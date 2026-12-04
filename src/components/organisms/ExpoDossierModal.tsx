@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArcadeButton } from "@/components/atoms/Button";
 import { ArcadeAudio } from "@/utils/audio";
+import { readNormalizedGamepad } from "@/utils/gamepad";
 
 interface ExpoDossierModalProps {
   isOpen: boolean;
@@ -13,34 +14,153 @@ interface ExpoDossierModalProps {
 type DossierTab = "vision" | "story" | "prototype" | "tech" | "team";
 const DOSSIER_TABS: DossierTab[] = ["vision", "story", "prototype", "tech", "team"];
 
+type FocusZone = "header" | "tabs" | "prototype-cta";
+
 export function ExpoDossierModal({
   isOpen,
   onClose,
   onLaunchGame,
 }: ExpoDossierModalProps) {
   const [activeTab, setActiveTab] = useState<DossierTab>("vision");
+  const [focusZone, setFocusZone] = useState<FocusZone>("tabs");
+  const [headerIndex, setHeaderIndex] = useState<number>(0);
+
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const ctaRef = useRef<HTMLDivElement | null>(null);
+
+  const stateRef = useRef({ activeTab, focusZone, headerIndex, onClose, onLaunchGame });
+  stateRef.current = { activeTab, focusZone, headerIndex, onClose, onLaunchGame };
+
+  useEffect(() => {
+    if (!isOpen) {
+      setFocusZone("tabs");
+      setHeaderIndex(0);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (focusZone === "prototype-cta" && ctaRef.current) {
+      ctaRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }, [focusZone]);
 
   useEffect(() => {
     if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === "ArrowLeft") {
-        e.preventDefault();
-        ArcadeAudio.playButtonPress();
+
+    const moveLeft = () => {
+      const { focusZone: zone, onLaunchGame: launch } = stateRef.current;
+      ArcadeAudio.playButtonPress();
+      if (zone === "header") {
+        const headerCount = launch ? 2 : 1;
+        setHeaderIndex((prev) => (prev - 1 + headerCount) % headerCount);
+      } else if (zone === "tabs") {
         setActiveTab((prev) => {
           const idx = DOSSIER_TABS.indexOf(prev);
           return DOSSIER_TABS[(idx - 1 + DOSSIER_TABS.length) % DOSSIER_TABS.length];
         });
-      } else if (e.code === "ArrowRight") {
-        e.preventDefault();
-        ArcadeAudio.playButtonPress();
+      }
+    };
+
+    const moveRight = () => {
+      const { focusZone: zone, onLaunchGame: launch } = stateRef.current;
+      ArcadeAudio.playButtonPress();
+      if (zone === "header") {
+        const headerCount = launch ? 2 : 1;
+        setHeaderIndex((prev) => (prev + 1) % headerCount);
+      } else if (zone === "tabs") {
         setActiveTab((prev) => {
           const idx = DOSSIER_TABS.indexOf(prev);
           return DOSSIER_TABS[(idx + 1) % DOSSIER_TABS.length];
         });
       }
     };
+
+    const moveUp = () => {
+      const { focusZone: zone } = stateRef.current;
+      if (zone === "prototype-cta") {
+        ArcadeAudio.playButtonPress();
+        setFocusZone("tabs");
+      } else if (zone === "tabs") {
+        ArcadeAudio.playButtonPress();
+        setFocusZone("header");
+      }
+    };
+
+    const moveDown = () => {
+      const { focusZone: zone, activeTab: tab, onLaunchGame: launch } = stateRef.current;
+      if (zone === "header") {
+        ArcadeAudio.playButtonPress();
+        setFocusZone("tabs");
+      } else if (zone === "tabs") {
+        if (tab === "prototype" && launch) {
+          ArcadeAudio.playButtonPress();
+          setFocusZone("prototype-cta");
+        } else if (contentRef.current) {
+          contentRef.current.scrollBy({ top: 120, behavior: "smooth" });
+        }
+      } else if (zone === "prototype-cta" && contentRef.current) {
+        contentRef.current.scrollBy({ top: 120, behavior: "smooth" });
+      }
+    };
+
+    const activate = () => {
+      const { focusZone: zone, headerIndex: hIdx, onClose: close, onLaunchGame: launch } = stateRef.current;
+      if (zone === "header") {
+        if (launch && hIdx === 0) {
+          launch("expedition");
+        } else {
+          ArcadeAudio.playButtonPress();
+          close();
+        }
+      } else if (zone === "prototype-cta" && launch) {
+        launch("expedition");
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        moveLeft();
+      } else if (e.code === "ArrowRight") {
+        e.preventDefault();
+        moveRight();
+      } else if (e.code === "ArrowUp") {
+        e.preventDefault();
+        moveUp();
+      } else if (e.code === "ArrowDown") {
+        e.preventDefault();
+        moveDown();
+      } else if (!e.repeat && (e.code === "Enter" || e.code === "Space")) {
+        if (stateRef.current.focusZone !== "tabs") {
+          e.preventDefault();
+          activate();
+        }
+      }
+    };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+
+    let rafId = 0;
+    let prevPad = { left: false, right: false, up: false, down: false, a: false };
+    const pollPad = () => {
+      const pad = readNormalizedGamepad();
+      if (pad.connected) {
+        if (pad.left && !prevPad.left) moveLeft();
+        else if (pad.right && !prevPad.right) moveRight();
+        if (pad.up && !prevPad.up) moveUp();
+        else if (pad.down && !prevPad.down) moveDown();
+        if (pad.a && !prevPad.a) activate();
+        prevPad = { left: pad.left, right: pad.right, up: pad.up, down: pad.down, a: pad.a };
+      } else {
+        prevPad = { left: false, right: false, up: false, down: false, a: false };
+      }
+      rafId = requestAnimationFrame(pollPad);
+    };
+    rafId = requestAnimationFrame(pollPad);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -71,7 +191,11 @@ export function ExpoDossierModal({
                 onClick={() => onLaunchGame("expedition")}
                 title="v1.0 Archive: EXPEDITION"
                 aria-label="Launch v1.0 Archive: EXPEDITION"
-                className="w-10 h-10 flex items-center justify-center rounded border border-[#e9ecea]/30 bg-[#050606] hover:border-[#e9ecea]/85 hover:bg-[#151818] transition-colors cursor-pointer opacity-80 hover:opacity-100"
+                className={`w-10 h-10 flex items-center justify-center rounded border border-[#e9ecea]/30 bg-[#050606] hover:border-[#e9ecea]/85 hover:bg-[#151818] transition-colors cursor-pointer opacity-80 hover:opacity-100 ${
+                  focusZone === "header" && headerIndex === 0
+                    ? "ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#0a0c0c] opacity-100"
+                    : ""
+                }`}
               >
                 <img
                   src="/assets/egg.png"
@@ -87,7 +211,11 @@ export function ExpoDossierModal({
               onClick={onClose}
               title="Close"
               aria-label="Close"
-              className="px-3 h-10 flex items-center justify-center rounded border border-[#e9ecea]/30 bg-[#050606] hover:border-[#e9ecea]/85 hover:bg-[#151818] text-[#e9ecea] arcade-text text-[10px] font-bold transition-colors cursor-pointer opacity-80 hover:opacity-100 whitespace-nowrap"
+              className={`px-3 h-10 flex items-center justify-center rounded border border-[#e9ecea]/30 bg-[#050606] hover:border-[#e9ecea]/85 hover:bg-[#151818] text-[#e9ecea] arcade-text text-[10px] font-bold transition-colors cursor-pointer opacity-80 hover:opacity-100 whitespace-nowrap ${
+                focusZone === "header" && headerIndex === (onLaunchGame ? 1 : 0)
+                  ? "ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#0a0c0c] opacity-100"
+                  : ""
+              }`}
             >
               X CLOSE
             </button>
@@ -107,11 +235,14 @@ export function ExpoDossierModal({
               key={tab.id}
               onClick={() => {
                 ArcadeAudio.playButtonPress();
+                setFocusZone("tabs");
                 setActiveTab(tab.id as DossierTab);
               }}
               className={`flex-auto text-center whitespace-nowrap px-3 py-2 font-bold uppercase transition-colors cursor-pointer border-r border-[#e9ecea]/15 last:border-r-0 ${
                 activeTab === tab.id
-                  ? "bg-[#e9ecea] text-[#050606] font-bold shadow-[0_0_12px_rgba(233,236,234,0.25)]"
+                  ? focusZone === "tabs"
+                    ? "bg-[#e9ecea] text-[#050606] font-bold shadow-[0_0_12px_rgba(233,236,234,0.25)]"
+                    : "bg-[#e9ecea]/55 text-[#050606] font-bold"
                   : "text-[#b9bfbc]/75 hover:text-[#e9ecea] hover:bg-[#111414]"
               }`}
             >
@@ -121,7 +252,10 @@ export function ExpoDossierModal({
         </div>
 
         {/* Tab Content Body (Scrollable, hidden scrollbar) */}
-        <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 md:p-6 space-y-6 text-xs md:text-sm leading-relaxed text-[#d4d8d6]">
+        <div
+          ref={contentRef}
+          className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 md:p-6 space-y-6 text-xs md:text-sm leading-relaxed text-[#d4d8d6]"
+        >
           {/* TAB 1: EXPO & SPECULATIVE VISION */}
           {activeTab === "vision" && (
             <div className="space-y-4">
@@ -323,14 +457,20 @@ export function ExpoDossierModal({
                     <strong className="text-white">Part 2 — Inside the Dark Cave (First-Person 3D):</strong> Viewed from inside his space helmet, he uses a light-painting gun that sprays persistent white dots onto pitch-black walls, follows the visor cave map, avoids patrolling infected aliens, locks the main door at the virus source, and opens the locker for the cure and letter.
                   </p>
                   {onLaunchGame && (
-                    <ArcadeButton
-                      variant="mono-primary"
-                      size="lg"
-                      onClick={() => onLaunchGame("expedition")}
-                      className="w-full mt-2 py-3 text-[10px] sm:text-xs"
-                    >
-                      EXPEDITION — Step back into our first prototype and try it here →
-                    </ArcadeButton>
+                    <div ref={ctaRef} className="mt-2">
+                      <ArcadeButton
+                        variant="mono-primary"
+                        size="lg"
+                        onClick={() => onLaunchGame("expedition")}
+                        className={`w-full py-3 text-[10px] sm:text-xs ${
+                          focusZone === "prototype-cta"
+                            ? "ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#0a0c0c]"
+                            : ""
+                        }`}
+                      >
+                        EXPEDITION — Step back into our first prototype and try it here →
+                      </ArcadeButton>
+                    </div>
                   )}
                 </div>
               </div>

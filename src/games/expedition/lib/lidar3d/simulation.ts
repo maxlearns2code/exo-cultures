@@ -288,54 +288,46 @@ export function updateLidarSimulation(
   let interactProgress = 0;
 
   if (!world.mainDoor.locked && distToDoor < 2.65) {
-    promptText = "HOLD [E] / [A] TO CLOSE & LOCK HEAVY MAIN DOOR";
+    promptText = "PRESS [B] / [E] TO CLOSE & LOCK HEAVY MAIN DOOR";
     if (isHoldingInteract) {
-      world.mainDoor.lockProgress = Math.min(1, world.mainDoor.lockProgress + dt / 1.15);
-      interactProgress = world.mainDoor.lockProgress;
-      if (world.mainDoor.lockProgress >= 1) {
-        world.mainDoor.locked = true;
-        world.mainDoor.doorPanel.position.x = 0;
-        world.mainDoor.indicatorMat.color.setHex(0x22c55e);
-        world.mainDoor.statusLight.color.setHex(0x22c55e);
-        // Add solid door collision so virus is sealed inside
-        world.boxes.push({
-          min: [world.mainDoor.x - 1.05, 0, world.mainDoor.z - 0.2],
-          max: [world.mainDoor.x + 1.05, 3.0, world.mainDoor.z + 0.2],
-          t: 4,
-          hits: 0,
-          collide: true,
-        });
-        callbacks.onPowerupCue();
-        callbacks.onMessage("MAIN DOOR LOCKED! Virus trapped inside — now it's time to open the LOCKER!");
-        callbacks.onDoorLocked?.();
-      }
-    } else {
-      world.mainDoor.lockProgress = Math.max(0, world.mainDoor.lockProgress - dt * 2);
+      world.mainDoor.lockProgress = 1;
+      interactProgress = 1;
+      world.mainDoor.locked = true;
+      world.mainDoor.doorPanel.position.x = 0;
+      world.mainDoor.indicatorMat.color.setHex(0x22c55e);
+      world.mainDoor.statusLight.color.setHex(0x22c55e);
+      // Add solid door collision so virus is sealed inside
+      world.boxes.push({
+        min: [world.mainDoor.x - 1.05, 0, world.mainDoor.z - 0.2],
+        max: [world.mainDoor.x + 1.05, 3.0, world.mainDoor.z + 0.2],
+        t: 4,
+        hits: 0,
+        collide: true,
+      });
+      callbacks.onPowerupCue();
+      callbacks.onMessage("MAIN DOOR LOCKED! Virus trapped inside — now it's time to open the LOCKER!");
+      callbacks.onDoorLocked?.();
     }
   } else if (!world.locker.opened && distToLocker < 2.5) {
     if (!world.mainDoor.locked) {
       promptText = "LOCK THE MAIN DOOR FIRST TO TRAP THE VIRUS";
     } else {
-      promptText = "HOLD [E] / [A] TO OPEN LOCKER";
+      promptText = "PRESS [B] / [E] TO OPEN LOCKER";
       if (isHoldingInteract) {
-        world.locker.openProgress = Math.min(1, world.locker.openProgress + dt / 0.95);
-        interactProgress = world.locker.openProgress;
-        if (world.locker.openProgress >= 1) {
-          world.locker.opened = true;
-          world.cureApplied = true;
-          world.locker.doorMesh.rotation.y = -1.35;
-          world.locker.doorMesh.position.set(-0.38, 0.925, 0.72);
-          world.locker.indicatorMat.color.setHex(0x4ade80);
-          world.locker.light.color.setHex(0x4ade80);
-          callbacks.onPowerupCue();
-          callbacks.onMessage("CURE ADMINISTERED! Vision cleared. Reading letter from your twin sons...");
-          world.ended = true;
-          setTimeout(() => {
-            callbacks.onFinish(true);
-          }, 900);
-        }
-      } else {
-        world.locker.openProgress = Math.max(0, world.locker.openProgress - dt * 2);
+        world.locker.openProgress = 1;
+        interactProgress = 1;
+        world.locker.opened = true;
+        world.cureApplied = true;
+        world.locker.doorMesh.rotation.y = -1.35;
+        world.locker.doorMesh.position.set(-0.38, 0.925, 0.72);
+        world.locker.indicatorMat.color.setHex(0x4ade80);
+        world.locker.light.color.setHex(0x4ade80);
+        callbacks.onPowerupCue();
+        callbacks.onMessage("CURE ADMINISTERED! Vision cleared. Reading letter from your twin sons...");
+        world.ended = true;
+        setTimeout(() => {
+          callbacks.onFinish(true);
+        }, 900);
       }
     }
   } else {

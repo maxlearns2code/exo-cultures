@@ -35,13 +35,11 @@ export default function GamePage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleReturnToHub]);
 
-  const { exitHoldProgress, hasGamepad } = useArcadeInput(undefined, handleReturnToHub);
+  const { exitHoldProgress } = useArcadeInput(undefined, handleReturnToHub);
 
   return (
     <CRTOverlay
       exitHoldProgress={exitHoldProgress}
-      hasGamepad={hasGamepad}
-      onClose={handleReturnToHub}
     >
       <ExpeditionGame
         key={`expedition-${sessionKey}`}

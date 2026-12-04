@@ -79,15 +79,9 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
       },
     });
 
-  const handleArcadeInput = useCallback(
-    (inputs: ArcadeInputs) => {
-      arcadeInputsRef.current = inputs;
-      if (inputs.action2 || inputs.select) {
-        safeReturnToHub();
-      }
-    },
-    [safeReturnToHub]
-  );
+  const handleArcadeInput = useCallback((inputs: ArcadeInputs) => {
+    arcadeInputsRef.current = inputs;
+  }, []);
 
   useArcadeInput(handleArcadeInput, safeReturnToHub);
 

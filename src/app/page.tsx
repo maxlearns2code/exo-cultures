@@ -113,14 +113,8 @@ export default function ArcadeLauncherHub() {
         return;
       }
 
-      // In active game: allow pressing Action 2 [B Button] or select to exit to welcome
+      // In active game: SELECT + START hold (handled by useArcadeInput) or Escape exits to welcome
       if (activeGameId !== null) {
-        if (
-          (currentInputs.action2 && (!prev || !prev.action2)) ||
-          (currentInputs.select && (!prev || !prev.select))
-        ) {
-          returnToWelcome();
-        }
         return;
       }
 
@@ -130,13 +124,8 @@ export default function ArcadeLauncherHub() {
         return;
       }
 
-      // In Welcome Screen: gamepad A/Start launches first game
+      // In Welcome Screen: navigation & selection are handled by useMenuNavigation
       if (activeGameId === null) {
-        if ((currentInputs.action1 && (!prev || !prev.action1)) || (currentInputs.start && (!prev || !prev.start))) {
-          if (GAMES.length > 0) {
-            launchGame(GAMES[0].id);
-          }
-        }
         if (currentInputs.action3 && (!prev || !prev.action3)) {
           triggerFX();
         }
@@ -145,7 +134,7 @@ export default function ArcadeLauncherHub() {
     [activeGameId, isDossierOpen, launchGame, registerActivity, returnToWelcome, triggerFX]
   );
 
-  const { exitHoldProgress, hasGamepad } = useArcadeInput(handleInputs, returnToWelcome);
+  const { exitHoldProgress } = useArcadeInput(handleInputs, returnToWelcome);
 
   // Periodic Eye-Catcher
   useEffect(() => {
@@ -167,10 +156,8 @@ export default function ArcadeLauncherHub() {
   return (
     <CRTOverlay
       exitHoldProgress={exitHoldProgress}
-      hasGamepad={hasGamepad}
       activeFXType={activeFXType}
       theme={activeGame ? (activeGame.theme ?? "phosphor") : "monochrome"}
-      onClose={activeGameId !== null && !isDossierOpen ? returnToWelcome : undefined}
     >
       {/* Dossier Modal Overlay (Organism) */}
       <ExpoDossierModal

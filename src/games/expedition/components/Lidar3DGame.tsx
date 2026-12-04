@@ -5,7 +5,8 @@ import * as THREE from "three";
 import { GameHUD, GameTouchControlKey } from "./GameHUD";
 import { DoorLockedModal, GameModal } from "./GameModal";
 import { HelmetVisorOverlay } from "./HelmetVisorOverlay";
-import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
+import { useArcadeInput } from "@/hooks/useArcadeInput";
+import { readNormalizedGamepad } from "@/utils/gamepad";
 import { buildLidarWorld } from "../lib/lidar3d/level";
 import {
   animateLidarWorld,
@@ -66,7 +67,6 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
   const [systemMessage, setSystemMessage] = useState<string>("");
   const [mapData, setMapData] = useState<CaveMapData | null>(null);
 
-  const arcadeInputsRef = useRef<ArcadeInputs | null>(null);
   const touchControlsRef = useRef<Record<GameTouchControlKey, boolean>>({
     forward: false,
     backward: false,
@@ -90,17 +90,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
     safeReturnToHubRef.current = safeReturnToHub;
   }, [safeReturnToHub]);
 
-  const handleArcadeInput = useCallback(
-    (inputs: ArcadeInputs) => {
-      arcadeInputsRef.current = inputs;
-      if (inputs.action2 || inputs.select) {
-        safeReturnToHub();
-      }
-    },
-    [safeReturnToHub]
-  );
-
-  useArcadeInput(handleArcadeInput, safeReturnToHub);
+  useArcadeInput(undefined, safeReturnToHub);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -346,6 +336,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       const prevPz = pz;
       let frameMode: PaintMode = "idle";
       const touch = touchControlsRef.current;
+      const pad = readNormalizedGamepad();
       let wantsSprint = Boolean(keys.ShiftLeft || keys.ShiftRight || touch.sprint);
       let isMovingInput = false;
 
@@ -354,24 +345,29 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
         wantsSprint = false;
       }
 
-      const arc = arcadeInputsRef.current;
-      if (arc && !world.ended && !doorModalOpenRef.current) {
-        const f = (arc.up ? 1 : 0) - (arc.down ? 1 : 0);
-        const s = (arc.right ? 1 : 0) - (arc.left ? 1 : 0);
-        if (f !== 0 || s !== 0) {
+      if (pad.connected && !world.ended && !doorModalOpenRef.current) {
+        const turn = (pad.left ? 1 : 0) - (pad.right ? 1 : 0);
+        if (turn !== 0) {
+          yaw += turn * 2.3 * dt;
+        }
+
+        const f = (pad.up ? 1 : 0) - (pad.down ? 1 : 0);
+        if (pad.b) {
+          if (f !== 0) {
+            pitch = Math.max(-1.45, Math.min(1.45, pitch + f * 1.8 * dt));
+          }
+        } else if (f !== 0) {
           isMovingInput = true;
           const canSprint = wantsSprint && world.energy > 2;
           const sp = (canSprint ? 5.2 : 3.1) * dt;
           [px, pz] = resolvePlayerCollision(
             world.boxes,
-            px + (-Math.sin(yaw) * f + Math.cos(yaw) * s) * sp,
-            pz + (-Math.cos(yaw) * f - Math.sin(yaw) * s) * sp
+            px + -Math.sin(yaw) * f * sp,
+            pz + -Math.cos(yaw) * f * sp
           );
         }
 
-        if (arc.action4) {
-          frameMode = "focus";
-        } else if (arc.action1 || arc.action3) {
+        if (pad.a) {
           frameMode = "wide";
         }
       }
@@ -415,9 +411,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
 
         [px, pz] = resolvePlayerCollision(world.boxes, px, pz);
 
-        if (mouse[2] || keys.KeyQ) {
-          frameMode = "focus";
-        } else if (mouse[0] || keys.Space) {
+        if (mouse[0] || keys.Space) {
           frameMode = "wide";
         }
       } else if (!world.ended && Math.abs(scrollImpulse) > 0.0001) {
@@ -448,10 +442,10 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       const isHoldingInteract = Boolean(
         !world.ended &&
           !doorModalOpenRef.current &&
-          (keys.KeyE || keys.Enter || mouse[1] || touch.interact || (arc && arc.action1))
+          (keys.KeyE || keys.Enter || mouse[1] || touch.interact || (pad.connected && pad.b))
       );
       if (!world.ended && !doorModalOpenRef.current) {
-        const isPainting = frameMode === "wide" || frameMode === "focus";
+        const isPainting = frameMode === "wide";
         updateLidarSimulation(
           world,
           px,
@@ -488,10 +482,8 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
       camera.updateMatrixWorld(true);
       viewmodel.muzzleAnchor.getWorldPosition(muzzleWorldPos);
 
-      if (frameMode === "focus") {
-        emitLidarScan(world, camera, Math.ceil(1200 * dt), 0.05, 1, muzzleWorldPos);
-      } else if (frameMode === "wide") {
-        emitLidarScan(world, camera, Math.ceil(2800 * dt), 0.24, 0.12, muzzleWorldPos);
+      if (frameMode === "wide") {
+        emitLidarScan(world, camera, Math.ceil(1200 * dt), 0.06, 0.12, muzzleWorldPos);
       }
 
       if (frameMode !== lastUiMode) {
@@ -527,6 +519,9 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
     return () => {
       cancelAnimationFrame(animId);
       if (sayTimeout) clearTimeout(sayTimeout);
+      if (typeof document !== "undefined" && document.pointerLockElement && document.exitPointerLock) {
+        document.exitPointerLock();
+      }
       domEl.removeEventListener("touchstart", handleTouchStart);
       domEl.removeEventListener("touchmove", handleTouchMove);
       domEl.removeEventListener("touchend", handleTouchEnd);

@@ -1,3 +1,4 @@
+import { readNormalizedGamepad } from "@/utils/gamepad";
 import { VH, VW } from "./constants";
 import type { SignalInput } from "./types";
 
@@ -90,34 +91,24 @@ export function createSignalInputController(
   const anyKeyPressed = (codes: string[]) => codes.some((c) => KP.has(c));
 
   const readPad = () => {
-    let pad: Gamepad | null = null;
-    try {
-      const ps = navigator.getGamepads ? navigator.getGamepads() : [];
-      for (const p of ps) {
-        if (p) {
-          pad = p;
-          break;
-        }
-      }
-    } catch {
-      // Ignore gamepad errors
-    }
+    const pad = readNormalizedGamepad();
     const cur: Record<string, boolean> = {};
-    if (pad) {
-      const b = (j: number) => !!(pad!.buttons[j] && pad!.buttons[j].pressed);
-      const ax = pad.axes[0] || 0;
-      const ay = pad.axes[1] || 0;
-      cur.left = ax < -0.4 || b(14);
-      cur.right = ax > 0.4 || b(15);
-      cur.down = ay > 0.4 || b(13);
-      cur.jump = b(0);
-      cur.use = b(1) || b(12);
-      cur.scan = b(2) || b(7) || b(5);
-      cur.pulse = b(3) || b(4);
+    if (pad.connected) {
+      cur.left = pad.left;
+      cur.right = pad.right;
+      cur.down = pad.down;
+      cur.jump = pad.a || pad.up;
+      cur.use = pad.b || pad.down;
+      cur.scan = pad.x || pad.r2;
+      cur.pulse = pad.y;
+      cur.respawn = pad.l1 || pad.r1;
       if (Object.values(cur).some(Boolean)) lastInput = currentTime;
     }
     const edge: Record<string, boolean> = {};
     for (const k in cur) edge[k] = cur[k] && !padPrev[k];
+    if (Object.values(edge).some(Boolean)) {
+      onAudioInit();
+    }
     padPrev = cur;
     return { cur, edge };
   };
@@ -135,7 +126,7 @@ export function createSignalInputController(
         scan: anyKeyHeld(["KeyF", "KeyJ", "ShiftLeft"]) || mouse.down || !!p.cur.scan,
         pulse: anyKeyPressed(["KeyQ", "KeyK", "Click2"]) || !!p.edge.pulse,
         use: anyKeyPressed(["KeyE", "KeyS", "ArrowDown", "Enter"]) || !!p.edge.use,
-        respawn: anyKeyPressed(["KeyR"]),
+        respawn: anyKeyPressed(["KeyR"]) || !!p.edge.respawn,
         anyKey: KP.size > 0 || Object.values(p.edge).some(Boolean),
       };
     },

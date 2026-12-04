@@ -1,4 +1,20 @@
+"use client";
+
 import React from "react";
+import { ControlHints, ControlHintItem } from "@/components/molecules/ControlHints";
+import { useGamepadConnected } from "@/hooks/useGamepadConnected";
+
+const GAMEPAD_HINTS: ControlHintItem[] = [
+  { keys: "Stick", label: "run" },
+  { keys: "X / RB", label: "sprint" },
+  { keys: "Select + Start", label: "exit" },
+];
+
+const KEYBOARD_HINTS: ControlHintItem[] = [
+  { keys: "A/D / ←→", label: "run" },
+  { keys: "Shift", label: "sprint" },
+  { keys: "Esc", label: "exit" },
+];
 
 export interface Intro2DHUDProps {
   distanceMeters: number;
@@ -15,6 +31,8 @@ export function Intro2DHUD({
   statusLines = [],
   transitioning,
 }: Intro2DHUDProps) {
+  const hasGamepad = useGamepadConnected();
+
   return (
     <>
       {/* TOP HUD: Surface Telemetry & Beacon Distance */}
@@ -75,10 +93,10 @@ export function Intro2DHUD({
       )}
 
       {/* BOTTOM HUD */}
-      <div className="relative z-20 p-2.5 backdrop-blur-sm flex flex-wrap items-center justify-between gap-2 text-[9px] md:text-[10px] bg-[#050606]/85 border-t border-[#e9ecea]/30">
-        <span className="hidden sm:inline font-bold text-[#b9bfbc]/90">
-          [A/D / ←→]: RUN • [SHIFT]: SPRINT • [ESC]: MENU
-        </span>
+      <div className="relative z-20 p-2.5 backdrop-blur-sm flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px] sm:text-[11px] uppercase tracking-[0.06em] bg-[#050606]/85 border-t border-[#e9ecea]/30 text-[#5f6664]">
+        <div className="hidden sm:flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <ControlHints items={hasGamepad ? GAMEPAD_HINTS : KEYBOARD_HINTS} />
+        </div>
         <span className="sm:hidden font-bold text-[#b9bfbc]/90">
           TOUCH LEFT / RIGHT TO MOVE
         </span>
