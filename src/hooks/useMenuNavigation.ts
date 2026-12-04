@@ -64,7 +64,12 @@ export function useMenuNavigation({
     window.addEventListener("keydown", handleKeyDown, true);
 
     let rafId = 0;
-    let prevPad = { up: false, down: false, select: false };
+    const initialPad = readNormalizedGamepad();
+    let prevPad = {
+      up: initialPad.connected ? initialPad.up || initialPad.left : false,
+      down: initialPad.connected ? initialPad.down || initialPad.right : false,
+      select: initialPad.connected ? initialPad.a : false,
+    };
     const pollPad = () => {
       const pad = readNormalizedGamepad();
       if (pad.connected) {
