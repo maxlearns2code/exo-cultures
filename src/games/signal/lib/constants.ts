@@ -14,7 +14,11 @@ export const MONO = 'ui-monospace, Menlo, Monaco, "Cascadia Mono", monospace';
 
 export const SIGNAL_ASSET_PATHS = {
   background: "/assets/signal/background.png",
-  foreground: "/assets/signal/foreground.png",
+  foregroundWalking: "/assets/signal/Foreground_walking.png",
+  foregroundGrass: "/assets/signal/Foreground_grass.png",
+  box: "/assets/signal/Box.png",
+  boxOpen: "/assets/signal/Box_open.png",
+  virus: "/assets/signal/Virus.png",
   building: "/assets/signal/Building.png",
   flower: "/assets/signal/Flower_1.png",
 } as const;

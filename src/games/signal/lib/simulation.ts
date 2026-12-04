@@ -54,7 +54,7 @@ export function createSignalEngine(
   scenery: SignalScenery,
   assets: SignalAssets
 ): SignalEngine {
-  let fgMask: ForegroundMask | null = buildForegroundMask(assets.foreground);
+  let fgMask: ForegroundMask | null = buildForegroundMask(assets.foregroundWalking);
 
   const lidar: LidarBuffer = {
     ptX: new Float32Array(MAXP),
@@ -117,8 +117,8 @@ export function createSignalEngine(
   };
 
   const ensureFgMask = () => {
-    if (!fgMask && assets.foreground.complete && assets.foreground.naturalWidth > 0) {
-      fgMask = buildForegroundMask(assets.foreground);
+    if (!fgMask && assets.foregroundWalking.complete && assets.foregroundWalking.naturalWidth > 0) {
+      fgMask = buildForegroundMask(assets.foregroundWalking);
       if (fgMask && world.logs[0] && !world.logs[0].taken) {
         const lx = Math.floor(world.logs[0].x);
         for (let y = 90; y < fgMask.height; y++) {

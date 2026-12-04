@@ -155,7 +155,11 @@ export interface SignalScenery {
 
 export interface SignalAssets {
   background: HTMLImageElement;
-  foreground: HTMLImageElement;
+  foregroundWalking: HTMLImageElement;
+  foregroundGrass: HTMLImageElement;
+  box: HTMLImageElement;
+  boxOpen: HTMLImageElement;
+  virus: HTMLImageElement;
   building: HTMLImageElement;
   flower: HTMLImageElement;
 }

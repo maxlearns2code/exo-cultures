@@ -10,18 +10,27 @@ function loadImg(src: string): HTMLImageElement {
 export function loadSignalAssets(): SignalAssets {
   return {
     background: loadImg(SIGNAL_ASSET_PATHS.background),
-    foreground: loadImg(SIGNAL_ASSET_PATHS.foreground),
+    foregroundWalking: loadImg(SIGNAL_ASSET_PATHS.foregroundWalking),
+    foregroundGrass: loadImg(SIGNAL_ASSET_PATHS.foregroundGrass),
+    box: loadImg(SIGNAL_ASSET_PATHS.box),
+    boxOpen: loadImg(SIGNAL_ASSET_PATHS.boxOpen),
+    virus: loadImg(SIGNAL_ASSET_PATHS.virus),
     building: loadImg(SIGNAL_ASSET_PATHS.building),
     flower: loadImg(SIGNAL_ASSET_PATHS.flower),
   };
 }
 
+export function getForegroundRect(img: HTMLImageElement, camY = 0) {
+  const width = 90 * TS;
+  const height = width * (img.naturalHeight / img.naturalWidth);
+  const top = Math.round(20 * TS - height * 0.62) - camY;
+  return { width, height, top };
+}
+
 export function buildForegroundMask(img: HTMLImageElement): ForegroundMask | null {
   if (!img.complete || img.naturalWidth <= 0) return null;
-  const width = 90 * TS; // 900
+  const { width, height: fgH, top: fgTop } = getForegroundRect(img);
   const height = 310;
-  const fgH = width * (img.naturalHeight / img.naturalWidth);
-  const fgTop = Math.round(20 * TS - fgH * 0.62);
 
   const c = document.createElement("canvas");
   c.width = width;

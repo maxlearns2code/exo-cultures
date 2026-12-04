@@ -1,4 +1,5 @@
 import { INSIDE_X, INTRO, LOGS, MAXP, MH, MONO, OS, PCA, SERIF, TS, VH, VW } from "./constants";
+import { getForegroundRect } from "./scenery";
 import type {
   EndingPlayerState,
   FakeEye,
@@ -431,6 +432,34 @@ function drawFlowerCheckpoint(
   }
 }
 
+function drawOutsideVirus(
+  ctx: CanvasRenderingContext2D,
+  virus: HTMLImageElement,
+  camX: number,
+  fgTop: number,
+  fgHeight: number,
+  time: number
+) {
+  if (!virus.complete || virus.naturalWidth <= 0) return;
+  const baseH = 76;
+  const baseW = baseH * (virus.naturalWidth / virus.naturalHeight);
+  const holeCenterX = 352 - camX;
+  const upDown = 0.5 - 0.5 * Math.cos(time * 1.35);
+  const virusY = fgTop + fgHeight - 12 - upDown * 58;
+  ctx.drawImage(virus, holeCenterX - baseW / 2, virusY, baseW, baseH);
+}
+
+function drawOutsideGrass(rc: RenderContext, inside: number) {
+  const { ctx, cam, assets } = rc;
+  const grass = assets.foregroundGrass;
+  if (inside >= 1 || !grass.complete || grass.naturalWidth <= 0) return;
+  const { width, height, top } = getForegroundRect(grass, cam.y);
+  ctx.save();
+  ctx.globalAlpha = 1 - inside;
+  ctx.drawImage(grass, -cam.x, top, width, height);
+  ctx.restore();
+}
+
 function drawOutside(rc: RenderContext) {
   const { ctx, cam, time, world, scenery, assets, watcherGone } = rc;
   const yo = cam.y - 80;
@@ -481,11 +510,10 @@ function drawOutside(rc: RenderContext) {
     }
   }
 
-  if (assets.foreground.complete && assets.foreground.naturalWidth > 0) {
-    const fgW = 90 * TS;
-    const fgH = fgW * (assets.foreground.naturalHeight / assets.foreground.naturalWidth);
-    const fgY = 20 * TS - fgH * 0.62 - cam.y;
-    ctx.drawImage(assets.foreground, -cam.x, fgY, fgW, fgH);
+  if (assets.foregroundWalking.complete && assets.foregroundWalking.naturalWidth > 0) {
+    const fg = getForegroundRect(assets.foregroundWalking, cam.y);
+    drawOutsideVirus(ctx, assets.virus, cam.x, fg.top, fg.height, time);
+    ctx.drawImage(assets.foregroundWalking, -cam.x, fg.top, fg.width, fg.height);
   } else {
     drawGround(ctx, world.map, time, cam.x, cam.y, "#040505");
   }
@@ -518,22 +546,31 @@ function drawOutside(rc: RenderContext) {
   }
 
   for (const l of world.logs) {
-    if (l.taken || l.x > INSIDE_X) continue;
+    if (l.x > INSIDE_X) continue;
     const x = l.x - cam.x;
     const y = l.y - cam.y;
-    const a = 0.5 + 0.5 * Math.sin(time * 3);
-    ctx.fillStyle = "#040505";
-    ctx.beginPath();
-    ctx.moveTo(x - 6, y + 5);
-    ctx.lineTo(x - 2, y - 1);
-    ctx.lineTo(x + 5, y + 1);
-    ctx.lineTo(x + 7, y + 5);
-    ctx.fill();
-    glow(ctx, x, y, 14, "240,245,243", 0.2 + a * 0.25);
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.arc(x, y, 0.6, 0, Math.PI * 2);
-    ctx.fill();
+    const boxImg = l.taken ? assets.boxOpen : assets.box;
+    if (boxImg.complete && boxImg.naturalWidth > 0) {
+      const boxH = 14;
+      const boxW = boxH * (boxImg.naturalWidth / boxImg.naturalHeight);
+      ctx.drawImage(boxImg, x - boxW / 2, y + 7 - boxH, boxW, boxH);
+    } else if (!l.taken) {
+      ctx.fillStyle = "#040505";
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y + 5);
+      ctx.lineTo(x - 2, y - 1);
+      ctx.lineTo(x + 5, y + 1);
+      ctx.lineTo(x + 7, y + 5);
+      ctx.fill();
+    }
+    if (!l.taken) {
+      const a = 0.5 + 0.5 * Math.sin(time * 3);
+      glow(ctx, x, y, 14, "240,245,243", 0.2 + a * 0.25);
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(x, y, 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   for (let i = 0; i < 50; i++) {
@@ -891,6 +928,7 @@ export function renderSignalFrame(rc: RenderContext): void {
     const body = inside > 0.5 ? (P.hidden ? "#0a0c0c" : "#1c2120") : "#020303";
     drawMan(ctx, P.x - cam.x, P.y - cam.y, P.face, P.anim, body, P.hidden ? 0.25 : 1);
   }
+  drawOutsideGrass(rc, inside);
   ctx.restore();
 
   if (cont > 0 && inside > 0) drawVignette(ctx, (cont / 100) * 0.7, "70,110,80");

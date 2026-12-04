@@ -87,7 +87,7 @@ function hasBodyCollision(
   x: number,
   footY: number
 ): boolean {
-  for (let py = footY - PLAYER_HEIGHT + 1; py <= footY - 1; py += 2) {
+  for (let py = footY - PLAYER_HEIGHT + 1; py <= footY - 2; py += 2) {
     if (
       isSolidAt(world, fgMask, x - PLAYER_HALF_W, py) ||
       isSolidAt(world, fgMask, x + PLAYER_HALF_W, py)
@@ -104,6 +104,7 @@ export function movePlayerX(
   fgMask: ForegroundMask | null,
   nx: number
 ): void {
+  if (Math.abs(nx - P.x) < 1e-6) return;
   if (fgMask && (nx < 90 * TS || P.x < 90 * TS)) {
     const steps = Math.max(1, Math.ceil(Math.abs(nx - P.x)));
     const stepDx = (nx - P.x) / steps;
@@ -174,8 +175,20 @@ export function movePlayerY(
   ny: number
 ): void {
   if (fgMask && P.x < 90 * TS) {
+    const wasGrounded = P.ground;
     P.ground = false;
     const dy = ny - P.y;
+    if (
+      wasGrounded &&
+      dy >= 0 &&
+      dy <= 1.2 &&
+      (isSolidAt(world, fgMask, P.x - PLAYER_HALF_W + 1, P.y + 1) ||
+        isSolidAt(world, fgMask, P.x + PLAYER_HALF_W - 1, P.y + 1))
+    ) {
+      P.vy = 0;
+      P.ground = true;
+      return;
+    }
     const steps = Math.max(1, Math.ceil(Math.abs(dy)));
     const stepDy = dy / steps;
     for (let s = 0; s < steps; s++) {
