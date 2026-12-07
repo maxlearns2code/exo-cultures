@@ -63,14 +63,13 @@ export function CRTOverlay({
         <CalibrationBar hasGamepad={hasGamepad} theme={theme} />
       </div>
 
-      {/* Full-Screen Broken Glass Shatter Overlay */}
+      {/* Full-Screen Lost Signal Test Pattern Flash Overlay */}
       {activeFXType === "flash" && (
         <div
           aria-hidden="true"
           className="fixed inset-0 z-[400] pointer-events-none select-none bg-center bg-cover fx-broken-glass-flash"
           style={{
-            backgroundImage: "url('/assets/broken-glass.jpg')",
-            filter: "contrast(4.5) brightness(1.15)",
+            backgroundImage: "url('/assets/lost-signal.webp')",
           }}
         />
       )}
