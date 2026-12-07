@@ -15,7 +15,7 @@ export const SUB_FONT = '"FutrFW", "Chakra Petch", sans-serif';
 export const MONO = 'ui-monospace, Menlo, Monaco, "Cascadia Mono", monospace';
 
 export const SIGNAL_ASSET_PATHS = {
-  background: "/assets/signal/Background.png",
+  background: "/assets/signal/background.png",
   foregroundWalking: "/assets/signal/Foreground_walking.png",
   foregroundGrass: "/assets/signal/Foreground_grass.png",
   box: "/assets/signal/Box.png",
