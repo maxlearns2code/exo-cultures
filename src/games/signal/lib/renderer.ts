@@ -464,24 +464,29 @@ function drawOutsideVirus(
   camX: number,
   fgTop: number,
   fgHeight: number,
-  time: number
+  time: number,
+  playerX: number,
+  state: SignalPhase
 ) {
   if (!virus.complete || virus.naturalWidth <= 0) return;
-  const baseH = 76;
+  const baseH = 74;
   const baseW = baseH * (virus.naturalWidth / virus.naturalHeight);
   const holeCenterX = 352 - camX;
-  const upDown = 0.5 - 0.5 * Math.cos(time * 1.35);
-  const virusY = fgTop + fgHeight - 12 - upDown * 58;
+  const t = state === "title" ? 0 : clamp((playerX - 220) / 110, 0, 1);
+  const riseProgress = 1 - Math.pow(1 - t, 2);
+  const targetY = fgTop + fgHeight - 38;
+  const startY = fgTop + fgHeight - 4;
+  const virusY = startY + (targetY - startY) * riseProgress;
 
   // Subtle crimson/amber backlight halo so every thin branch stands out cleanly
-  glow(ctx, holeCenterX, virusY + baseH * 0.45, 36, "220,75,60", 0.25 + 0.14 * upDown);
+  glow(ctx, holeCenterX, virusY + baseH * 0.48, 46, "220,75,60", 0.24 + 0.14 * riseProgress);
   ctx.drawImage(virus, holeCenterX - baseW / 2, virusY, baseW, baseH);
 
   // Rising glowing viral spores drifting upward out of the hole
   for (let i = 0; i < 12; i++) {
     const cycle = (time * (0.16 + hash(i + 7) * 0.14) + hash(i * 3)) % 1;
     const sx = holeCenterX + (hash(i + 20) - 0.5) * 32 + Math.sin(time * 1.6 + i) * 4;
-    const sy = fgTop + fgHeight - 18 - cycle * 74;
+    const sy = fgTop + fgHeight - 10 - cycle * 52;
     const alpha = Math.sin(cycle * Math.PI) * 0.72;
     const r = 0.7 + hash(i + 41) * 0.9;
     ctx.fillStyle = i % 3 === 0 ? `rgba(245,175,110,${alpha.toFixed(2)})` : `rgba(229,115,105,${alpha.toFixed(2)})`;
@@ -503,7 +508,7 @@ function drawOutsideGrass(rc: RenderContext, inside: number) {
 }
 
 function drawOutside(rc: RenderContext) {
-  const { ctx, cam, time, world, scenery, assets, watcherGone, state, playTime } = rc;
+  const { ctx, cam, time, world, scenery, assets, watcherGone, state, playTime, P } = rc;
   const yo = cam.y - 80;
 
   if (assets.background.complete && assets.background.naturalWidth > 0) {
@@ -560,7 +565,7 @@ function drawOutside(rc: RenderContext) {
     if (state !== "title") {
       drawOutsideSpaceship(ctx, assets.spaceship, cam.x, cam.y, playTime);
     }
-    drawOutsideVirus(ctx, assets.virus, cam.x, fg.top, fg.height, time);
+    drawOutsideVirus(ctx, assets.virus, cam.x, fg.top, fg.height, time, P.x, state);
     ctx.drawImage(assets.foregroundWalking, -cam.x, fg.top, fg.width, fg.height);
   } else {
     drawGround(ctx, world.map, time, cam.x, cam.y, "#040505");
