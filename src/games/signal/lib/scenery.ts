@@ -16,6 +16,7 @@ export function loadSignalAssets(): SignalAssets {
     boxOpen: loadImg(SIGNAL_ASSET_PATHS.boxOpen),
     virus: loadImg(SIGNAL_ASSET_PATHS.virus),
     building: loadImg(SIGNAL_ASSET_PATHS.building),
+    spaceship: loadImg(SIGNAL_ASSET_PATHS.spaceship),
     flower: loadImg(SIGNAL_ASSET_PATHS.flower),
   };
 }

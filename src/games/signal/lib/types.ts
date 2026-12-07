@@ -161,6 +161,7 @@ export interface SignalAssets {
   boxOpen: HTMLImageElement;
   virus: HTMLImageElement;
   building: HTMLImageElement;
+  spaceship: HTMLImageElement;
   flower: HTMLImageElement;
 }
 

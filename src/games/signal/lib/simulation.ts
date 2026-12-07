@@ -327,17 +327,28 @@ export function createSignalEngine(
     }
 
     if (!P.hidden) {
-      const dir = (IN.right ? 1 : 0) - (IN.left ? 1 : 0);
-      P.vx += clamp(dir * 72 - P.vx, -600 * dt, 600 * dt);
-      if (dir) P.face = dir;
-      P.coyote = P.ground ? 0.1 : P.coyote - dt;
-      P.buf = IN.jump ? 0.12 : P.buf - dt;
-      if (P.buf > 0 && P.coyote > 0) {
-        P.vy = -235;
-        P.buf = 0;
-        P.coyote = 0;
+      if (playTime < 1.8) {
+        P.x = 124;
+        P.y = 194;
+        P.vx = 0;
+        P.vy = 0;
+        P.face = 1;
+      } else if (playTime < 3.1) {
+        P.vx = 30;
+        P.face = 1;
+      } else {
+        const dir = (IN.right ? 1 : 0) - (IN.left ? 1 : 0);
+        P.vx += clamp(dir * 72 - P.vx, -600 * dt, 600 * dt);
+        if (dir) P.face = dir;
+        P.coyote = P.ground ? 0.1 : P.coyote - dt;
+        P.buf = IN.jump ? 0.12 : P.buf - dt;
+        if (P.buf > 0 && P.coyote > 0) {
+          P.vy = -235;
+          P.buf = 0;
+          P.coyote = 0;
+        }
+        if (!IN.jumpHeld && P.vy < -80) P.vy += 900 * dt;
       }
-      if (!IN.jumpHeld && P.vy < -80) P.vy += 900 * dt;
     } else {
       P.vx = 0;
     }
