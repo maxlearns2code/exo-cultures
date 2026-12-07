@@ -491,7 +491,10 @@ function drawOutside(rc: RenderContext) {
   const yo = cam.y - 80;
 
   if (assets.background.complete && assets.background.naturalWidth > 0) {
-    const bgW = VW * 1.15;
+    const bgW = Math.max(
+      VW * 1.15,
+      VH * (assets.background.naturalWidth / assets.background.naturalHeight)
+    );
     const bgProgress = clamp(cam.x / Math.max(1, 90 * TS - VW), 0, 1);
     const bgX = -bgProgress * (bgW - VW);
     ctx.drawImage(assets.background, bgX, 0, bgW, VH);
