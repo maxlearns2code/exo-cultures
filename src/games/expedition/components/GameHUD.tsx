@@ -112,6 +112,13 @@ export function GameHUD({
                 height={1.1}
                 fill={mapData.lockerOpened ? "#4ade80" : "#38bdf8"}
               />
+              {/* Cave Exit Marker (appears once locker is opened) */}
+              {mapData.lockerOpened && (
+                <g>
+                  <circle cx={-10} cy={9.5} r={1.35} fill="none" stroke="#4ade80" strokeWidth={0.35} />
+                  <rect x={-10.7} y={8.8} width={1.4} height={1.4} fill="#4ade80" />
+                </g>
+              )}
               {/* Patrolling Infected Aliens */}
               {mapData.aliens.map((a, idx) => (
                 <circle

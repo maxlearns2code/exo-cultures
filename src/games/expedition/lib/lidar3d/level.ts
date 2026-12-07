@@ -439,6 +439,44 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     indicatorMat: doorIndicatorMat,
   };
 
+  // === CAVE EXIT BULKHEAD DOOR (South wall at spawn: x=-9.5, z=9.95) ===
+  const exitDoorTex = loadTex("/assets/expedition/lidar3d/exit-door.png");
+  const exitGroup = new THREE.Group();
+  exitGroup.position.set(-9.5, 0, 9.95);
+  const exitMat = track(
+    new THREE.MeshStandardMaterial({
+      map: exitDoorTex,
+      roughness: 0.55,
+      metalness: 0.6,
+    })
+  );
+  const exitPanel = new THREE.Mesh(track(new THREE.BoxGeometry(3.0, 3.0, 0.18)), exitMat);
+  exitPanel.position.set(0, 1.5, 0);
+  exitGroup.add(exitPanel);
+
+  boxes.push({
+    min: [-11.0, 0, 9.84],
+    max: [-8.0, 3.0, 10.05],
+    t: 4,
+    hits: 0,
+    collide: true,
+  });
+
+  const exitIndicatorMat = track(new THREE.MeshBasicMaterial({ color: 0x334155 }));
+  const exitBar = new THREE.Mesh(track(new THREE.BoxGeometry(1.8, 0.14, 0.24)), exitIndicatorMat);
+  exitBar.position.set(0, 2.75, 0);
+  exitGroup.add(exitBar);
+
+  const exitLight = new THREE.PointLight(0x4ade80, 0.25, 7.5, 1.5);
+  exitLight.position.set(0, 2.4, -0.55);
+  exitGroup.add(exitLight);
+  scene.add(exitGroup);
+
+  const exitDoor = {
+    statusLight: exitLight,
+    indicatorMat: exitIndicatorMat,
+  };
+
   // === VIRUS SOURCE LABORATORY (behind Heavy Main Door: x in [6, 11], z in [-11, -9]) ===
   const labWallMat = track(
     new THREE.MeshStandardMaterial({
@@ -824,6 +862,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     boxes,
     mapWalls,
     mainDoor,
+    exitDoor,
     locker,
     virusSource,
     aliens,

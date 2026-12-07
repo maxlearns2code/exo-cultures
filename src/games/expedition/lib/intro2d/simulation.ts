@@ -24,31 +24,32 @@ function createDustMotes(): DustMote[] {
   }));
 }
 
-/** Creates initial world state for Part 1 starting with orbital spaceship descent. */
-export function createInitialIntro2DState(): Intro2DState {
+/** Creates initial world state for Part 1 (orbital descent) or Part 3 (returning to ship). */
+export function createInitialIntro2DState(mode: "intro" | "return" = "intro"): Intro2DState {
+  const isReturn = mode === "return";
   return {
-    px: RAMP_START_X,
-    py: GROUND_Y - 26,
+    px: isReturn ? WORLD_WIDTH - 240 : RAMP_START_X,
+    py: isReturn ? GROUND_Y : GROUND_Y - 26,
     vx: 0,
     vy: 0,
-    grounded: false,
-    landingPhase: "descending",
+    grounded: isReturn,
+    landingPhase: isReturn ? "landed" : "descending",
     landingElapsed: 0,
     landedElapsed: 0,
-    shipOffsetX: -110,
-    shipOffsetY: -360,
-    shipTilt: -0.14,
-    thrusterPower: 0.75,
-    shakeAmount: 0.8,
-    touchdownTriggered: false,
-    hasLeftShip: false,
+    shipOffsetX: isReturn ? 0 : -110,
+    shipOffsetY: isReturn ? 0 : -360,
+    shipTilt: isReturn ? 0 : -0.14,
+    thrusterPower: isReturn ? 0 : 0.75,
+    shakeAmount: isReturn ? 0 : 0.8,
+    touchdownTriggered: isReturn,
+    hasLeftShip: isReturn,
     shipDeparting: false,
     departElapsed: 0,
-    introStepTimer: 0.75,
-    facing: 1,
+    introStepTimer: isReturn ? 0 : 0.75,
+    facing: isReturn ? -1 : 1,
     runDist: 0,
     lastStepFrame: -1,
-    cameraX: 0,
+    cameraX: isReturn ? WORLD_WIDTH - 480 : 0,
     time: 0,
     motes: createDustMotes(),
   };
@@ -119,7 +120,8 @@ export function stepIntro2D(
   dt: number,
   viewW: number,
   entered: boolean,
-  callbacks: StepCallbacks
+  callbacks: StepCallbacks,
+  isReturnMode = false
 ): Intro2DTelemetry {
   state.time += dt;
   const { shipW, buildingX, doorCenterX } = getLandmarkMetrics(assets);
@@ -281,7 +283,7 @@ export function stepIntro2D(
   }
 
   const distToDoor = Math.max(0, doorCenterX - state.px);
-  const nearDoorway = distToDoor < 78 && !state.shipDeparting;
+  const nearDoorway = !isReturnMode && distToDoor < 78 && !state.shipDeparting;
   if (nearDoorway && !entered) {
     if (distToDoor < 24 || (input.interact && Math.abs(state.vx) < 250 && distToDoor < 64 && state.px > buildingX + 60)) {
       callbacks.onEnterDoor();
@@ -309,12 +311,17 @@ export function stepIntro2D(
     if (state.shipDeparting) {
       statusLines = ["SPACESHIP LAUNCHING // LEAVING PLANET ØRGÄÆ..."];
     } else if (state.landingPhase === "landed") {
-      statusLines.push("YOU LANDED ON PLANET ØRGÄÆ.");
-      if (state.landedElapsed >= 2.0) {
-        statusLines.push("A DANGEROUS VIRUS IS SPREADING INSIDE THE MOUNTAIN.");
-      }
-      if (state.landedElapsed >= 4.2) {
-        statusLines.push("RUN EAST TO REACH THE CAVE ENTRANCE.");
+      if (isReturnMode) {
+        statusLines.push("CURE RECOVERED // VIRUS SEALED.");
+        statusLines.push("RUN WEST TO RETURN TO YOUR SPACESHIP.");
+      } else {
+        statusLines.push("YOU LANDED ON PLANET ØRGÄÆ.");
+        if (state.landedElapsed >= 2.0) {
+          statusLines.push("A DANGEROUS VIRUS IS SPREADING INSIDE THE MOUNTAIN.");
+        }
+        if (state.landedElapsed >= 4.2) {
+          statusLines.push("RUN EAST TO REACH THE CAVE ENTRANCE.");
+        }
       }
       statusBanner = statusLines[statusLines.length - 1];
     }

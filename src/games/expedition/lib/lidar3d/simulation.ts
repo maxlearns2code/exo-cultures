@@ -5,6 +5,7 @@ import { LevelBox, LidarWorld, LoseReason } from "./types";
 export interface LidarCallbacks {
   onMessage: (text: string) => void;
   onDoorLocked?: () => void;
+  onExitCave?: () => void;
   onSelectCue: () => void;
   onPowerupCue: () => void;
   onHazardCue?: () => void;
@@ -370,18 +371,22 @@ export function updateLidarSimulation(
         world.locker.openProgress = 1;
         interactProgress = 1;
         world.locker.opened = true;
-        world.cureApplied = true;
         world.locker.doorMesh.rotation.y = -1.35;
         world.locker.doorMesh.position.set(-0.38, 0.925, 0.72);
         world.locker.indicatorMat.color.setHex(0x4ade80);
         world.locker.light.color.setHex(0x4ade80);
+        world.exitDoor.indicatorMat.color.setHex(0x4ade80);
+        world.exitDoor.statusLight.intensity = 2.6;
         callbacks.onPowerupCue();
-        callbacks.onMessage("CURE ADMINISTERED! Vision cleared. Reading letter from your twin sons...");
-        world.ended = true;
-        setTimeout(() => {
-          callbacks.onFinish(true);
-        }, 900);
+        callbacks.onMessage("CURE RECOVERED! The cave is still infected — escape before 5:00 runs out!");
       }
+    }
+  } else if (world.locker.opened && !world.ended) {
+    const distToExit = Math.hypot(px - -9.5, pz - 9.85);
+    if (distToExit < 1.8) {
+      callbacks.onExitCave?.();
+    } else if (distToExit < 4.5) {
+      promptText = "CAVE EXIT AHEAD — ESCAPE TO SURFACE";
     }
   } else {
     world.mainDoor.lockProgress = 0;

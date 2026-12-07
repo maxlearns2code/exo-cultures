@@ -41,9 +41,10 @@ export interface CaveMapData {
 interface GameProps {
   onReturnToHub: () => void;
   onRestart?: () => void;
+  onExitToSurface?: () => void;
 }
 
-export function Game({ onReturnToHub, onRestart }: GameProps) {
+export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<ExpeditionAudio | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -90,6 +91,11 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
   useEffect(() => {
     safeReturnToHubRef.current = safeReturnToHub;
   }, [safeReturnToHub]);
+
+  const onExitToSurfaceRef = useRef(onExitToSurface);
+  useEffect(() => {
+    onExitToSurfaceRef.current = onExitToSurface;
+  }, [onExitToSurface]);
 
   useArcadeInput(undefined, safeReturnToHub);
 
@@ -151,6 +157,13 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
         if (document.exitPointerLock) {
           document.exitPointerLock();
         }
+      },
+      onExitCave: () => {
+        world.ended = true;
+        if (typeof document !== "undefined" && document.exitPointerLock) {
+          document.exitPointerLock();
+        }
+        onExitToSurfaceRef.current?.();
       },
       onSelectCue: () => audio.playScanner(),
       onPowerupCue: () => audio.playRecorder(),

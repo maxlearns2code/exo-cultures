@@ -75,10 +75,16 @@ export interface PaintBeamFX {
   fadeAlpha: number;
 }
 
+export interface ExitDoorState {
+  statusLight: THREE.PointLight;
+  indicatorMat: THREE.MeshBasicMaterial;
+}
+
 export interface LidarWorld {
   boxes: LevelBox[];
   mapWalls: MapWallRect[];
   mainDoor: MainDoorState;
+  exitDoor: ExitDoorState;
   locker: LockerState;
   virusSource: VirusSourceState;
   aliens: AlienPatrol[];

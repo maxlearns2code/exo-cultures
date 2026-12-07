@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
+import { GameModal } from "./GameModal";
 import { Intro2DHUD } from "./Intro2DHUD";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
 import { useMenuNavigation } from "@/hooks/useMenuNavigation";
@@ -11,12 +12,18 @@ import { createInitialIntro2DState, stepIntro2D } from "../lib/intro2d/simulatio
 import { ExpeditionAudio } from "../lib/audio";
 
 interface Intro2DGameProps {
+  mode?: "intro" | "return";
   onEnterBuilding: () => void;
   onReturnToHub: () => void;
   onRestart?: () => void;
 }
 
-export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro2DGameProps) {
+export function Intro2DGame({
+  mode = "intro",
+  onEnterBuilding,
+  onReturnToHub,
+  onRestart,
+}: Intro2DGameProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const arcadeInputsRef = useRef<ArcadeInputs | null>(null);
@@ -94,7 +101,7 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
     if (!ctx) return;
 
     const assets = loadIntro2DAssets();
-    const state = createInitialIntro2DState();
+    const state = createInitialIntro2DState(mode);
     const keys: Record<string, boolean> = {};
     const audio = new ExpeditionAudio();
     audioRef.current = audio;
@@ -160,7 +167,8 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
           onShipDeparted: () => {
             setAbandonedPlanet(true);
           },
-        }
+        },
+        mode === "return"
       );
 
       uiTick++;
@@ -234,7 +242,11 @@ export function Intro2DGame({ onEnterBuilding, onReturnToHub, onRestart }: Intro
         transitioning={transitioning}
       />
 
-      {abandonedPlanet && (
+      {abandonedPlanet && mode === "return" && (
+        <GameModal gameOver="win" onRestart={handleRestart} onReturnToHub={safeReturnToHub} />
+      )}
+
+      {abandonedPlanet && mode === "intro" && (
         <div className="absolute inset-0 z-50 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-6 text-center select-none font-mono bg-black/92">
           <div className="relative w-full max-w-md p-6 text-center overflow-hidden bg-[#050606] border-2 border-[#e9ecea]/80 shadow-[0_0_32px_rgba(233,236,234,0.18)]">
             <div className="relative z-10">
