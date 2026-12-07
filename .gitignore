@@ -37,3 +37,6 @@ dist
 # TypeScript cache
 *.tsbuildinfo
 next-env.d.ts
+
+# Local internal docs
+docs/
