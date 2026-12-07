@@ -555,7 +555,7 @@ function drawOutside(rc: RenderContext) {
       const bldH = 210;
       const bldW = bldH * (assets.building.naturalWidth / assets.building.naturalHeight);
       const bldX = tx - bldW * 0.72;
-      const bldY = 18 * TS - cam.y - bldH * 0.87;
+      const bldY = 18 * TS - cam.y - bldH * 0.9;
       const groundY = 18 * TS - cam.y - 2;
       ctx.fillStyle = "#030404";
       ctx.fillRect(tx - 4, groundY, VW - tx + 24, VH - groundY + 20);
