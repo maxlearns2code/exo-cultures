@@ -472,7 +472,23 @@ function drawOutsideVirus(
   const holeCenterX = 352 - camX;
   const upDown = 0.5 - 0.5 * Math.cos(time * 1.35);
   const virusY = fgTop + fgHeight - 12 - upDown * 58;
+
+  // Subtle crimson/amber backlight halo so every thin branch stands out cleanly
+  glow(ctx, holeCenterX, virusY + baseH * 0.45, 36, "220,75,60", 0.25 + 0.14 * upDown);
   ctx.drawImage(virus, holeCenterX - baseW / 2, virusY, baseW, baseH);
+
+  // Rising glowing viral spores drifting upward out of the hole
+  for (let i = 0; i < 12; i++) {
+    const cycle = (time * (0.16 + hash(i + 7) * 0.14) + hash(i * 3)) % 1;
+    const sx = holeCenterX + (hash(i + 20) - 0.5) * 32 + Math.sin(time * 1.6 + i) * 4;
+    const sy = fgTop + fgHeight - 18 - cycle * 74;
+    const alpha = Math.sin(cycle * Math.PI) * 0.72;
+    const r = 0.7 + hash(i + 41) * 0.9;
+    ctx.fillStyle = i % 3 === 0 ? `rgba(245,175,110,${alpha.toFixed(2)})` : `rgba(229,115,105,${alpha.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function drawOutsideGrass(rc: RenderContext, inside: number) {
