@@ -305,7 +305,7 @@ export function createSignalEngine(
       return;
     }
     if (IN.respawn) {
-      die("Signal reset");
+      die("Lost Signal reset");
       return;
     }
 

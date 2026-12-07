@@ -67,7 +67,7 @@
         "body": "Set on a rocky moon of Saturn where zero sunlight penetrates the thick frozen crust. Beings communicate and navigate by projecting colored light waves and heat energy. A father guides his twin sons to discover living warm forms that unlock a swirling portal to our collaborative world."
       }
     ],
-    "arcHeading": "The Shared Narrative Arc Across SIGNAL & EXPEDITION",
+    "arcHeading": "The Shared Narrative Arc Across LOST SIGNAL & EXPEDITION",
     "arcParagraphs": [
       [
         { "text": "Day 409 — The Distress Transmission: ", "strong": true },
@@ -84,7 +84,7 @@
       [
         { "text": "Two Playable Perspectives: ", "strong": true },
         { "text": "In " },
-        { "text": "SIGNAL", "strong": true },
+        { "text": "LOST SIGNAL", "strong": true },
         { "text": ", you retrace the twins' 6 audio recordings through the pitch-black tower, hide in alcoves, solve the lever sequence, and awaken the three nodes to step through the folded light portal where Kai and Leo are waiting. In " },
         { "text": "EXPEDITION", "strong": true },
         { "text": ", you land on Ørgäæ's surface and descend into the 3D cave with a photonic LiDAR light-painting gun to seal the virus source, recover the cure, and bring the letter home." }
@@ -113,7 +113,7 @@
         "body": "Custom Next.js 15, HTML5 Canvas 2D, and Three.js 3D WebGL experiences running at 60 FPS with LiDAR point-cloud rendering and a local Web Audio AudioBuffer engine."
       }
     ],
-    "signalTitle": "Final Version: SIGNAL (2D Monochrome LiDAR & Stealth Horror)",
+    "signalTitle": "Final Version: LOST SIGNAL (2D Monochrome LiDAR & Stealth Horror)",
     "signalParagraphs": [
       [
         { "text": "Across the Forest & Into the Tower: ", "strong": true },

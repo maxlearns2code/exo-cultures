@@ -4,9 +4,9 @@ import type { GameDefinition } from "./types";
 
 export const GAMES: GameDefinition[] = [
   {
-    id: "signal",
-    title: "SIGNAL",
-    buttonLabel: "SIGNAL",
+    id: "lost-signal",
+    title: "LOST SIGNAL",
+    buttonLabel: "LOST SIGNAL",
     subtitle: "2D LiDAR & Stealth Horror",
     theme: "monochrome",
     component: SignalGame,

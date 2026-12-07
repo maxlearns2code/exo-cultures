@@ -1,10 +1,11 @@
-# 👾 EXO-CULTURES: Unified Collaborative Alien Expedition
+# 👾 LOST SIGNAL: Unified Collaborative Alien Expedition
 
 > **Interactive Arcade Cabinet & Web Platform for Raspberry Pi 400 + 8BitDo Arcade Stick + 14" CRT TV**  
 > **Exhibition Context:** Physical gallery showcase & worldwide web platform  
 > **Team Creators:** Maxime Dewynter, Martin, Aisah, Mana  
 > **Framework:** Next.js (App Router, React 19, TypeScript, Three.js, Tailwind CSS)  
 > **GitHub Repository:** [https://github.com/maxlearns2code/exo-cultures](https://github.com/maxlearns2code/exo-cultures.git)  
+> **Live Exhibition URL:** [https://play-lost-signal.vercel.app](https://play-lost-signal.vercel.app)  
 
 ---
 
