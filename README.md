@@ -2,7 +2,7 @@
 
 > **Interactive Arcade Cabinet & Web Platform for Raspberry Pi 400 + 8BitDo Arcade Stick + 14" CRT TV**  
 > **Exhibition Context:** Earth Pavilion — Hyper Island Campus, Week 51, December 2026  
-> **Team Creators:** Maxime Dewynter, Martin, Aisah, Mana  
+> **Team Creators:** Maxime, Martin, Aisah, Mana  
 > **Framework:** Next.js 15 (App Router, React 19, TypeScript, Three.js, Tailwind CSS)  
 > **GitHub Repository:** [https://github.com/maxlearns2code/exo-cultures](https://github.com/maxlearns2code/exo-cultures.git)  
 > **Live Exhibition URL:** [https://play-lost-signal.vercel.app](https://play-lost-signal.vercel.app)  
@@ -13,9 +13,9 @@
 
 Instead of fragmenting our group pavilion into four disconnected mini-demos, our team **merged four speculative worlds into one unified rescue story**:
 
-- **Day 409 — The Transmission:** A father receives a fading radio signal from his twin sons, **Kai and Leo**, who ventured into a pulsing subterranean tower on **Planet Ørgäæ**.
-- **The Infected Dark:** An invasive viral spore cloud poisons the air beneath the surface and drives native beings to hunt any sound or scanner beam.
-- **See Only What You Scan:** Armed with a photonic LiDAR scanner, he must map the pitch-black abyss, recover his sons' recordings and the cure, and escape.
+- **Day 3 → Day 61:** Twin explorers **Kai and Leo** venture into a pulsing tower inside a breathing mycelium forest. By Day 57, the walls whisper their names—and on **Day 61**, their vital signs vanish.
+- **Day 409 — The Signal:** 348 days later, a fading transmission calls out to their father (*"...dad? please, come and get us—"*).
+- **Into the Dark:** He lands on **Planet Ørgäæ** with a photonic LiDAR scanner to trace their 6 recordings through toxic green air, tall stalkers, and folded light—uncovering whether the signal was ever truly theirs.
 
 ### Four Worlds Merged Into One Game
 
@@ -24,7 +24,7 @@ Instead of fragmenting our group pavilion into four disconnected mini-demos, our
 | **Aisah** | *Cutting Exchange* | Mycelium consciousness, viral spore clouds, chasm virus, and alien anatomy |
 | **Mana** | *NewLife // Anti-Digital Society* | Tactile, hands-on 14" CRT arcade philosophy over digital screens |
 | **Martin** | *Ørgäæ* | Real-time 220,000-point Three.js LiDAR engine, cave map, and healing flowers |
-| **Maxime Dewynter** | *Chromatic Symbiosis* | Father-and-twins rescue narrative, light-wave portal, 8BitDo engine & CRT launcher |
+| **Maxime** | *Chromatic Symbiosis* | Father-and-twins rescue narrative, light-wave portal, 8BitDo engine & CRT launcher |
 
 ---
 
@@ -74,7 +74,7 @@ pnpm build
 pnpm start
 ```
 
-### 📺 Exhibition Mode (Raspberry Pi 400 + Recalbox RGB Dual)
-- **Display Output:** Native 15kHz analog RGB via SCART to a 14" CRT TV in 4:3 framing.
-- **Physical Scenography:** Black bedrock and preserved moss podium, ribbed conduit umbilicals, cold UV monitor backlight, warm amber stick downlight, and an idle broken-glass attract flash.
+### 📺 Exhibition Setup (The Investigation Desk)
+- **Physical Scenography:** A warm wooden investigation desk under a study lamp, surrounded by an evidence wall of star charts, `MISSING` posters, `TOP SECRET` clippings, red yarn, field maps, headphones, a magnifying glass, and a `"PLAY ME"` QR card.
+- **Controls & Display:** Exhibition monitor paired with an **8BitDo Arcade Stick** and an idle broken-glass attract flash to draw in passersby.
 - **Offline Reliability:** Pre-decoded local Web Audio `AudioBuffer` SFX/ambience and procedural Three.js point clouds for zero-latency offline gallery operation.

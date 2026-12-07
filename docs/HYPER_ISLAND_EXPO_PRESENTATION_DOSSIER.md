@@ -3,7 +3,7 @@
 > **Institution:** Hyper Island Campus, Earth  
 > **Exhibition Timing:** Week 51, December 2026 (Group Deliverable: Dec 15th)  
 > **Pavilion:** Group Pavilion — 4 Neighbouring Exoplanetary Civilizations  
-> **Team Creators:** Maxime Dewynter, Aisah, Martin, Mana  
+> **Team Creators:** Maxime, Aisah, Martin, Mana  
 > **Concept Anchor:** Retro-Futuristic 14" Analog CRT Arcade Cabinet + Physical Alien Scenography  
 > **Live Deployment:** [https://hyper-exo-cultures.vercel.app/](https://hyper-exo-cultures.vercel.app/)  
 > **GitHub Repository:** [https://github.com/maxlearns2code/exo-cultures](https://github.com/maxlearns2code/exo-cultures.git)  
@@ -33,7 +33,7 @@ The official brief requires a 15-minute presentation answering three central que
 ├───────────────┬─────────────────────────────────────────────┬───────────────┤
 │    00 - 03    │ Introduction, Expo Lore & Group Pavilion    │ Whole Team    │
 │    03 - 06    │ Question 1: Concept (Unlimited Resources)   │ Aisah & Mana  │
-│    06 - 10    │ Question 2: Working Prototype (What Built)  │ Maxime Dewynter│
+│    06 - 10    │ Question 2: Working Prototype (What Built)  │ Maxime         │
 │    10 - 13    │ Question 3: Process, Tech & AI Reflection   │ Martin & Maxime│
 │    13 - 15    │ Conclusion, Team Learnings & Live Play      │ Whole Team    │
 │    15 - 20    │ Q&A Jury Defense                            │ All           │
@@ -51,7 +51,7 @@ The official brief requires a 15-minute presentation answering three central que
     1. **Aisah — *"Cutting Exchange"*:** Moss forest collective mycelium consciousness, invasive viral disruption, and communal root-cutting defense (inspiring the viral spore threat).
     2. **Mana — *"NewLife // Anti-Digital Society"*:** Speculative satire contrasting digital overload with physical, tactile presence and organic connection.
     3. **Martin — *"Ørgäæ"*:** Binary star astronomy, 4D spatial perception, and pulsing resonant flowers mapped through 3D photonic LiDAR echolocation.
-    4. **Maxime Dewynter — *"Chromatic Symbiosis"*:** Sub-ice moon ecology, light-wave communication, and the arcade hardware/software architecture uniting all four worlds.
+    4. **Maxime — *"Chromatic Symbiosis"*:** Sub-ice moon ecology, light-wave communication, and the arcade hardware/software architecture uniting all four worlds.
 
 ---
 
@@ -66,7 +66,7 @@ The official brief requires a 15-minute presentation answering three central que
 ---
 
 ### Part 3: Question 2 — What Did You Build? (Our Prototype) (4 Minutes)
-- **Speaker:** Maxime Dewynter
+- **Speaker:** Maxime
 - **Key Talking Points:**
   - **The Arcade Machine as Cultural Archive:** In retro-futuristic speculative design, the arcade cabinet acts as an extraterrestrial reconnaissance terminal uncovered by human explorers.
   - **Physical Hardware Stack:**
@@ -83,7 +83,7 @@ The official brief requires a 15-minute presentation answering three central que
 ---
 
 ### Part 4: Question 3 — Process, Technology Choices, AI Reflection & Challenges (3 Minutes)
-- **Speakers:** Martin & Maxime Dewynter
+- **Speakers:** Martin & Maxime
 - **Key Talking Points:**
   - **Why 15kHz CRT over Modern 4K OLED?**
     - CRT phosphors create authentic continuous analog color blending. Modern LCDs generate sharp grid pixels that break the illusion of an alien bio-terminal.

@@ -1,7 +1,7 @@
 # Game Design Concepts & Suggestions: Chromatic Symbiosis
 
 > **Interactive Web Game Extensions for `chromatic-symbiosis`**  
-> **Author:** Maxime Dewynter  
+> **Author:** Maxime  
 > **Target Platform:** Web / Desktop & Mobile Browsers (Embedded within Next.js)  
 > **Core Theme:** Chromocommunication, bioluminescence, familial guidance, sub-ice ocean exploration.  
 > **Exhibition Repository:** [https://github.com/maxlearns2code/exo-cultures](https://github.com/maxlearns2code/exo-cultures.git)

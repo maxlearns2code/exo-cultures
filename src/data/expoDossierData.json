@@ -7,40 +7,40 @@
     { "id": "creators", "label": "05. CREATORS" }
   ],
   "signal": {
-    "title": "Day 409 — A Distress Call from Planet Ørgäæ",
+    "title": "Day 409 — The Signal From Planet Ørgäæ",
     "subtitle": "Earth Pavilion • Intergalactic Worlds Expo • Hyper Island Week 51, 2026",
     "beats": [
       {
-        "step": "01 / THE TRANSMISSION",
-        "title": "Two Voices in the Static",
+        "step": "01 / DAY 3 → DAY 61",
+        "title": "Kai & Leo Enter the Tower",
         "segments": [
-          { "text": "A father picks up a fading radio signal from his twin sons, " },
+          { "text": "Twin explorers " },
           { "text": "Kai and Leo", "strong": true },
-          { "text": ". They ventured into a pulsing subterranean tower on " },
-          { "text": "Planet Ørgäæ", "strong": true },
-          { "text": "—and never came back." }
+          { "text": " follow a pulsing tower inside a breathing mycelium forest. By Day 57, the walls whisper their names—and on " },
+          { "text": "Day 61", "strong": true },
+          { "text": ", their vital signs go silent." }
         ]
       },
       {
-        "step": "02 / THE LANDING",
-        "title": "Into the Breathing Forest",
+        "step": "02 / DAY 409",
+        "title": "The Distress Transmission",
         "segments": [
-          { "text": "His ship touches down on a volcanic world wrapped in a living mycelium forest. An " },
-          { "text": "invasive viral spore cloud", "strong": true },
-          { "text": " poisons the air beneath the surface and drives the native beings to hunt any sound or light." }
+          { "text": "348 days later, a fading signal reaches their father: " },
+          { "text": "\"...dad? please, come and get us—\"", "strong": true },
+          { "text": " He lands on Planet Ørgäæ to follow their 6 recordings into the pitch-black abyss." }
         ]
       },
       {
-        "step": "03 / THE RESCUE",
-        "title": "See Only What You Scan",
+        "step": "03 / INTO THE DARK",
+        "title": "What Waits Beyond the Light",
         "segments": [
-          { "text": "Armed with a " },
-          { "text": "photonic LiDAR scanner", "strong": true },
-          { "text": ", he must map the pitch-black abyss, recover his sons' recordings and cure, and escape through the folded light." }
+          { "text": "In a world of " },
+          { "text": "toxic green air, tall stalkers, and folded light", "strong": true },
+          { "text": ", he maps the dark with LiDAR—only to discover whether the signal was ever truly theirs." }
         ]
       }
     ],
-    "expoNote": "Instead of four separate mini-demos, our group merged all four speculative worlds into one unified CRT arcade installation—playable on-site and at play-lost-signal.vercel.app."
+    "expoNote": "Four alien cultures merged into one mystery—playable on our CRT arcade cabinet and at play-lost-signal.vercel.app."
   },
   "worlds": {
     "title": "Four Speculative Worlds, One Story",
@@ -51,7 +51,7 @@
         "tag": "Cutting Exchange",
         "world": "Mycelium Forest & The Virus",
         "idea": "An interconnected moss forest weakened by an invasive virus, surviving through shared root cuttings.",
-        "inGame": "In-game: Viral spore clouds, the living virus rising from the chasm, and toxic cavern air."
+        "inGame": "In-game: Viral green air, the whispering tower consciousness, and the virus rising from the chasm."
       },
       {
         "creator": "MANA",
@@ -72,7 +72,7 @@
         "tag": "Chromatic Symbiosis",
         "world": "Life Beneath the Ice",
         "idea": "A father-and-twins journey across a frozen moon using colored light waves and thermal energy.",
-        "inGame": "In-game: The father's rescue arc, light-wave portal finale, and unified arcade launcher."
+        "inGame": "In-game: Kai & Leo's 6 recordings, the folded-light portal finale, and the arcade cabinet engine."
       }
     ]
   },
@@ -122,28 +122,28 @@
     }
   },
   "cabinet": {
-    "title": "The Physical Arcade Cabinet & Controls",
-    "subtitle": "Built for zero-latency 15kHz CRT exhibition play and web at play-lost-signal.vercel.app",
+    "title": "The Investigation Desk & Controls",
+    "subtitle": "An interactive father's research desk for exhibition play and web at play-lost-signal.vercel.app",
     "specs": [
       {
-        "title": "14\" Analog RGB CRT (15kHz SCART)",
-        "body": "True phosphor scanlines with zero digital latency, framed inside a dark bedrock-and-moss gallery podium."
+        "title": "The Father's Investigation Desk",
+        "body": "A warm wooden desk lit by a study lamp, scattered with field maps, a magnifying glass, notebooks, headphones, a backpack, and a \"PLAY ME\" QR card."
       },
       {
-        "title": "Raspberry Pi 400 + Recalbox RGB Dual",
-        "body": "Boots straight into offline kiosk mode powering Next.js, Canvas 2D, Three.js WebGL, and local Web Audio."
+        "title": "The Evidence Wall",
+        "body": "Covered in star charts, MISSING posters, TOP SECRET clippings, waveform printouts, and red yarn tracing the disappearance of Kai & Leo."
       },
       {
         "title": "8BitDo Arcade Stick Controls",
         "body": "Stick to move/navigate • A select/jump/scan • B use/hide/look • X/Y scan & pulse • Select + Start instant exit • LT fullscreen."
       },
       {
-        "title": "Physical Scenography",
-        "body": "Ribbed conduit umbilicals, cold UV monitor backlight vs. warm amber stick downlight, and an idle broken-glass attract flash."
+        "title": "Hardware & Audio Engine",
+        "body": "Runs Next.js, Canvas 2D, Three.js WebGL, and pre-decoded local Web Audio offline on the exhibition monitor with zero latency."
       }
     ],
     "speculativeHeading": "With Unlimited Resources...",
-    "speculativeText": "We would scale this into a zero-lux mist chamber with photonic haptic suits, kinetic blooming flower sculptures, and a 360° volumetric laser tank."
+    "speculativeText": "We would expand this room into a full zero-lux subterranean research bunker with photonic haptic suits, kinetic blooming flora, and a 360° volumetric laser tank."
   },
   "creators": {
     "title": "The Creators",
@@ -154,28 +154,32 @@
         "badge": "MYCELIUM & THREAT",
         "concept": "We used to hear the hill from here",
         "body": "Mycelium consciousness, alien skeletal anatomy, and the invasive viral spore hazard.",
-        "highlight": false
+        "highlight": false,
+        "poster": "/assets/posters/aisah.png"
       },
       {
         "name": "Mana",
         "badge": "SPECULATIVE SATIRE",
         "concept": "NewLife // Anti-Digital Society",
         "body": "Anti-digital philosophy and tactile, hands-on physical arcade cabinet direction.",
-        "highlight": false
+        "highlight": false,
+        "poster": "/assets/posters/mana.png"
       },
       {
         "name": "Martin",
         "badge": "3D ENGINE & BOTANY",
         "concept": "Ørgäæ",
         "body": "3D Three.js LiDAR raycasting engine (220,000 points), cave map, and floral resonance mechanics.",
-        "highlight": true
+        "highlight": true,
+        "poster": "/assets/posters/martin.png"
       },
       {
-        "name": "Maxime Dewynter",
+        "name": "Maxime",
         "badge": "ARCADE & NARRATIVE",
         "concept": "Chromatic Symbiosis",
         "body": "CRT cabinet architecture, 8BitDo arcade stick engine, LOST SIGNAL narrative, and unified web launcher.",
-        "highlight": true
+        "highlight": true,
+        "poster": "/assets/posters/maxime.png"
       }
     ]
   }

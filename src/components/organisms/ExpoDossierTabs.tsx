@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { ArcadeButton } from "@/components/atoms/Button";
 import dossierData from "@/data/expoDossierData.json";
 
@@ -59,6 +59,33 @@ function RichSegments({ segments }: { segments: TextSegment[] }) {
         return <React.Fragment key={idx}>{seg.text}</React.Fragment>;
       })}
     </>
+  );
+}
+
+function CreatorPoster({ src, name }: { src: string; name: string }) {
+  const [missing, setMissing] = useState(false);
+
+  if (missing) {
+    return (
+      <div className="w-full aspect-[3/4] bg-[#050606] border border-dashed border-[#e9ecea]/25 flex flex-col items-center justify-center p-3 text-center gap-1">
+        <span className="text-[10px] font-bold text-[#b9bfbc]/70 uppercase tracking-wider">
+          {name} POSTER
+        </span>
+        <span className="text-[9px] text-[#5f6664] break-all">{src}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full aspect-[3/4] bg-[#050606] border border-[#e9ecea]/25 overflow-hidden">
+      <img
+        src={src}
+        alt={`${name} concept poster`}
+        draggable={false}
+        onError={() => setMissing(true)}
+        className="w-full h-full object-cover"
+      />
+    </div>
   );
 }
 
@@ -197,30 +224,22 @@ export function DossierTabContent({
         <div className="space-y-4">
           <SectionHeader title={CREATORS_DATA.title} subtitle={CREATORS_DATA.subtitle} />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs">
             {CREATORS_DATA.members.map((member) => (
               <div
                 key={member.name}
-                className={`p-3 bg-[#0a0c0c] ${
+                className={`p-2.5 bg-[#0a0c0c] flex flex-col gap-2 ${
                   member.highlight ? "border-2 border-[#e9ecea]/70" : "border border-[#e9ecea]/35"
                 }`}
               >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-bold text-[#e9ecea] uppercase">{member.name}</span>
-                  <span
-                    className={`px-1.5 py-0.5 text-[9px] font-bold ${
-                      member.highlight
-                        ? "bg-[#e9ecea] text-[#050606]"
-                        : "bg-[#151818] text-[#d4d8d6] border border-[#e9ecea]/40"
-                    }`}
-                  >
-                    {member.badge}
-                  </span>
+                <span className="font-bold text-[#e9ecea] uppercase text-[11px] truncate">{member.name}</span>
+                <CreatorPoster src={member.poster} name={member.name} />
+                <div>
+                  <p className="text-[#b9bfbc]/75 mb-1 text-[10px]">
+                    <strong className="text-white">{member.concept}</strong>
+                  </p>
+                  <p className="text-[#d4d8d6]/85 text-[10px] leading-snug">{member.body}</p>
                 </div>
-                <p className="text-[#b9bfbc]/75 mb-1">
-                  Concept: <strong className="text-white">{member.concept}</strong>
-                </p>
-                <p className="text-[#d4d8d6]/85 text-[11px]">{member.body}</p>
               </div>
             ))}
           </div>
