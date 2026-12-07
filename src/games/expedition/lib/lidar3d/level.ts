@@ -145,7 +145,12 @@ function createInfectedAlienMesh(
     alerted: false,
     alertTimer: 0,
     attackCooldown: 0,
+    hp: 100,
+    maxHp: 100,
+    alive: true,
+    hitFlash: 0,
     mesh,
+    spriteMat,
     eyeLight,
   };
 }

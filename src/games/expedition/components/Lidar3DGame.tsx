@@ -10,6 +10,7 @@ import { readNormalizedGamepad } from "@/utils/gamepad";
 import { buildLidarWorld } from "../lib/lidar3d/level";
 import {
   animateLidarWorld,
+  damageAliensInBeam,
   emitLidarScan,
   LidarCallbacks,
   resolvePlayerCollision,
@@ -484,6 +485,7 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
 
       if (frameMode === "wide") {
         emitLidarScan(world, camera, Math.ceil(1200 * dt), 0.06, 0.12, muzzleWorldPos);
+        damageAliensInBeam(world, camera, dt, callbacks);
       }
 
       if (frameMode !== lastUiMode) {
@@ -504,7 +506,9 @@ export function Game({ onReturnToHub, onRestart }: GameProps) {
           lockerX: world.locker.x,
           lockerZ: world.locker.z,
           lockerOpened: world.locker.opened,
-          aliens: world.aliens.map((a) => ({ x: a.x, z: a.z, alerted: a.alerted })),
+          aliens: world.aliens
+            .filter((a) => a.alive)
+            .map((a) => ({ x: a.x, z: a.z, alerted: a.alerted })),
         });
       }
 

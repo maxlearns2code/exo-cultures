@@ -50,7 +50,12 @@ export interface AlienPatrol {
   alerted: boolean;
   alertTimer: number;
   attackCooldown: number;
+  hp: number;
+  maxHp: number;
+  alive: boolean;
+  hitFlash: number;
   mesh: THREE.Group;
+  spriteMat: THREE.SpriteMaterial;
   eyeLight: THREE.PointLight;
 }
 

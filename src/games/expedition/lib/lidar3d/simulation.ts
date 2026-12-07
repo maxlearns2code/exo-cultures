@@ -159,6 +159,59 @@ function addWhitePaintPoint(world: LidarWorld, t: number, b: LevelBox, ax: numbe
   return [px, py, pz];
 }
 
+/** Damages any infected alien caught inside the player's photonic LiDAR beam. */
+export function damageAliensInBeam(
+  world: LidarWorld,
+  camera: THREE.PerspectiveCamera,
+  dt: number,
+  callbacks: LidarCallbacks
+) {
+  camera.updateMatrixWorld();
+  const m = camera.matrixWorld.elements;
+  const ox = m[12];
+  const oy = m[13];
+  const oz = m[14];
+  const dx = -m[8];
+  const dy = -m[9];
+  const dz = -m[10];
+  const dLen = Math.hypot(dx, dy, dz) || 1;
+  const fx = dx / dLen;
+  const fy = dy / dLen;
+  const fz = dz / dLen;
+
+  for (let i = 0; i < world.aliens.length; i++) {
+    const alien = world.aliens[i];
+    if (!alien.alive) continue;
+
+    const tx = alien.x - ox;
+    const ty = 0.85 - oy;
+    const tz = alien.z - oz;
+    const proj = tx * fx + ty * fy + tz * fz;
+    if (proj <= 0.4 || proj > 14) continue;
+
+    const px = ox + fx * proj;
+    const py = oy + fy * proj;
+    const pz = oz + fz * proj;
+    const perpDist = Math.hypot(alien.x - px, 0.85 - py, alien.z - pz);
+    if (perpDist > 1.05) continue;
+    if (!hasLineOfSight(world.boxes, ox, oz, alien.x, alien.z)) continue;
+
+    alien.hp = Math.max(0, alien.hp - 58 * dt);
+    alien.hitFlash = 0.14;
+    alien.alerted = true;
+    alien.alertTimer = 1.5;
+
+    if (alien.hp <= 0) {
+      alien.alive = false;
+      // Keep mesh/eyeLight in the scene graph (intensity=0) to avoid Three.js PointLight shader recompilation stall
+      alien.spriteMat.visible = false;
+      alien.eyeLight.intensity = 0;
+      callbacks.onPowerupCue?.();
+      callbacks.onMessage("INFECTED ALIEN ELIMINATED!");
+    }
+  }
+}
+
 /** Sprays glowing white dots from the light-painting gun onto cave walls and floor. */
 export function emitLidarScan(
   world: LidarWorld,
@@ -342,6 +395,11 @@ export function updateLidarSimulation(
   let alertedCount = 0;
   for (let i = 0; i < world.aliens.length; i++) {
     const alien = world.aliens[i];
+    if (!alien.alive) continue;
+    if (alien.hitFlash > 0) {
+      alien.hitFlash = Math.max(0, alien.hitFlash - dt);
+    }
+    alien.spriteMat.color.setHex(alien.hitFlash > 0 ? 0xf43f5e : 0xe2e8f0);
     if (alien.attackCooldown > 0) alien.attackCooldown = Math.max(0, alien.attackCooldown - dt);
 
     const dxP = px - alien.x;
@@ -466,6 +524,7 @@ export function animateLidarWorld(world: LidarWorld, dt = 0.016) {
   // Subtle Alien bobbing
   for (let i = 0; i < world.aliens.length; i++) {
     const a = world.aliens[i];
+    if (!a.alive) continue;
     a.mesh.position.y = Math.abs(Math.sin(t * (a.alerted ? 9 : 4.5) + a.id)) * 0.08;
   }
 
