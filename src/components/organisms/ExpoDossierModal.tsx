@@ -22,7 +22,7 @@ export function ExpoDossierModal({
   onClose,
   onLaunchGame,
 }: ExpoDossierModalProps) {
-  const [activeTab, setActiveTab] = useState<DossierTab>("vision");
+  const [activeTab, setActiveTab] = useState<DossierTab>("signal");
   const [focusZone, setFocusZone] = useState<DossierFocusZone>("tabs");
   const [headerIndex, setHeaderIndex] = useState<number>(0);
 
@@ -83,7 +83,7 @@ export function ExpoDossierModal({
         ArcadeAudio.playButtonPress();
         setFocusZone("tabs");
       } else if (zone === "tabs") {
-        if (tab === "prototype" && launch) {
+        if (tab === "chapters" && launch) {
           ArcadeAudio.playButtonPress();
           setFocusZone("prototype-cta");
         } else if (contentRef.current) {

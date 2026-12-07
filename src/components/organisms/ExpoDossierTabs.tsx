@@ -2,7 +2,7 @@ import React from "react";
 import { ArcadeButton } from "@/components/atoms/Button";
 import dossierData from "@/data/expoDossierData.json";
 
-export type DossierTab = "vision" | "story" | "prototype" | "tech" | "team";
+export type DossierTab = "signal" | "worlds" | "chapters" | "cabinet" | "creators";
 export type DossierFocusZone = "header" | "tabs" | "prototype-cta";
 
 export const DOSSIER_TAB_ITEMS = dossierData.tabs as { id: DossierTab; label: string }[];
@@ -15,11 +15,11 @@ interface TextSegment {
 }
 
 const {
-  vision: VISION_DATA,
-  story: STORY_DATA,
-  prototype: PROTOTYPE_DATA,
-  tech: TECH_DATA,
-  team: TEAM_DATA,
+  signal: SIGNAL_DATA,
+  worlds: WORLDS_DATA,
+  chapters: CHAPTERS_DATA,
+  cabinet: CABINET_DATA,
+  creators: CREATORS_DATA,
 } = dossierData;
 
 interface DossierTabContentProps {
@@ -70,162 +70,135 @@ export function DossierTabContent({
 }: DossierTabContentProps) {
   return (
     <>
-      {activeTab === "vision" && (
+      {activeTab === "signal" && (
         <div className="space-y-4">
-          <SectionHeader title={VISION_DATA.title} subtitle={VISION_DATA.subtitle} />
-
-          <div className="p-4 bg-[#0a0c0c] border border-[#e9ecea]/25">
-            <h4 className="text-xs font-bold text-[#e9ecea] uppercase mb-2">{VISION_DATA.briefingHeading}</h4>
-            <p className="italic text-[#d4d8d6]/85 text-xs">{VISION_DATA.briefingQuote}</p>
-          </div>
-
-          <div className="space-y-2">
-            <h4 className="font-bold text-[#e9ecea] uppercase text-xs">{VISION_DATA.strategyHeading}</h4>
-            {VISION_DATA.strategyParagraphs.map((segs, idx) => (
-              <p key={idx}>
-                <RichSegments segments={segs} />
-              </p>
-            ))}
-          </div>
-
-          <div className="border-t border-[#e9ecea]/20 pt-4 space-y-3">
-            <div className="border-l-2 border-[#e9ecea] pl-2">
-              <h4 className="text-xs font-bold text-[#e9ecea] uppercase">{VISION_DATA.speculativeHeading}</h4>
-              <p className="text-[11px] text-[#b9bfbc]/75">{VISION_DATA.speculativeSubtitle}</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {VISION_DATA.speculativeCards.map((card) => (
-                <div key={card.title} className="p-3 bg-[#0a0c0c] border border-[#e9ecea]/25 space-y-1">
-                  <h5 className="font-bold text-[#e9ecea] text-xs uppercase">{card.title}</h5>
-                  <p className="text-xs text-[#d4d8d6]/85">{card.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {activeTab === "story" && (
-        <div className="space-y-4">
-          <SectionHeader title={STORY_DATA.title} subtitle={STORY_DATA.subtitle} />
-
-          <div className="space-y-3 bg-[#0a0c0c] p-4 border border-[#e9ecea]/25 text-xs">
-            <div className="font-bold text-[#e9ecea] uppercase border-b border-[#e9ecea]/20 pb-1">
-              {STORY_DATA.mergedHeading}
-            </div>
-            {STORY_DATA.mergedConcepts.map((item) => (
-              <p key={item.lead} className="text-[#d4d8d6]/85">
-                <strong className="text-white">{item.lead}</strong> {item.body}
-              </p>
-            ))}
-          </div>
-
-          <div className="space-y-3 bg-[#0a0c0c] p-4 border-2 border-[#e9ecea]/50 text-xs">
-            <div className="font-bold text-[#e9ecea] uppercase border-b border-[#e9ecea]/20 pb-1">
-              {STORY_DATA.arcHeading}
-            </div>
-            {STORY_DATA.arcParagraphs.map((segs, idx) => (
-              <p key={idx} className="text-[#d4d8d6]/85">
-                <RichSegments segments={segs} />
-              </p>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {activeTab === "prototype" && (
-        <div className="space-y-4">
-          <SectionHeader title={PROTOTYPE_DATA.title} subtitle={PROTOTYPE_DATA.subtitle} />
+          <SectionHeader title={SIGNAL_DATA.title} subtitle={SIGNAL_DATA.subtitle} />
 
           <div className="space-y-3">
-            <p>
-              <RichSegments segments={PROTOTYPE_DATA.intro} />
-            </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-              {PROTOTYPE_DATA.pillars.map((pillar) => (
-                <div key={pillar.title} className="p-3 bg-[#0a0c0c] border border-[#e9ecea]/25">
-                  <div className="font-bold text-[#e9ecea] mb-1 uppercase">{pillar.title}</div>
-                  <p className="text-[#d4d8d6]/80">{pillar.body}</p>
+            {SIGNAL_DATA.beats.map((beat) => (
+              <div key={beat.step} className="p-3.5 bg-[#0a0c0c] border border-[#e9ecea]/25 space-y-1">
+                <div className="text-[10px] font-bold text-[#b9bfbc]/75 tracking-widest uppercase">
+                  {beat.step}
                 </div>
-              ))}
-            </div>
-
-            <div className="p-4 bg-[#0a0c0c] border-2 border-[#e9ecea]/60 space-y-2">
-              <h4 className="font-bold text-[#e9ecea] text-xs uppercase">{PROTOTYPE_DATA.signalTitle}</h4>
-              {PROTOTYPE_DATA.signalParagraphs.map((segs, idx) => (
-                <p key={idx} className="text-xs text-[#d4d8d6]/85">
-                  <RichSegments segments={segs} />
+                <h4 className="font-bold text-[#e9ecea] text-xs uppercase">{beat.title}</h4>
+                <p className="text-xs text-[#d4d8d6]/90">
+                  <RichSegments segments={beat.segments} />
                 </p>
-              ))}
-            </div>
-
-            <div className="p-4 bg-[#0a0c0c] border border-[#e9ecea]/35 space-y-2">
-              <h4 className="font-bold text-[#e9ecea] text-xs uppercase">{PROTOTYPE_DATA.expeditionTitle}</h4>
-              {PROTOTYPE_DATA.expeditionParagraphs.map((segs, idx) => (
-                <p key={idx} className="text-xs text-[#d4d8d6]/85">
-                  <RichSegments segments={segs} />
-                </p>
-              ))}
-              {onLaunchGame && (
-                <div ref={ctaRef} className="mt-2">
-                  <ArcadeButton
-                    variant="mono-primary"
-                    size="lg"
-                    onClick={() => onLaunchGame("expedition")}
-                    className={`w-full py-3 text-[10px] sm:text-xs ${
-                      focusZone === "prototype-cta"
-                        ? "ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#0a0c0c]"
-                        : ""
-                    }`}
-                  >
-                    {PROTOTYPE_DATA.expeditionCta}
-                  </ArcadeButton>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {activeTab === "tech" && (
-        <div className="space-y-4">
-          <SectionHeader title={TECH_DATA.title} subtitle={TECH_DATA.subtitle} />
-
-          <div className="space-y-3">
-            {TECH_DATA.rationale.map((item) => (
-              <div key={item.title} className="p-3 bg-[#0a0c0c] border-l-2 border-[#e9ecea]">
-                <div className="font-bold text-[#e9ecea] text-xs uppercase mb-1">{item.title}</div>
-                <p className="text-xs text-[#d4d8d6]/85">{item.body}</p>
               </div>
             ))}
           </div>
 
-          <div className="border-t border-[#e9ecea]/20 pt-4 space-y-3">
-            <div className="border-l-2 border-[#e9ecea] pl-2">
-              <h4 className="text-xs font-bold text-[#e9ecea] uppercase">{TECH_DATA.scenographyHeading}</h4>
-              <p className="text-[11px] text-[#b9bfbc]/75">{TECH_DATA.scenographySubtitle}</p>
-            </div>
+          <p className="text-[11px] text-[#b9bfbc]/80 border-t border-[#e9ecea]/20 pt-3 italic">
+            {SIGNAL_DATA.expoNote}
+          </p>
+        </div>
+      )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-              {TECH_DATA.scenographyCards.map((card) => (
-                <div key={card.title} className="p-3 bg-[#0a0c0c] border border-[#e9ecea]/25">
-                  <div className="font-bold text-[#e9ecea] mb-1 uppercase">{card.title}</div>
-                  <p className="text-[#d4d8d6]/80">{card.body}</p>
+      {activeTab === "worlds" && (
+        <div className="space-y-4">
+          <SectionHeader title={WORLDS_DATA.title} subtitle={WORLDS_DATA.subtitle} />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            {WORLDS_DATA.cards.map((card) => (
+              <div key={card.creator} className="p-3.5 bg-[#0a0c0c] border border-[#e9ecea]/30 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-[#e9ecea] uppercase">{card.creator}</span>
+                  <span className="px-1.5 py-0.5 bg-[#151818] text-[#b9bfbc] border border-[#e9ecea]/30 text-[9px] font-bold">
+                    {card.tag}
+                  </span>
                 </div>
-              ))}
-            </div>
+                <div className="font-bold text-white text-xs">{card.world}</div>
+                <p className="text-[#d4d8d6]/85 text-[11px]">{card.idea}</p>
+                <p className="text-[#e9ecea]/90 text-[11px] border-t border-[#e9ecea]/15 pt-1.5">
+                  {card.inGame}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      {activeTab === "team" && (
+      {activeTab === "chapters" && (
         <div className="space-y-4">
-          <SectionHeader title={TEAM_DATA.title} subtitle={TEAM_DATA.subtitle} />
+          <SectionHeader title={CHAPTERS_DATA.title} subtitle={CHAPTERS_DATA.subtitle} />
+
+          <div className="p-4 bg-[#0a0c0c] border-2 border-[#e9ecea]/60 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="font-bold text-[#e9ecea] text-xs uppercase">{CHAPTERS_DATA.lostSignal.title}</h4>
+              <span className="px-1.5 py-0.5 bg-[#e9ecea] text-[#050606] text-[9px] font-bold shrink-0">
+                {CHAPTERS_DATA.lostSignal.badge}
+              </span>
+            </div>
+            {CHAPTERS_DATA.lostSignal.points.map((segs, idx) => (
+              <p key={idx} className="text-xs text-[#d4d8d6]/85">
+                <RichSegments segments={segs} />
+              </p>
+            ))}
+          </div>
+
+          <div className="p-4 bg-[#0a0c0c] border border-[#e9ecea]/35 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="font-bold text-[#e9ecea] text-xs uppercase">{CHAPTERS_DATA.expedition.title}</h4>
+              <span className="px-1.5 py-0.5 bg-[#151818] text-[#d4d8d6] border border-[#e9ecea]/40 text-[9px] font-bold shrink-0">
+                {CHAPTERS_DATA.expedition.badge}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+              {CHAPTERS_DATA.expedition.stages.map((st) => (
+                <div key={st.label} className="p-2.5 bg-[#050606] border border-[#e9ecea]/20 space-y-1">
+                  <div className="font-bold text-[#e9ecea] text-[10px] uppercase">{st.label}</div>
+                  <p className="text-[11px] text-[#d4d8d6]/80">{st.text}</p>
+                </div>
+              ))}
+            </div>
+
+            {onLaunchGame && (
+              <div ref={ctaRef} className="pt-1">
+                <ArcadeButton
+                  variant="mono-primary"
+                  size="lg"
+                  onClick={() => onLaunchGame("expedition")}
+                  className={`w-full py-3 text-[10px] sm:text-xs ${
+                    focusZone === "prototype-cta"
+                      ? "ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#0a0c0c]"
+                      : ""
+                  }`}
+                >
+                  {CHAPTERS_DATA.expedition.cta}
+                </ArcadeButton>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === "cabinet" && (
+        <div className="space-y-4">
+          <SectionHeader title={CABINET_DATA.title} subtitle={CABINET_DATA.subtitle} />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            {TEAM_DATA.members.map((member) => (
+            {CABINET_DATA.specs.map((spec) => (
+              <div key={spec.title} className="p-3 bg-[#0a0c0c] border-l-2 border-[#e9ecea] space-y-1">
+                <div className="font-bold text-[#e9ecea] uppercase">{spec.title}</div>
+                <p className="text-[11px] text-[#d4d8d6]/85">{spec.body}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="p-3.5 bg-[#0a0c0c] border border-[#e9ecea]/25 space-y-1">
+            <div className="font-bold text-[#e9ecea] text-xs uppercase">{CABINET_DATA.speculativeHeading}</div>
+            <p className="text-xs text-[#d4d8d6]/80">{CABINET_DATA.speculativeText}</p>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "creators" && (
+        <div className="space-y-4">
+          <SectionHeader title={CREATORS_DATA.title} subtitle={CREATORS_DATA.subtitle} />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            {CREATORS_DATA.members.map((member) => (
               <div
                 key={member.name}
                 className={`p-3 bg-[#0a0c0c] ${
