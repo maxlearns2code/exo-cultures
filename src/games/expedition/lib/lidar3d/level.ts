@@ -639,6 +639,10 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     createInfectedAlienMesh(2, 1.0, -1.2, [[-0.5, -1.2], [1.5, -1.2], [1.5, 4.0]], 1.5, alienTex, track),
     createInfectedAlienMesh(3, 4.5, 7.5, [[1.5, 7.5], [6.5, 7.5], [6.5, 9.2], [1.5, 9.2]], 1.65, alienTex, track),
     createInfectedAlienMesh(4, 4.0, -6.5, [[4.0, -7.5], [4.0, -4.0]], 1.5, alienTex, track),
+    createInfectedAlienMesh(5, -10.0, 3.0, [[-10.0, 2.5], [-10.0, 5.5]], 1.45, alienTex, track),
+    createInfectedAlienMesh(6, -3.0, -6.5, [[-3.0, -7.5], [-3.0, -3.5]], 1.6, alienTex, track),
+    createInfectedAlienMesh(7, -5.5, 7.8, [[-6.5, 7.8], [-2.5, 7.8]], 1.5, alienTex, track),
+    createInfectedAlienMesh(8, 8.5, 7.8, [[8.5, 7.8], [5.0, 7.8]], 1.65, alienTex, track),
   ];
   aliens.forEach((a) => scene.add(a.mesh));
 
