@@ -428,7 +428,6 @@ export function updateLidarSimulation(
     if (visualDetect) {
       if (!alien.alerted) {
         callbacks.onHazardCue?.();
-        callbacks.onMessage("INFECTED ALIEN SPOTTED YOU! Break line of sight and hide in the dark!");
       }
       alien.alerted = true;
       alien.alertTimer = 3.5;
@@ -441,7 +440,6 @@ export function updateLidarSimulation(
       if (alien.state === "patrol") alien.state = "investigate";
       if (!alien.alerted) {
         callbacks.onHazardCue?.();
-        callbacks.onMessage("INFECTED ALIEN HEARD YOUR FOOTSTEPS!");
       }
       alien.alerted = true;
       alien.alertTimer = 3.0;
