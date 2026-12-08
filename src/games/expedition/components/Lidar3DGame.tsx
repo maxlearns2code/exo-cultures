@@ -55,7 +55,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
   const [loseReason, setLoseReason] = useState<LoseReason>("virus");
   const [suitFilter, setSuitFilter] = useState<number>(100);
   const [suitHealth, setSuitHealth] = useState<number>(100);
-  const [visorBlood, setVisorBlood] = useState<number>(0);
   const [remainingSec, setRemainingSec] = useState<number>(300);
   const [blurPx, setBlurPx] = useState<number>(0);
   const [energy, setEnergy] = useState<number>(100);
@@ -170,7 +169,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       onSelectCue: () => audio.playScanner(),
       onPowerupCue: () => audio.playRecorder(),
       onHazardCue: () => audio.playHazard(),
-      onBloodHitCue: () => audio.playBloodHit(),
       onPromptText: setPromptText,
       onInteractProgress: (progress) => {
         latestInteractProgress = progress;
@@ -188,7 +186,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
           setEnergy(t.energy);
         }
         setSuitHealth(t.suitHealth);
-        setVisorBlood((prev) => (Math.abs(prev - t.visorBlood) > 0.03 || t.visorBlood === 0 ? t.visorBlood : prev));
         setIsHiddenInDark(t.isHiddenInDark);
         setDoorLocked(t.doorLocked);
         setCureApplied(t.cureApplied);
@@ -623,7 +620,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
         interactProgress={interactProgress}
         suitFilter={suitFilter}
         suitHealth={suitHealth}
-        visorBlood={visorBlood}
         remainingSec={remainingSec}
         energy={energy}
         isHiddenInDark={isHiddenInDark}

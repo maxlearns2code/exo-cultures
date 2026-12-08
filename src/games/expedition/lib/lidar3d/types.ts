@@ -4,22 +4,6 @@ export type LoseReason = "virus" | "alien";
 
 export type AlienAIState = "patrol" | "investigate" | "chase" | "stunned" | "dead";
 
-export interface BloodFXState {
-  geo: THREE.BufferGeometry;
-  pos: Float32Array;
-  vel: Float32Array;
-  life: Float32Array;
-  maxParticles: number;
-  headIdx: number;
-  mat: THREE.PointsMaterial;
-}
-
-export interface BloodRegion {
-  x: number;
-  z: number;
-  radius: number;
-}
-
 export interface LevelBox {
   min: number[];
   max: number[];
@@ -121,9 +105,6 @@ export interface LidarWorld {
   pointMat: THREE.ShaderMaterial;
   ambientSporeMat: THREE.ShaderMaterial;
   beamFX: PaintBeamFX;
-  bloodFX: BloodFXState;
-  bloodRegions: BloodRegion[];
-  spawnBloodPool: (x: number, z: number, scale?: number) => void;
   lightMapTex: THREE.DataTexture;
   lightMapData: Uint8Array;
   lightMapFloat: Float32Array;
@@ -133,7 +114,6 @@ export interface LidarWorld {
   totalCount: number;
   energy: number;
   suitHealth: number;
-  visorBlood: number;
   cameraFlinch: number;
   flashlightFlicker: number;
   nearestMonsterDist: number;

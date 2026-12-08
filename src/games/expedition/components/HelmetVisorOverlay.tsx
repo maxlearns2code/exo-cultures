@@ -9,7 +9,6 @@ export interface HelmetVisorOverlayProps {
   interactProgress: number;
   suitFilter: number;
   suitHealth: number;
-  visorBlood: number;
   remainingSec: number;
   energy: number;
   isHiddenInDark: boolean;
@@ -24,7 +23,6 @@ export function HelmetVisorOverlay({
   interactProgress,
   suitFilter,
   suitHealth,
-  visorBlood,
   remainingSec,
   energy,
   isHiddenInDark,
@@ -81,18 +79,6 @@ export function HelmetVisorOverlay({
           background: `radial-gradient(ellipse 68% 62% at 50% 50%, rgba(163, 230, 53, ${0.02 + toxicity * 0.04}) 0%, rgba(132, 204, 22, ${0.03 + toxicity * 0.05}) 45%, rgba(190, 18, 60, ${hazardAlpha}) 88%, rgba(88, 12, 36, ${hazardAlpha * 1.45}) 100%)`,
         }}
       />
-
-      {/* Visor Blood Splatter Overlay (triggered when struck by a monster) */}
-      {visorBlood > 0.01 && (
-        <div
-          className="absolute inset-0 pointer-events-none transition-opacity duration-150"
-          style={{
-            opacity: Math.min(1, visorBlood),
-            background:
-              "radial-gradient(circle at 22% 28%, rgba(185, 28, 28, 0.72) 0%, rgba(127, 29, 29, 0.45) 14%, transparent 32%), radial-gradient(circle at 78% 64%, rgba(153, 27, 27, 0.68) 0%, rgba(127, 29, 29, 0.38) 18%, transparent 38%), radial-gradient(ellipse 75% 70% at 50% 50%, transparent 52%, rgba(127, 29, 29, 0.55) 100%)",
-          }}
-        />
-      )}
 
       {/* Progressive Visor Glass Cracks when suitHealth drops */}
       {suitHealth < 75 && (

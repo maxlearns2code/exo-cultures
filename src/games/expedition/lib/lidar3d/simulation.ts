@@ -9,13 +9,11 @@ export interface LidarCallbacks {
   onSelectCue: () => void;
   onPowerupCue: () => void;
   onHazardCue?: () => void;
-  onBloodHitCue?: () => void;
   onPromptText?: (text: string | null) => void;
   onInteractProgress?: (progress: number) => void;
   onTelemetry?: (data: {
     suitFilter: number;
     suitHealth: number;
-    visorBlood: number;
     remainingSec: number;
     blurPx: number;
     energy: number;
@@ -125,25 +123,6 @@ function paintLightMap(
   world.lightMapDirty = true;
 }
 
-function spawnBloodBurst(world: LidarWorld, x: number, y: number, z: number, count: number) {
-  const fx = world.bloodFX;
-  for (let k = 0; k < count; k++) {
-    const idx = fx.headIdx;
-    const i3 = idx * 3;
-    fx.pos[i3] = x + (Math.random() - 0.5) * 0.25;
-    fx.pos[i3 + 1] = y + (Math.random() - 0.5) * 0.25;
-    fx.pos[i3 + 2] = z + (Math.random() - 0.5) * 0.25;
-    const angle = Math.random() * Math.PI * 2;
-    const spd = 0.8 + Math.random() * 2.4;
-    fx.vel[i3] = Math.cos(angle) * spd;
-    fx.vel[i3 + 1] = 0.8 + Math.random() * 2.1;
-    fx.vel[i3 + 2] = Math.sin(angle) * spd;
-    fx.life[idx] = 0.65 + Math.random() * 0.75;
-    fx.headIdx = (idx + 1) % fx.maxParticles;
-  }
-  fx.geo.attributes.position.needsUpdate = true;
-}
-
 function addWhitePaintPoint(world: LidarWorld, t: number, b: LevelBox, ax: number): [number, number, number] {
   const i = world.headIdx * 3;
   const ptT = Math.max(0.05, t - 0.012);
@@ -159,25 +138,7 @@ function addWhitePaintPoint(world: LidarWorld, t: number, b: LevelBox, ax: numbe
   const normalShade = ax === 1 ? 1.0 : 0.86;
   const w = depthFade * normalShade;
 
-  let inBlood = false;
-  if (py < 1.8) {
-    for (let r = 0; r < world.bloodRegions.length; r++) {
-      const reg = world.bloodRegions[r];
-      const dx = px - reg.x;
-      const dz = pz - reg.z;
-      if (dx * dx + dz * dz <= reg.radius * reg.radius) {
-        inBlood = true;
-        break;
-      }
-    }
-  }
-
-  if (inBlood) {
-    // Crimson LiDAR dots reveal blood pools, trails, and fallen explorers in pitch darkness
-    world.col[i] = 0.92 * w;
-    world.col[i + 1] = 0.12 * w;
-    world.col[i + 2] = 0.16 * w;
-  } else if (b.t === 4) {
+  if (b.t === 4) {
     // Main Door frame highlight
     world.col[i] = 1.0 * w;
     world.col[i + 1] = 0.85 * w;
@@ -245,9 +206,6 @@ export function damageAliensInBeam(
       alien.stunTimer = 0.22;
       alien.state = "stunned";
     }
-    if (Math.random() < dt * 22) {
-      spawnBloodBurst(world, alien.x, 0.85, alien.z, 3);
-    }
 
     if (alien.hp <= 0) {
       alien.alive = false;
@@ -255,8 +213,6 @@ export function damageAliensInBeam(
       // Keep mesh/eyeLight in the scene graph (intensity=0) to avoid Three.js PointLight shader recompilation stall
       alien.spriteMat.visible = false;
       alien.eyeLight.intensity = 0;
-      spawnBloodBurst(world, alien.x, 0.85, alien.z, 26);
-      world.spawnBloodPool(alien.x, alien.z, 1.55);
       callbacks.onMessage("INFECTED ALIEN ELIMINATED!");
       callbacks.onPowerupCue?.();
     }
@@ -380,8 +336,7 @@ export function updateLidarSimulation(
   isSprinting: boolean,
   callbacks: LidarCallbacks
 ) {
-  // Decay visor blood and camera flinch
-  world.visorBlood = Math.max(0, world.visorBlood - dt * 0.22);
+  // Decay camera flinch
   world.cameraFlinch = Math.max(0, world.cameraFlinch - dt * 3.8);
 
   // Stealth: Hidden in the dark when not spraying light and not sprinting
@@ -553,10 +508,7 @@ export function updateLidarSimulation(
       alien.attackCooldown = 2.6;
       world.suitHealth = Math.max(0, world.suitHealth - alien.damage);
       world.energy = Math.max(0, world.energy - 25);
-      world.visorBlood = 1.0;
       world.cameraFlinch = 1.0;
-      spawnBloodBurst(world, px, 1.2, pz, 12);
-      callbacks.onBloodHitCue?.();
       callbacks.onHazardCue?.();
       if (world.suitHealth <= 0 && !world.ended) {
         world.ended = true;
@@ -591,7 +543,6 @@ export function updateLidarSimulation(
   callbacks.onTelemetry?.({
     suitFilter: Math.max(0, Math.round(world.suitFilter)),
     suitHealth: Math.max(0, Math.round(world.suitHealth)),
-    visorBlood: world.visorBlood,
     remainingSec,
     blurPx,
     energy: Math.round(world.energy),
@@ -647,33 +598,6 @@ export function animateLidarWorld(world: LidarWorld, dt = 0.016) {
     if (world.beamFX.fadeAlpha <= 0.001) {
       world.beamFX.lineGeo.setDrawRange(0, 0);
     }
-  }
-
-  // Update 3D Blood Particles
-  const bfx = world.bloodFX;
-  let bloodUpdated = false;
-  for (let i = 0; i < bfx.maxParticles; i++) {
-    if (bfx.life[i] > 0) {
-      bfx.life[i] -= dt;
-      const i3 = i * 3;
-      if (bfx.life[i] <= 0) {
-        bfx.pos[i3 + 1] = -999;
-      } else {
-        bfx.vel[i3 + 1] -= 9.2 * dt;
-        bfx.pos[i3] += bfx.vel[i3] * dt;
-        bfx.pos[i3 + 1] = Math.max(0.03, bfx.pos[i3 + 1] + bfx.vel[i3 + 1] * dt);
-        bfx.pos[i3 + 2] += bfx.vel[i3 + 2] * dt;
-        if (bfx.pos[i3 + 1] <= 0.035) {
-          bfx.vel[i3] *= 0.6;
-          bfx.vel[i3 + 1] = 0;
-          bfx.vel[i3 + 2] *= 0.6;
-        }
-      }
-      bloodUpdated = true;
-    }
-  }
-  if (bloodUpdated) {
-    bfx.geo.attributes.position.needsUpdate = true;
   }
 
   world.pointMat.uniforms.uNow.value = world.now;
