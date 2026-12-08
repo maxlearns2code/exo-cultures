@@ -70,7 +70,7 @@ export function Intro2DHUD({
           {(statusLines.length > 0 ? statusLines : [statusBanner]).map((line) => (
             <div
               key={line}
-              className="animate-slow-text text-[10px] md:text-xs font-bold tracking-wider text-[#e9ecea] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]"
+              className="animate-slow-text arcade-text text-[9px] md:text-[11px] leading-relaxed tracking-wider text-[#e9ecea] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]"
             >
               {line}
             </div>
