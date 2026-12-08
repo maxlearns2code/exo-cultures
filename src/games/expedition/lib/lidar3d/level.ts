@@ -1,11 +1,14 @@
 import * as THREE from "three";
 import {
   AlienPatrol,
+  BloodFXState,
+  BloodRegion,
   LevelBox,
   LidarWorld,
   LockerState,
   MainDoorState,
   MapWallRect,
+  MonsterKind,
   VirusSourceState,
 } from "./types";
 
@@ -136,14 +139,26 @@ function createInfectedAlienMesh(
 
   return {
     id,
+    kind: "alien",
+    state: "patrol",
     x,
     z,
     yaw: 0,
     waypoints,
     wpIndex: 1 % waypoints.length,
     speed,
+    chaseSpeed: speed * 1.45,
+    sightRange: 7.5,
+    hearingRange: 5.5,
+    damage: 20,
     alerted: false,
     alertTimer: 0,
+    investigateX: x,
+    investigateZ: z,
+    stunTimer: 0,
+    lungeCooldown: 0,
+    screamCooldown: 0,
+    revealed: true,
     attackCooldown: 0,
     hp: 100,
     maxHp: 100,
@@ -217,6 +232,19 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   sporeTex.magFilter = THREE.NearestFilter;
   sporeTex.minFilter = THREE.NearestFilter;
   sporeTex.generateMipmaps = false;
+
+  const loadSpriteTex = (path: string) => {
+    const tex = track(loader.load(path));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    return tex;
+  };
+  const bloodPoolTex = loadSpriteTex("/assets/expedition/lidar3d/blood-pool.png");
+  const bloodWallTex = loadSpriteTex("/assets/expedition/lidar3d/blood-splatter-wall.png");
+  const bloodTrailTex = loadSpriteTex("/assets/expedition/lidar3d/blood-trail.png");
+  const corpseTex = loadSpriteTex("/assets/expedition/lidar3d/corpse-explorer.png");
 
   const wallMat = track(
     new THREE.MeshStandardMaterial({
@@ -858,6 +886,113 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   beamLines.frustumCulled = false;
   scene.add(beamLines);
 
+  // === HORROR BLOOD & CORPSE DECALS (lit dynamically by lightMapTex & flashlight) ===
+  const bloodRegions: BloodRegion[] = [];
+  const makeDecalMat = (tex: THREE.Texture) =>
+    track(
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        lightMap: lightMapTex,
+        lightMapIntensity: 2.8,
+        transparent: true,
+        alphaTest: 0.2,
+        roughness: 0.35,
+        metalness: 0.08,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        side: THREE.DoubleSide,
+      })
+    );
+
+  const bloodPoolMat = makeDecalMat(bloodPoolTex);
+  const bloodWallMat = makeDecalMat(bloodWallTex);
+  const bloodTrailMat = makeDecalMat(bloodTrailTex);
+  const corpseMat = makeDecalMat(corpseTex);
+
+  const spawnBloodPool = (x: number, z: number, scale = 1.45) => {
+    const geo = track(new THREE.PlaneGeometry(scale, scale));
+    const mesh = new THREE.Mesh(geo, bloodPoolMat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.rotation.z = (x * 1.7 + z * 2.3) % (Math.PI * 2);
+    mesh.position.set(x, 0.015, z);
+    assignWorldLightMapUV(mesh);
+    mesh.renderOrder = 2;
+    scene.add(mesh);
+    bloodRegions.push({ x, z, radius: scale * 0.55 });
+  };
+
+  const addFloorDecal = (x: number, z: number, size: number, rotY: number, mat: THREE.MeshStandardMaterial, registerBlood = true) => {
+    const geo = track(new THREE.PlaneGeometry(size, size));
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.rotation.z = rotY;
+    mesh.position.set(x, 0.018, z);
+    assignWorldLightMapUV(mesh);
+    mesh.renderOrder = 2;
+    scene.add(mesh);
+    if (registerBlood) bloodRegions.push({ x, z, radius: size * 0.55 });
+  };
+
+  const addWallSplatter = (x: number, y: number, z: number, rotY: number, size = 1.35) => {
+    const geo = track(new THREE.PlaneGeometry(size, size));
+    const mesh = new THREE.Mesh(geo, bloodWallMat);
+    mesh.position.set(x, y, z);
+    mesh.rotation.y = rotY;
+    assignWorldLightMapUV(mesh);
+    mesh.renderOrder = 2;
+    scene.add(mesh);
+    bloodRegions.push({ x, z, radius: 0.75 });
+  };
+
+  // Placed along walkable corridors & alcoves for environmental horror storytelling
+  spawnBloodPool(-8.8, 7.2, 1.35);
+  addFloorDecal(-8.5, 5.2, 1.6, 0.15, bloodTrailMat);
+  addWallSplatter(-10.95, 1.35, 4.5, Math.PI / 2, 1.45);
+  addFloorDecal(-5.2, -1.2, 1.8, 0.4, corpseMat);
+  addFloorDecal(-4.2, -1.5, 1.5, 1.2, bloodTrailMat);
+  addWallSplatter(-2.05, 1.4, -0.5, -Math.PI / 2, 1.5);
+  addFloorDecal(1.2, 1.2, 1.75, -0.5, corpseMat);
+  spawnBloodPool(1.4, 2.5, 1.4);
+  addFloorDecal(4.2, -7.2, 1.85, 0.9, corpseMat);
+  addWallSplatter(6.95, 1.35, -7.5, -Math.PI / 2, 1.5);
+  spawnBloodPool(7.2, -8.8, 1.6);
+
+  // === DYNAMIC 3D BLOOD PARTICLE BURST POOL ===
+  const maxBloodParticles = 240;
+  const bPos = new Float32Array(maxBloodParticles * 3);
+  const bVel = new Float32Array(maxBloodParticles * 3);
+  const bLife = new Float32Array(maxBloodParticles).fill(0);
+  const bMaxLife = new Float32Array(maxBloodParticles).fill(1);
+  for (let i = 0; i < maxBloodParticles; i++) bPos[i * 3 + 1] = -999;
+
+  const bloodGeo = track(new THREE.BufferGeometry());
+  bloodGeo.setAttribute("position", new THREE.BufferAttribute(bPos, 3).setUsage(THREE.DynamicDrawUsage));
+  const bloodMat = track(
+    new THREE.PointsMaterial({
+      color: 0xdc2626,
+      size: 0.11,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+    })
+  );
+  const bloodPoints = new THREE.Points(bloodGeo, bloodMat);
+  bloodPoints.frustumCulled = false;
+  bloodPoints.renderOrder = 3;
+  scene.add(bloodPoints);
+
+  const bloodFX: BloodFXState = {
+    geo: bloodGeo,
+    pos: bPos,
+    vel: bVel,
+    life: bLife,
+    maxLife: bMaxLife,
+    maxParticles: maxBloodParticles,
+    headIdx: 0,
+    mat: bloodMat,
+  };
+
   return {
     boxes,
     mapWalls,
@@ -880,6 +1015,9 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
       maxBeams,
       fadeAlpha: 0,
     },
+    bloodFX,
+    bloodRegions,
+    spawnBloodPool,
     lightMapTex,
     lightMapData,
     lightMapFloat,
@@ -889,6 +1027,11 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     totalCount: 0,
     energy: 100,
     suitHealth: 100,
+    visorBlood: 0,
+    cameraFlinch: 0,
+    screamBlur: 0,
+    flashlightFlicker: 1,
+    nearestMonsterDist: 99,
     isHiddenInDark: true,
     isSprinting: false,
     cureApplied: false,

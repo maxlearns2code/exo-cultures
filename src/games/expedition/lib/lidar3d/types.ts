@@ -1,6 +1,26 @@
 import * as THREE from "three";
 
-export type LoseReason = "virus" | "alien";
+export type LoseReason = "virus" | "alien" | "crawler" | "screamer" | "lurker" | "brute";
+
+export type MonsterKind = "alien" | "crawler" | "screamer" | "lurker" | "brute";
+export type MonsterAIState = "patrol" | "investigate" | "chase" | "lunge" | "stunned" | "dead";
+
+export interface BloodFXState {
+  geo: THREE.BufferGeometry;
+  pos: Float32Array;
+  vel: Float32Array;
+  life: Float32Array;
+  maxLife: Float32Array;
+  maxParticles: number;
+  headIdx: number;
+  mat: THREE.PointsMaterial;
+}
+
+export interface BloodRegion {
+  x: number;
+  z: number;
+  radius: number;
+}
 
 export interface LevelBox {
   min: number[];
@@ -41,14 +61,26 @@ export interface VirusSourceState {
 
 export interface AlienPatrol {
   id: number;
+  kind: MonsterKind;
+  state: MonsterAIState;
   x: number;
   z: number;
   yaw: number;
   waypoints: Array<[number, number]>;
   wpIndex: number;
   speed: number;
+  chaseSpeed: number;
+  sightRange: number;
+  hearingRange: number;
+  damage: number;
   alerted: boolean;
   alertTimer: number;
+  investigateX: number;
+  investigateZ: number;
+  stunTimer: number;
+  lungeCooldown: number;
+  screamCooldown: number;
+  revealed: boolean;
   attackCooldown: number;
   hp: number;
   maxHp: number;
@@ -95,6 +127,9 @@ export interface LidarWorld {
   pointMat: THREE.ShaderMaterial;
   ambientSporeMat: THREE.ShaderMaterial;
   beamFX: PaintBeamFX;
+  bloodFX: BloodFXState;
+  bloodRegions: BloodRegion[];
+  spawnBloodPool: (x: number, z: number, scale?: number) => void;
   lightMapTex: THREE.DataTexture;
   lightMapData: Uint8Array;
   lightMapFloat: Float32Array;
@@ -104,6 +139,11 @@ export interface LidarWorld {
   totalCount: number;
   energy: number;
   suitHealth: number;
+  visorBlood: number;
+  cameraFlinch: number;
+  screamBlur: number;
+  flashlightFlicker: number;
+  nearestMonsterDist: number;
   isHiddenInDark: boolean;
   isSprinting: boolean;
   cureApplied: boolean;
