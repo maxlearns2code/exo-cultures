@@ -213,7 +213,6 @@ export function damageAliensInBeam(
       // Keep mesh/eyeLight in the scene graph (intensity=0) to avoid Three.js PointLight shader recompilation stall
       alien.spriteMat.visible = false;
       alien.eyeLight.intensity = 0;
-      callbacks.onMessage("INFECTED ALIEN ELIMINATED!");
       callbacks.onPowerupCue?.();
     }
   }
