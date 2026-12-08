@@ -54,7 +54,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
   const [gameOver, setGameOver] = useState<"win" | "lose" | null>(null);
   const [loseReason, setLoseReason] = useState<LoseReason>("virus");
   const [suitFilter, setSuitFilter] = useState<number>(100);
-  const [suitHealth, setSuitHealth] = useState<number>(100);
   const [remainingSec, setRemainingSec] = useState<number>(300);
   const [blurPx, setBlurPx] = useState<number>(0);
   const [energy, setEnergy] = useState<number>(100);
@@ -185,7 +184,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
           lastUiEnergy = t.energy;
           setEnergy(t.energy);
         }
-        setSuitHealth(t.suitHealth);
         setIsHiddenInDark(t.isHiddenInDark);
         setDoorLocked(t.doorLocked);
         setCureApplied(t.cureApplied);
@@ -619,7 +617,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
         isMapOpen={isMapOpen}
         interactProgress={interactProgress}
         suitFilter={suitFilter}
-        suitHealth={suitHealth}
         remainingSec={remainingSec}
         energy={energy}
         isHiddenInDark={isHiddenInDark}
