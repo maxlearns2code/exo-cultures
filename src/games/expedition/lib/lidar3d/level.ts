@@ -577,9 +577,9 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     light: virusLight,
   };
 
-  // === SURVIVAL LOCKER AT NW CORNER BEFORE MAIN DOOR (x = 3.45, z = -7.62, facing South) ===
+  // === SURVIVAL LOCKER AT TOP-LEFT OF MAP (x = -8.45, z = -9.62, facing South) ===
   const lockerGroup = new THREE.Group();
-  lockerGroup.position.set(3.45, 0, -7.62);
+  lockerGroup.position.set(-8.45, 0, -9.62);
   const lockerBodyMat = track(
     new THREE.MeshStandardMaterial({
       color: 0x1e293b,
@@ -614,16 +614,16 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
 
   // Add collision box for locker
   boxes.push({
-    min: [3.05, 0, -7.95],
-    max: [3.85, 1.85, -7.25],
+    min: [-8.85, 0, -9.95],
+    max: [-8.05, 1.85, -9.25],
     t: 5,
     hits: 0,
     collide: true,
   });
 
   const locker: LockerState = {
-    x: 3.45,
-    z: -7.62,
+    x: -8.45,
+    z: -9.62,
     opened: false,
     openProgress: 0,
     mesh: lockerGroup,
