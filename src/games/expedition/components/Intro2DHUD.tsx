@@ -49,12 +49,12 @@ export function Intro2DHUD({
         </div>
 
         <div className="flex items-center gap-3 sm:pr-44">
-          <div className="flex flex-col items-end gap-1 min-w-[130px] md:min-w-[180px]">
-            <div className="flex items-center justify-between w-full text-[9px] font-bold">
+          <div className="flex flex-col items-end gap-1.5 min-w-[150px] md:min-w-[210px]">
+            <div className="flex items-center justify-between w-full arcade-text text-[8px] font-bold">
               <span className="text-[#b9bfbc]">CAVE ENTRANCE:</span>
               <span className="text-[#e9ecea]">{distanceMeters}m</span>
             </div>
-            <div className="w-full h-2 rounded border overflow-hidden border-[#e9ecea]/40 bg-[#050606]">
+            <div className="w-full h-2.5 rounded-none border overflow-hidden border-[#e9ecea]/50 bg-[#050606]">
               <div
                 className="h-full transition-all duration-150 bg-gradient-to-r from-[#7c8280] via-[#b9bfbc] to-[#e9ecea] shadow-[0_0_10px_rgba(233,236,234,0.35)]"
                 style={{ width: `${signalStrength}%` }}
