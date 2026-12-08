@@ -438,17 +438,8 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
         );
       }
 
-      // Running Energy Management
+      // Energy only decreases when struck by a monster (no regeneration or sprint drain)
       const actuallySprinting = wantsSprint && isMovingInput && world.energy > 2 && !world.ended;
-      if (actuallySprinting) {
-        world.energy = Math.max(0, world.energy - 28 * dt);
-        if (world.energy <= 1) {
-          exhaustedCooldown = 1.6;
-        }
-      } else {
-        const regenRate = isMovingInput ? 11 : 20;
-        world.energy = Math.min(100, world.energy + regenRate * dt);
-      }
 
       camera.position.set(px, 1.6, pz);
       camera.rotation.set(pitch, yaw, 0);
