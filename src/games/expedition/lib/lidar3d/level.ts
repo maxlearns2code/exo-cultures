@@ -106,51 +106,66 @@ function assignWorldLightMapUV(mesh: THREE.Mesh) {
   geo.setAttribute("uv1", new THREE.BufferAttribute(uv1, 2));
 }
 
+interface MonsterConfig {
+  kind: MonsterKind;
+  tex: THREE.Texture;
+  scaleX: number;
+  scaleY: number;
+  posY: number;
+  eyeColor: number;
+  eyeIntensity: number;
+  speed: number;
+  chaseSpeed: number;
+  sightRange: number;
+  hearingRange: number;
+  damage: number;
+  hp: number;
+  revealed: boolean;
+}
+
 function createInfectedAlienMesh(
   id: number,
   x: number,
   z: number,
   waypoints: Array<[number, number]>,
-  speed: number,
-  alienTex: THREE.Texture,
+  cfg: MonsterConfig,
   track: <T extends { dispose: () => void }>(item: T) => T
 ): AlienPatrol {
   const mesh = new THREE.Group();
   mesh.position.set(x, 0, z);
 
-  // Pixel-art alien sprite restored from /assets/lidar3d/alien-creature.png
   const spriteMat = track(
     new THREE.SpriteMaterial({
-      map: alienTex,
+      map: cfg.tex,
       transparent: true,
-      alphaTest: 0.25,
+      alphaTest: cfg.revealed ? 0.25 : 0.08,
+      opacity: cfg.revealed ? 1.0 : 0.14,
       color: 0xe2e8f0,
     })
   );
   const sprite = new THREE.Sprite(spriteMat);
-  sprite.scale.set(1.95, 1.4, 1);
-  sprite.position.set(0, 0.72, 0);
+  sprite.scale.set(cfg.scaleX, cfg.scaleY, 1);
+  sprite.position.set(0, cfg.posY, 0);
   mesh.add(sprite);
 
-  // Bioluminescent blue glow visible in the pitch-black cave
-  const eyeLight = new THREE.PointLight(0x38bdf8, 1.5, 6.0, 1.7);
-  eyeLight.position.set(0, 1.25, 0);
+  const eyeLight = new THREE.PointLight(cfg.eyeColor, cfg.revealed ? cfg.eyeIntensity : 0, 6.0, 1.7);
+  eyeLight.position.set(0, cfg.posY + 0.35, 0);
   mesh.add(eyeLight);
 
   return {
     id,
-    kind: "alien",
+    kind: cfg.kind,
     state: "patrol",
     x,
     z,
     yaw: 0,
     waypoints,
     wpIndex: 1 % waypoints.length,
-    speed,
-    chaseSpeed: speed * 1.45,
-    sightRange: 7.5,
-    hearingRange: 5.5,
-    damage: 20,
+    speed: cfg.speed,
+    chaseSpeed: cfg.chaseSpeed,
+    sightRange: cfg.sightRange,
+    hearingRange: cfg.hearingRange,
+    damage: cfg.damage,
     alerted: false,
     alertTimer: 0,
     investigateX: x,
@@ -158,10 +173,10 @@ function createInfectedAlienMesh(
     stunTimer: 0,
     lungeCooldown: 0,
     screamCooldown: 0,
-    revealed: true,
+    revealed: cfg.revealed,
     attackCooldown: 0,
-    hp: 100,
-    maxHp: 100,
+    hp: cfg.hp,
+    maxHp: cfg.hp,
     alive: true,
     hitFlash: 0,
     mesh,
@@ -245,6 +260,10 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   const bloodWallTex = loadSpriteTex("/assets/expedition/lidar3d/blood-splatter-wall.png");
   const bloodTrailTex = loadSpriteTex("/assets/expedition/lidar3d/blood-trail.png");
   const corpseTex = loadSpriteTex("/assets/expedition/lidar3d/corpse-explorer.png");
+  const crawlerTex = loadSpriteTex("/assets/expedition/lidar3d/monster-crawler.png");
+  const screamerTex = loadSpriteTex("/assets/expedition/lidar3d/monster-screamer.png");
+  const lurkerTex = loadSpriteTex("/assets/expedition/lidar3d/monster-lurker.png");
+  const bruteTex = loadSpriteTex("/assets/expedition/lidar3d/monster-brute.png");
 
   const wallMat = track(
     new THREE.MeshStandardMaterial({
@@ -660,8 +679,9 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     indicatorMat: lockerIndicatorMat,
   };
 
-  // === PATROLLING INFECTED ALIENS (matching the 4 monster zones on the cave map) ===
+  // === HORROR MONSTER ROSTER (Crawler, Screamer, Lurker, Brute, Infected Alien) ===
   const aliens: AlienPatrol[] = [
+    // 0: Infected Crawler patrolling upper loop
     createInfectedAlienMesh(
       0,
       -8.0,
@@ -670,10 +690,25 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
         [-8.0, -9.0],
         [-3.0, -9.0],
       ],
-      1.6,
-      alienTex,
+      {
+        kind: "crawler",
+        tex: crawlerTex,
+        scaleX: 1.5,
+        scaleY: 1.05,
+        posY: 0.52,
+        eyeColor: 0xf43f5e,
+        eyeIntensity: 1.2,
+        speed: 1.85,
+        chaseSpeed: 3.1,
+        sightRange: 8.5,
+        hearingRange: 5.5,
+        damage: 25,
+        hp: 75,
+        revealed: true,
+      },
       track
     ),
+    // 1: Blind Screamer stalking the central-left chamber
     createInfectedAlienMesh(
       1,
       -5.5,
@@ -684,10 +719,25 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
         [-2.5, 1.0],
         [-6.5, 1.0],
       ],
-      1.55,
-      alienTex,
+      {
+        kind: "screamer",
+        tex: screamerTex,
+        scaleX: 1.35,
+        scaleY: 2.05,
+        posY: 1.02,
+        eyeColor: 0x94a3b8,
+        eyeIntensity: 0.2,
+        speed: 1.25,
+        chaseSpeed: 2.55,
+        sightRange: 2.0,
+        hearingRange: 8.5,
+        damage: 20,
+        hp: 90,
+        revealed: true,
+      },
       track
     ),
+    // 2: Wall Lurker ambushing near the mid-corridor blood corpse
     createInfectedAlienMesh(
       2,
       1.0,
@@ -697,10 +747,25 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
         [1.5, -1.2],
         [1.5, 4.0],
       ],
-      1.5,
-      alienTex,
+      {
+        kind: "lurker",
+        tex: lurkerTex,
+        scaleX: 1.65,
+        scaleY: 1.45,
+        posY: 0.78,
+        eyeColor: 0xc084fc,
+        eyeIntensity: 1.5,
+        speed: 0.65,
+        chaseSpeed: 3.45,
+        sightRange: 6.0,
+        hearingRange: 4.0,
+        damage: 30,
+        hp: 80,
+        revealed: false,
+      },
       track
     ),
+    // 3: Infected Alien patrolling the bottom-right chamber
     createInfectedAlienMesh(
       3,
       4.5,
@@ -711,10 +776,25 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
         [6.5, 9.2],
         [1.5, 9.2],
       ],
-      1.65,
-      alienTex,
+      {
+        kind: "alien",
+        tex: alienTex,
+        scaleX: 1.95,
+        scaleY: 1.4,
+        posY: 0.72,
+        eyeColor: 0x38bdf8,
+        eyeIntensity: 1.5,
+        speed: 1.6,
+        chaseSpeed: 2.4,
+        sightRange: 7.0,
+        hearingRange: 5.0,
+        damage: 20,
+        hp: 100,
+        revealed: true,
+      },
       track
     ),
+    // 4: Spore Brute guarding the approach to the Locker & Main Door
     createInfectedAlienMesh(
       4,
       4.0,
@@ -723,8 +803,22 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
         [4.0, -7.5],
         [4.0, -4.0],
       ],
-      1.5,
-      alienTex,
+      {
+        kind: "brute",
+        tex: bruteTex,
+        scaleX: 2.2,
+        scaleY: 2.15,
+        posY: 1.05,
+        eyeColor: 0x84cc16,
+        eyeIntensity: 1.6,
+        speed: 1.05,
+        chaseSpeed: 1.85,
+        sightRange: 6.5,
+        hearingRange: 6.0,
+        damage: 35,
+        hp: 185,
+        revealed: true,
+      },
       track
     ),
   ];
