@@ -9,6 +9,7 @@ export interface ExplorerViewmodelState {
   mode: PaintMode;
   aspect: number;
   bloomProgress: number; // 0..1 when blooming a flower
+  flicker?: number;
   time: number;
   dt: number;
 }
@@ -515,7 +516,7 @@ export function createExplorerViewmodel(camera: THREE.PerspectiveCamera): Explor
       muzzleLight.intensity = 0.35 + activeGlow * (s.mode === "focus" ? 2.4 : 1.5);
       muzzleLight.distance = 3.5 + activeGlow * 4.5;
       visorLight.intensity = 0.62 + activeGlow * 0.45;
-      flashlight.intensity = 3.6 + activeGlow * (s.mode === "focus" ? 4.2 : 2.2);
+      flashlight.intensity = (3.6 + activeGlow * (s.mode === "focus" ? 4.2 : 2.2)) * (s.flicker ?? 1);
       flashlight.target.position.set(
         bobX * 1.4 - smoothYaw * 0.8,
         -0.05 - bobY * 1.2 + smoothPitch * 0.8,

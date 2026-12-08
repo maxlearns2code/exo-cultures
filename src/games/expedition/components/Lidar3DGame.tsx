@@ -170,6 +170,8 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       onSelectCue: () => audio.playScanner(),
       onPowerupCue: () => audio.playRecorder(),
       onHazardCue: () => audio.playHazard(),
+      onScreamCue: () => audio.playScream(),
+      onBloodHitCue: () => audio.playBloodHit(),
       onPromptText: setPromptText,
       onInteractProgress: (progress) => {
         latestInteractProgress = progress;
@@ -493,9 +495,22 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
         mode: frameMode,
         aspect: width / Math.max(1, height),
         bloomProgress: latestInteractProgress,
+        flicker: world.flashlightFlicker,
         time: ts / 1000,
         dt,
       });
+
+      // First-person horror camera flinch & subtle head-bob
+      const bobOffset = moveSpeed > 0.2 ? Math.sin(ts * 0.011) * Math.min(0.045, moveSpeed * 0.008) : 0;
+      const flinchKick = world.cameraFlinch > 0 ? Math.sin(ts * 0.075) * world.cameraFlinch * 0.08 : 0;
+      camera.position.y = 1.62 + bobOffset + flinchKick * 0.4;
+      camera.rotation.z = flinchKick;
+
+      if (!world.ended && (world.suitHealth < 55 || world.nearestMonsterDist < 4.5)) {
+        const healthUrgency = Math.max(0, (55 - world.suitHealth) / 55);
+        const proxUrgency = Math.max(0, (4.5 - world.nearestMonsterDist) / 4.5);
+        audio.playHeartbeat(Math.max(healthUrgency, proxUrgency));
+      }
 
       camera.updateMatrixWorld(true);
       viewmodel.muzzleAnchor.getWorldPosition(muzzleWorldPos);

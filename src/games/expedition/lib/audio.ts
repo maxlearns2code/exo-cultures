@@ -211,4 +211,69 @@ export class ExpeditionAudio {
   playButton(): void {
     this.playBuffer("buttonPress", 0.45);
   }
+
+  private lastHeartbeat = 0;
+
+  playBloodHit(): void {
+    if (!this.ac || !this.master || !this.live()) return;
+    const t = this.ac.currentTime;
+    // Low visceral thud
+    const osc = this.ac.createOscillator();
+    const g = this.ac.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(115, t);
+    osc.frequency.exponentialRampToValueAtTime(34, t + 0.18);
+    g.gain.setValueAtTime(0.42, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    osc.connect(g);
+    g.connect(this.master);
+    osc.start(t);
+    osc.stop(t + 0.21);
+
+    // Wet splatter burst
+    const len = Math.floor(this.ac.sampleRate * 0.14);
+    const buf = this.ac.createBuffer(1, len, this.ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+    const src = this.ac.createBufferSource();
+    src.buffer = buf;
+    const filter = this.ac.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 680;
+    filter.Q.value = 1.4;
+    const ng = this.ac.createGain();
+    ng.gain.setValueAtTime(0.32, t);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    src.connect(filter);
+    filter.connect(ng);
+    ng.connect(this.master);
+    src.start(t);
+  }
+
+  playHeartbeat(urgency: number): void {
+    if (!this.ac || !this.master || !this.live()) return;
+    const now = performance.now();
+    const intervalMs = Math.max(420, 1050 - urgency * 560);
+    if (now - this.lastHeartbeat < intervalMs) return;
+    this.lastHeartbeat = now;
+
+    const vol = Math.min(0.45, 0.14 + urgency * 0.3);
+    const beat = (delay: number, freq: number, gainVal: number) => {
+      if (!this.ac || !this.master) return;
+      const t = this.ac.currentTime + delay;
+      const osc = this.ac.createOscillator();
+      const g = this.ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(28, t + 0.11);
+      g.gain.setValueAtTime(gainVal, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(t);
+      osc.stop(t + 0.13);
+    };
+    beat(0, 62, vol);
+    beat(0.14, 52, vol * 0.72);
+  }
 }
