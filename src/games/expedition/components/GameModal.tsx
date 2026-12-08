@@ -103,27 +103,7 @@ export function GameModal({
             </>
           ) : (
             <h2 className="text-sm md:text-base font-bold mb-6 uppercase tracking-wider leading-loose arcade-text text-[#fda4af] flex flex-col gap-1">
-              {loseReason === "crawler" ? (
-                <>
-                  <span>TORN APART BY AN INFECTED CRAWLER.</span>
-                  <span>KEEP YOUR LIGHT OFF WHEN IT HUNTS.</span>
-                </>
-              ) : loseReason === "screamer" ? (
-                <>
-                  <span>HUNTED DOWN BY A BLIND SCREAMER.</span>
-                  <span>STOP SPRINTING NEAR THE DARKNESS.</span>
-                </>
-              ) : loseReason === "lurker" ? (
-                <>
-                  <span>AMBUSHED BY A WALL LURKER.</span>
-                  <span>WATCH THE BLOOD TRAILS ABOVE YOU.</span>
-                </>
-              ) : loseReason === "brute" ? (
-                <>
-                  <span>CRUSHED BY A SPORE BRUTE.</span>
-                  <span>KEEP YOUR DISTANCE AND MELT IT WITH LIDAR.</span>
-                </>
-              ) : loseReason === "alien" ? (
+              {loseReason === "alien" ? (
                 <>
                   <span>KILLED.</span>
                   <span>MAYBE DON&apos;T HUG THE INFECTED ALIENS.</span>

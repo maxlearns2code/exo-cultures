@@ -1,8 +1,8 @@
 import * as THREE from "three";
 
-export type LoseReason = "virus" | "alien" | "crawler" | "screamer" | "lurker" | "brute";
+export type LoseReason = "virus" | "alien";
 
-export type MonsterKind = "alien" | "crawler" | "screamer" | "lurker" | "brute";
+export type MonsterKind = "alien";
 export type MonsterAIState = "patrol" | "investigate" | "chase" | "lunge" | "stunned" | "dead";
 
 export interface BloodFXState {

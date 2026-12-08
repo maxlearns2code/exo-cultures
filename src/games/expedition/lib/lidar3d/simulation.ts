@@ -246,13 +246,8 @@ export function damageAliensInBeam(
     alien.hitFlash = 0.14;
     alien.alerted = true;
     alien.alertTimer = 2.0;
-    if (!alien.revealed) {
-      alien.revealed = true;
-      alien.spriteMat.opacity = 1.0;
-      alien.state = "chase";
-    }
-    if (alien.kind === "crawler" && alien.stunTimer <= 0) {
-      alien.stunTimer = 0.26;
+    if (alien.stunTimer <= 0) {
+      alien.stunTimer = 0.22;
       alien.state = "stunned";
     }
     if (Math.random() < dt * 22) {
@@ -266,15 +261,8 @@ export function damageAliensInBeam(
       alien.spriteMat.visible = false;
       alien.eyeLight.intensity = 0;
       spawnBloodBurst(world, alien.x, 0.85, alien.z, 26);
-      const isBrute = alien.kind === "brute";
-      world.spawnBloodPool(alien.x, alien.z, isBrute ? 2.2 : 1.55);
-      if (isBrute && Math.hypot(alien.x - ox, alien.z - oz) < 3.6 && !world.cureApplied) {
-        world.suitFilter = Math.max(0, world.suitFilter - 8);
-        callbacks.onHazardCue?.();
-        callbacks.onMessage("SPORE BRUTE RUPTURED! Toxic cloud damaged your filter!");
-      } else {
-        callbacks.onMessage("INFECTED ENTITY ELIMINATED!");
-      }
+      world.spawnBloodPool(alien.x, alien.z, 1.55);
+      callbacks.onMessage("INFECTED ALIEN ELIMINATED!");
       callbacks.onPowerupCue?.();
     }
   }
@@ -491,62 +479,23 @@ export function updateLidarSimulation(
     const visualDetect = los && ((!world.isHiddenInDark && distToPlayer < alien.sightRange) || distToPlayer < 1.85);
     const acousticDetect = makingNoise && distToPlayer < alien.hearingRange;
 
-    // Wall Lurker ambush reveal
-    if (alien.kind === "lurker" && !alien.revealed) {
-      if ((los && !world.isHiddenInDark && distToPlayer < 6.0) || distToPlayer < 2.3) {
-        alien.revealed = true;
-        alien.spriteMat.opacity = 1.0;
-        alien.lungeCooldown = 1.1;
-        alien.state = "chase";
-        alien.alerted = true;
-        alien.alertTimer = 4.5;
-        callbacks.onHazardCue?.();
-        callbacks.onMessage("WALL LURKER AMBUSH! It spotted your light!");
-      }
-    } else if (visualDetect) {
+    if (visualDetect) {
       if (!alien.alerted) {
         callbacks.onHazardCue?.();
-        const label =
-          alien.kind === "crawler"
-            ? "INFECTED CRAWLER"
-            : alien.kind === "screamer"
-            ? "BLIND SCREAMER"
-            : alien.kind === "lurker"
-            ? "WALL LURKER"
-            : alien.kind === "brute"
-            ? "SPORE BRUTE"
-            : "INFECTED ALIEN";
-        callbacks.onMessage(`${label} SPOTTED YOU! Break line of sight and hide in the dark!`);
+        callbacks.onMessage("INFECTED ALIEN SPOTTED YOU! Break line of sight and hide in the dark!");
       }
       alien.alerted = true;
       alien.alertTimer = 3.5;
       alien.investigateX = px;
       alien.investigateZ = pz;
       if (alien.stunTimer <= 0) alien.state = "chase";
-
-      // Blind Screamer shriek alerts nearby monsters & blurs vision
-      if (alien.kind === "screamer" && alien.screamCooldown <= 0) {
-        alien.screamCooldown = 8.0;
-        world.screamBlur = 1.0;
-        callbacks.onScreamCue?.();
-        callbacks.onMessage("BLIND SCREAMER SHRIEKED! Nearby horrors heard you!");
-        for (let j = 0; j < world.aliens.length; j++) {
-          const other = world.aliens[j];
-          if (other.alive && other.id !== alien.id && Math.hypot(other.x - alien.x, other.z - alien.z) < 11.5) {
-            other.investigateX = px;
-            other.investigateZ = pz;
-            if (other.state === "patrol") other.state = "investigate";
-            other.alertTimer = Math.max(other.alertTimer, 3.0);
-          }
-        }
-      }
     } else if (acousticDetect) {
       alien.investigateX = px;
       alien.investigateZ = pz;
       if (alien.state === "patrol") alien.state = "investigate";
-      if (!alien.alerted && alien.kind === "screamer") {
+      if (!alien.alerted) {
         callbacks.onHazardCue?.();
-        callbacks.onMessage("BLIND SCREAMER HEARD YOUR FOOTSTEPS!");
+        callbacks.onMessage("INFECTED ALIEN HEARD YOUR FOOTSTEPS!");
       }
       alien.alerted = true;
       alien.alertTimer = 3.0;
@@ -572,7 +521,7 @@ export function updateLidarSimulation(
       if (alien.state === "chase") {
         targetX = px;
         targetZ = pz;
-        moveSpeed = alien.kind === "lurker" && alien.lungeCooldown > 0 ? alien.chaseSpeed * 1.3 : alien.chaseSpeed;
+        moveSpeed = alien.chaseSpeed;
       } else if (alien.state === "investigate") {
         targetX = alien.investigateX;
         targetZ = alien.investigateZ;
@@ -605,11 +554,7 @@ export function updateLidarSimulation(
 
     alien.mesh.position.set(alien.x, 0, alien.z);
     alien.mesh.rotation.y = alien.yaw;
-    if (!alien.revealed) {
-      alien.eyeLight.intensity = 0;
-    } else {
-      alien.eyeLight.intensity = alien.alerted ? 2.4 : alien.kind === "screamer" ? 0.2 : 1.1;
-    }
+    alien.eyeLight.intensity = alien.alerted ? 2.4 : 1.1;
 
     // Attack if monster reaches player
     if (distToPlayer < 1.25 && alien.attackCooldown <= 0 && !world.cureApplied) {
