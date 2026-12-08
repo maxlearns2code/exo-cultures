@@ -514,8 +514,6 @@ export function updateLidarSimulation(
         callbacks.onFinish(false, "alien");
         return;
       }
-      const touchesLeft = Math.max(1, Math.ceil(world.suitHealth / alien.damage));
-      callbacks.onMessage(`STRUCK BY HORROR! Suit integrity ${world.suitHealth}% (~${touchesLeft} hits left)`);
     }
   }
 
