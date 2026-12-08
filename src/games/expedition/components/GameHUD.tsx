@@ -119,15 +119,27 @@ export function GameHUD({
                   <rect x={-10.7} y={8.8} width={1.4} height={1.4} fill="#4ade80" />
                 </g>
               )}
-              {/* Patrolling Infected Aliens */}
+              {/* Patrolling / Hunting Horrors (pulse with interference ring when alerted) */}
               {mapData.aliens.map((a, idx) => (
-                <circle
-                  key={idx}
-                  cx={a.x}
-                  cy={a.z}
-                  r={a.alerted ? 0.7 : 0.52}
-                  fill={a.alerted ? "#fb7185" : "#ef4444"}
-                />
+                <g key={idx}>
+                  {a.alerted && (
+                    <circle
+                      cx={a.x}
+                      cy={a.z}
+                      r={1.35}
+                      fill="none"
+                      stroke="#fb7185"
+                      strokeWidth={0.25}
+                      strokeDasharray="0.4 0.3"
+                    />
+                  )}
+                  <circle
+                    cx={a.x}
+                    cy={a.z}
+                    r={a.alerted ? 0.72 : 0.52}
+                    fill={a.alerted ? "#fb7185" : "#ef4444"}
+                  />
+                </g>
               ))}
               {/* Explorer Position + Facing Arrow */}
               <g
