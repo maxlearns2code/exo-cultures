@@ -8,7 +8,6 @@ import {
   LockerState,
   MainDoorState,
   MapWallRect,
-  MonsterKind,
   VirusSourceState,
 } from "./types";
 
@@ -106,29 +105,13 @@ function assignWorldLightMapUV(mesh: THREE.Mesh) {
   geo.setAttribute("uv1", new THREE.BufferAttribute(uv1, 2));
 }
 
-interface MonsterConfig {
-  kind: MonsterKind;
-  tex: THREE.Texture;
-  scaleX: number;
-  scaleY: number;
-  posY: number;
-  eyeColor: number;
-  eyeIntensity: number;
-  speed: number;
-  chaseSpeed: number;
-  sightRange: number;
-  hearingRange: number;
-  damage: number;
-  hp: number;
-  revealed: boolean;
-}
-
 function createInfectedAlienMesh(
   id: number,
   x: number,
   z: number,
   waypoints: Array<[number, number]>,
-  cfg: MonsterConfig,
+  speed: number,
+  alienTex: THREE.Texture,
   track: <T extends { dispose: () => void }>(item: T) => T
 ): AlienPatrol {
   const mesh = new THREE.Group();
@@ -136,47 +119,42 @@ function createInfectedAlienMesh(
 
   const spriteMat = track(
     new THREE.SpriteMaterial({
-      map: cfg.tex,
+      map: alienTex,
       transparent: true,
-      alphaTest: cfg.revealed ? 0.25 : 0.08,
-      opacity: cfg.revealed ? 1.0 : 0.14,
+      alphaTest: 0.25,
       color: 0xe2e8f0,
     })
   );
   const sprite = new THREE.Sprite(spriteMat);
-  sprite.scale.set(cfg.scaleX, cfg.scaleY, 1);
-  sprite.position.set(0, cfg.posY, 0);
+  sprite.scale.set(1.95, 1.4, 1);
+  sprite.position.set(0, 0.72, 0);
   mesh.add(sprite);
 
-  const eyeLight = new THREE.PointLight(cfg.eyeColor, cfg.revealed ? cfg.eyeIntensity : 0, 6.0, 1.7);
-  eyeLight.position.set(0, cfg.posY + 0.35, 0);
+  const eyeLight = new THREE.PointLight(0x38bdf8, 1.5, 6.0, 1.7);
+  eyeLight.position.set(0, 1.25, 0);
   mesh.add(eyeLight);
 
   return {
     id,
-    kind: cfg.kind,
     state: "patrol",
     x,
     z,
     yaw: 0,
     waypoints,
     wpIndex: 1 % waypoints.length,
-    speed: cfg.speed,
-    chaseSpeed: cfg.chaseSpeed,
-    sightRange: cfg.sightRange,
-    hearingRange: cfg.hearingRange,
-    damage: cfg.damage,
+    speed,
+    chaseSpeed: speed * 1.45,
+    sightRange: 7.5,
+    hearingRange: 5.5,
+    damage: 20,
     alerted: false,
     alertTimer: 0,
     investigateX: x,
     investigateZ: z,
     stunTimer: 0,
-    lungeCooldown: 0,
-    screamCooldown: 0,
-    revealed: cfg.revealed,
     attackCooldown: 0,
-    hp: cfg.hp,
-    maxHp: cfg.hp,
+    hp: 100,
+    maxHp: 100,
     alive: true,
     hitFlash: 0,
     mesh,
@@ -216,50 +194,35 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   lightMapTex.channel = 1;
   lightMapTex.needsUpdate = true;
 
-  // Load seamless 64x64 pixel-art cave textures
+  // Load seamless pixel-art cave textures and decals
   const loader = new THREE.TextureLoader();
-  const loadTex = (path: string) => {
+  const loadPixelTex = (path: string, repeat = true) => {
     const tex = track(loader.load(path));
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
+    if (repeat) {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+    }
     tex.magFilter = THREE.NearestFilter;
     tex.minFilter = THREE.NearestFilter;
     tex.generateMipmaps = false;
     return tex;
   };
 
-  const wallTex = loadTex("/assets/expedition/lidar3d/cave-wall.png");
-  const floorTex = loadTex("/assets/expedition/lidar3d/cave-floor.png");
-  const ceilTex = loadTex("/assets/expedition/lidar3d/cave-ceiling.png");
-  const ribTex = loadTex("/assets/expedition/lidar3d/rock-rib.png");
-  const mainDoorTex = loadTex("/assets/expedition/lidar3d/main-door.png");
-  const lockerTex = loadTex("/assets/expedition/lidar3d/locker.png");
-  const labWallTex = loadTex("/assets/expedition/lidar3d/lab-wall.png");
-  const labFloorTex = loadTex("/assets/expedition/lidar3d/lab-floor.png");
-  const alienTex = track(loader.load("/assets/expedition/lidar3d/alien-creature.png"));
-  alienTex.colorSpace = THREE.SRGBColorSpace;
-  alienTex.magFilter = THREE.NearestFilter;
-  alienTex.minFilter = THREE.NearestFilter;
-  alienTex.generateMipmaps = false;
-  const sporeTex = track(loader.load("/assets/expedition/lidar3d/cave-spore.png"));
-  sporeTex.colorSpace = THREE.SRGBColorSpace;
-  sporeTex.magFilter = THREE.NearestFilter;
-  sporeTex.minFilter = THREE.NearestFilter;
-  sporeTex.generateMipmaps = false;
-
-  const loadSpriteTex = (path: string) => {
-    const tex = track(loader.load(path));
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.magFilter = THREE.NearestFilter;
-    tex.minFilter = THREE.NearestFilter;
-    tex.generateMipmaps = false;
-    return tex;
-  };
-  const bloodPoolTex = loadSpriteTex("/assets/expedition/lidar3d/blood-pool.png");
-  const bloodWallTex = loadSpriteTex("/assets/expedition/lidar3d/blood-splatter-wall.png");
-  const bloodTrailTex = loadSpriteTex("/assets/expedition/lidar3d/blood-trail.png");
-  const corpseTex = loadSpriteTex("/assets/expedition/lidar3d/corpse-explorer.png");
+  const wallTex = loadPixelTex("/assets/expedition/lidar3d/cave-wall.png");
+  const floorTex = loadPixelTex("/assets/expedition/lidar3d/cave-floor.png");
+  const ceilTex = loadPixelTex("/assets/expedition/lidar3d/cave-ceiling.png");
+  const ribTex = loadPixelTex("/assets/expedition/lidar3d/rock-rib.png");
+  const mainDoorTex = loadPixelTex("/assets/expedition/lidar3d/main-door.png");
+  const lockerTex = loadPixelTex("/assets/expedition/lidar3d/locker.png");
+  const labWallTex = loadPixelTex("/assets/expedition/lidar3d/lab-wall.png");
+  const labFloorTex = loadPixelTex("/assets/expedition/lidar3d/lab-floor.png");
+  const alienTex = loadPixelTex("/assets/expedition/lidar3d/alien-creature.png", false);
+  const sporeTex = loadPixelTex("/assets/expedition/lidar3d/cave-spore.png", false);
+  const bloodPoolTex = loadPixelTex("/assets/expedition/lidar3d/blood-pool.png", false);
+  const bloodWallTex = loadPixelTex("/assets/expedition/lidar3d/blood-splatter-wall.png", false);
+  const bloodTrailTex = loadPixelTex("/assets/expedition/lidar3d/blood-trail.png", false);
+  const corpseTex = loadPixelTex("/assets/expedition/lidar3d/corpse-explorer.png", false);
 
   const wallMat = track(
     new THREE.MeshStandardMaterial({
@@ -483,7 +446,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   };
 
   // === CAVE EXIT BULKHEAD DOOR (South wall at spawn: x=-9.5, z=9.95) ===
-  const exitDoorTex = loadTex("/assets/expedition/lidar3d/exit-door.png");
+  const exitDoorTex = loadPixelTex("/assets/expedition/lidar3d/exit-door.png");
   const exitGroup = new THREE.Group();
   exitGroup.position.set(-9.5, 0, 9.95);
   const exitMat = track(
@@ -676,84 +639,12 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   };
 
   // === PATROLLING INFECTED ALIENS (original alien-creature.png with horror chase/investigate AI) ===
-  const alienCfg = (speed: number): MonsterConfig => ({
-    kind: "alien",
-    tex: alienTex,
-    scaleX: 1.95,
-    scaleY: 1.4,
-    posY: 0.72,
-    eyeColor: 0x38bdf8,
-    eyeIntensity: 1.5,
-    speed,
-    chaseSpeed: speed * 1.45,
-    sightRange: 7.5,
-    hearingRange: 5.5,
-    damage: 20,
-    hp: 100,
-    revealed: true,
-  });
-
   const aliens: AlienPatrol[] = [
-    createInfectedAlienMesh(
-      0,
-      -8.0,
-      -9.0,
-      [
-        [-8.0, -9.0],
-        [-3.0, -9.0],
-      ],
-      alienCfg(1.6),
-      track
-    ),
-    createInfectedAlienMesh(
-      1,
-      -5.5,
-      -0.5,
-      [
-        [-6.5, -1.5],
-        [-2.5, -1.5],
-        [-2.5, 1.0],
-        [-6.5, 1.0],
-      ],
-      alienCfg(1.55),
-      track
-    ),
-    createInfectedAlienMesh(
-      2,
-      1.0,
-      -1.2,
-      [
-        [-0.5, -1.2],
-        [1.5, -1.2],
-        [1.5, 4.0],
-      ],
-      alienCfg(1.5),
-      track
-    ),
-    createInfectedAlienMesh(
-      3,
-      4.5,
-      7.5,
-      [
-        [1.5, 7.5],
-        [6.5, 7.5],
-        [6.5, 9.2],
-        [1.5, 9.2],
-      ],
-      alienCfg(1.65),
-      track
-    ),
-    createInfectedAlienMesh(
-      4,
-      4.0,
-      -6.5,
-      [
-        [4.0, -7.5],
-        [4.0, -4.0],
-      ],
-      alienCfg(1.5),
-      track
-    ),
+    createInfectedAlienMesh(0, -8.0, -9.0, [[-8.0, -9.0], [-3.0, -9.0]], 1.6, alienTex, track),
+    createInfectedAlienMesh(1, -5.5, -0.5, [[-6.5, -1.5], [-2.5, -1.5], [-2.5, 1.0], [-6.5, 1.0]], 1.55, alienTex, track),
+    createInfectedAlienMesh(2, 1.0, -1.2, [[-0.5, -1.2], [1.5, -1.2], [1.5, 4.0]], 1.5, alienTex, track),
+    createInfectedAlienMesh(3, 4.5, 7.5, [[1.5, 7.5], [6.5, 7.5], [6.5, 9.2], [1.5, 9.2]], 1.65, alienTex, track),
+    createInfectedAlienMesh(4, 4.0, -6.5, [[4.0, -7.5], [4.0, -4.0]], 1.5, alienTex, track),
   ];
   aliens.forEach((a) => scene.add(a.mesh));
 
@@ -937,18 +828,6 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   const bloodTrailMat = makeDecalMat(bloodTrailTex);
   const corpseMat = makeDecalMat(corpseTex);
 
-  const spawnBloodPool = (x: number, z: number, scale = 1.45) => {
-    const geo = track(new THREE.PlaneGeometry(scale, scale));
-    const mesh = new THREE.Mesh(geo, bloodPoolMat);
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.rotation.z = (x * 1.7 + z * 2.3) % (Math.PI * 2);
-    mesh.position.set(x, 0.015, z);
-    assignWorldLightMapUV(mesh);
-    mesh.renderOrder = 2;
-    scene.add(mesh);
-    bloodRegions.push({ x, z, radius: scale * 0.55 });
-  };
-
   const addFloorDecal = (x: number, z: number, size: number, rotY: number, mat: THREE.MeshStandardMaterial, registerBlood = true) => {
     const geo = track(new THREE.PlaneGeometry(size, size));
     const mesh = new THREE.Mesh(geo, mat);
@@ -959,6 +838,10 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     mesh.renderOrder = 2;
     scene.add(mesh);
     if (registerBlood) bloodRegions.push({ x, z, radius: size * 0.55 });
+  };
+
+  const spawnBloodPool = (x: number, z: number, scale = 1.45) => {
+    addFloorDecal(x, z, scale, (x * 1.7 + z * 2.3) % (Math.PI * 2), bloodPoolMat, true);
   };
 
   const addWallSplatter = (x: number, y: number, z: number, rotY: number, size = 1.35) => {
@@ -990,7 +873,6 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   const bPos = new Float32Array(maxBloodParticles * 3);
   const bVel = new Float32Array(maxBloodParticles * 3);
   const bLife = new Float32Array(maxBloodParticles).fill(0);
-  const bMaxLife = new Float32Array(maxBloodParticles).fill(1);
   for (let i = 0; i < maxBloodParticles; i++) bPos[i * 3 + 1] = -999;
 
   const bloodGeo = track(new THREE.BufferGeometry());
@@ -1014,7 +896,6 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     pos: bPos,
     vel: bVel,
     life: bLife,
-    maxLife: bMaxLife,
     maxParticles: maxBloodParticles,
     headIdx: 0,
     mat: bloodMat,
@@ -1056,7 +937,6 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
     suitHealth: 100,
     visorBlood: 0,
     cameraFlinch: 0,
-    screamBlur: 0,
     flashlightFlicker: 1,
     nearestMonsterDist: 99,
     isHiddenInDark: true,

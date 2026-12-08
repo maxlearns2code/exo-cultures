@@ -9,7 +9,6 @@ export interface LidarCallbacks {
   onSelectCue: () => void;
   onPowerupCue: () => void;
   onHazardCue?: () => void;
-  onScreamCue?: () => void;
   onBloodHitCue?: () => void;
   onPromptText?: (text: string | null) => void;
   onInteractProgress?: (progress: number) => void;
@@ -17,8 +16,6 @@ export interface LidarCallbacks {
     suitFilter: number;
     suitHealth: number;
     visorBlood: number;
-    cameraFlinch: number;
-    flashlightFlicker: number;
     remainingSec: number;
     blurPx: number;
     energy: number;
@@ -141,9 +138,7 @@ function spawnBloodBurst(world: LidarWorld, x: number, y: number, z: number, cou
     fx.vel[i3] = Math.cos(angle) * spd;
     fx.vel[i3 + 1] = 0.8 + Math.random() * 2.1;
     fx.vel[i3 + 2] = Math.sin(angle) * spd;
-    const life = 0.65 + Math.random() * 0.75;
-    fx.life[idx] = life;
-    fx.maxLife[idx] = life;
+    fx.life[idx] = 0.65 + Math.random() * 0.75;
     fx.headIdx = (idx + 1) % fx.maxParticles;
   }
   fx.geo.attributes.position.needsUpdate = true;
@@ -385,10 +380,9 @@ export function updateLidarSimulation(
   isSprinting: boolean,
   callbacks: LidarCallbacks
 ) {
-  // Decay visor blood, camera flinch, and scream blur
+  // Decay visor blood and camera flinch
   world.visorBlood = Math.max(0, world.visorBlood - dt * 0.22);
   world.cameraFlinch = Math.max(0, world.cameraFlinch - dt * 3.8);
-  world.screamBlur = Math.max(0, world.screamBlur - dt * 1.4);
 
   // Stealth: Hidden in the dark when not spraying light and not sprinting
   world.isHiddenInDark = !isPainting && !isSprinting;
@@ -467,8 +461,6 @@ export function updateLidarSimulation(
     if (alien.hitFlash > 0) alien.hitFlash = Math.max(0, alien.hitFlash - dt);
     alien.spriteMat.color.setHex(alien.hitFlash > 0 ? 0xf43f5e : 0xe2e8f0);
     if (alien.attackCooldown > 0) alien.attackCooldown = Math.max(0, alien.attackCooldown - dt);
-    if (alien.screamCooldown > 0) alien.screamCooldown = Math.max(0, alien.screamCooldown - dt);
-    if (alien.lungeCooldown > 0) alien.lungeCooldown = Math.max(0, alien.lungeCooldown - dt);
 
     const dxP = px - alien.x;
     const dzP = pz - alien.z;
@@ -568,7 +560,7 @@ export function updateLidarSimulation(
       callbacks.onHazardCue?.();
       if (world.suitHealth <= 0 && !world.ended) {
         world.ended = true;
-        callbacks.onFinish(false, alien.kind);
+        callbacks.onFinish(false, "alien");
         return;
       }
       const touchesLeft = Math.max(1, Math.ceil(world.suitHealth / alien.damage));
@@ -593,16 +585,13 @@ export function updateLidarSimulation(
   }
   const remainingSec = Math.max(0, Math.ceil((world.suitFilter / 100) * MAX_CAVE_SURVIVAL_SEC));
   const virusProgress = world.cureApplied ? 0 : (100 - world.suitFilter) / 100;
-  // Progressive blur: subtle early on, up to 8.5px as 5:00 runs out (+ scream blur)
-  const virusBlur = world.cureApplied ? 0 : Math.pow(virusProgress, 1.35) * 8.5;
-  const blurPx = Number(Math.min(12, virusBlur + world.screamBlur * 6.5).toFixed(2));
+  // Progressive blur: subtle early on, up to 8.5px as 5:00 runs out
+  const blurPx = world.cureApplied ? 0 : Number((Math.pow(virusProgress, 1.35) * 8.5).toFixed(2));
 
   callbacks.onTelemetry?.({
     suitFilter: Math.max(0, Math.round(world.suitFilter)),
     suitHealth: Math.max(0, Math.round(world.suitHealth)),
     visorBlood: world.visorBlood,
-    cameraFlinch: world.cameraFlinch,
-    flashlightFlicker: world.flashlightFlicker,
     remainingSec,
     blurPx,
     energy: Math.round(world.energy),

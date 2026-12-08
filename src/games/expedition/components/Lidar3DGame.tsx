@@ -170,7 +170,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       onSelectCue: () => audio.playScanner(),
       onPowerupCue: () => audio.playRecorder(),
       onHazardCue: () => audio.playHazard(),
-      onScreamCue: () => audio.playScream(),
       onBloodHitCue: () => audio.playBloodHit(),
       onPromptText: setPromptText,
       onInteractProgress: (progress) => {

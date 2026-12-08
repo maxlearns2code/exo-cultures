@@ -2,15 +2,13 @@ import * as THREE from "three";
 
 export type LoseReason = "virus" | "alien";
 
-export type MonsterKind = "alien";
-export type MonsterAIState = "patrol" | "investigate" | "chase" | "lunge" | "stunned" | "dead";
+export type AlienAIState = "patrol" | "investigate" | "chase" | "stunned" | "dead";
 
 export interface BloodFXState {
   geo: THREE.BufferGeometry;
   pos: Float32Array;
   vel: Float32Array;
   life: Float32Array;
-  maxLife: Float32Array;
   maxParticles: number;
   headIdx: number;
   mat: THREE.PointsMaterial;
@@ -61,8 +59,7 @@ export interface VirusSourceState {
 
 export interface AlienPatrol {
   id: number;
-  kind: MonsterKind;
-  state: MonsterAIState;
+  state: AlienAIState;
   x: number;
   z: number;
   yaw: number;
@@ -78,9 +75,6 @@ export interface AlienPatrol {
   investigateX: number;
   investigateZ: number;
   stunTimer: number;
-  lungeCooldown: number;
-  screamCooldown: number;
-  revealed: boolean;
   attackCooldown: number;
   hp: number;
   maxHp: number;
@@ -141,7 +135,6 @@ export interface LidarWorld {
   suitHealth: number;
   visorBlood: number;
   cameraFlinch: number;
-  screamBlur: number;
   flashlightFlicker: number;
   nearestMonsterDist: number;
   isHiddenInDark: boolean;
