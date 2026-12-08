@@ -367,7 +367,6 @@ export function updateLidarSimulation(
         collide: true,
       });
       callbacks.onPowerupCue();
-      callbacks.onMessage("MAIN DOOR LOCKED! Virus trapped inside — now it's time to open the LOCKER!");
       callbacks.onDoorLocked?.();
     }
   } else if (!world.locker.opened && distToLocker < 2.5) {
