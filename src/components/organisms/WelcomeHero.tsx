@@ -35,9 +35,11 @@ export function WelcomeHero({
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-6 text-center select-none relative">
+      <h1 className="sr-only">LOST SIGNAL — Intergalactic Worlds Expo 2026</h1>
       <div className="flex flex-col items-center gap-10 md:gap-12 w-full max-w-md">
         {/* Game Launch Buttons + Concept Dossier */}
-        <div
+        <nav
+          aria-label="Main menu"
           className={`w-full max-w-xs flex flex-col gap-3.5 transition-transform duration-200 ${
             isFlashing ? "scale-[1.6]" : "scale-100"
           }`}
@@ -68,7 +70,7 @@ export function WelcomeHero({
           >
             <span>THE CONCEPT</span>
           </ArcadeButton>
-        </div>
+        </nav>
       </div>
     </div>
   );

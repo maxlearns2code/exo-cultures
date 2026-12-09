@@ -35,9 +35,9 @@ export function CRTOverlay({
         {!isMono && <CRTEffects activeFXType={activeFXType} />}
 
         {/* Main Content inside Safe-Zone */}
-        <div className="crt-safe-zone bg-transparent text-[#e9ecea]">
+        <main className="crt-safe-zone bg-transparent text-[#e9ecea]">
           {children}
-        </div>
+        </main>
 
         {/* Universal Exit Progress Countdown Bar */}
         <ExitHoldProgress progress={exitHoldProgress} />
