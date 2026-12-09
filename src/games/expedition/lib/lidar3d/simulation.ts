@@ -412,8 +412,13 @@ export function updateLidarSimulation(
     }
   } else if (world.locker.opened && !world.ended) {
     const distToExit = Math.hypot(px - -9.5, pz - 9.85);
-    if (distToExit < 1.8) {
-      callbacks.onExitCave?.();
+    if (distToExit < 2.65) {
+      promptText = lidar3dContent.prompts.openExitDoor;
+      if (isHoldingInteract) {
+        interactProgress = 1;
+        callbacks.onPowerupCue();
+        callbacks.onExitCave?.();
+      }
     } else if (distToExit < 4.5) {
       promptText = lidar3dContent.prompts.exitAhead;
     }
