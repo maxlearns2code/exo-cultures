@@ -157,34 +157,19 @@ export function createSignalEngine(
         if (y !== null) l.y = y - 5;
       }
     }
-    for (const c of world.checkpoints) {
-      if (c.x >= 90 * TS) {
-        const y = findSurfaceY(c.x, c.y);
-        if (y !== null) c.y = y;
-      }
-    }
-    for (const lv of world.levers) {
-      if (lv.x >= 90 * TS) {
-        const y = findSurfaceY(lv.x, lv.y);
-        if (y !== null) lv.y = y;
-      }
-    }
-    for (const h of world.hides) {
-      if (h.x >= 90 * TS) {
-        const y = findSurfaceY(h.x, h.y);
-        if (y !== null) h.y = y;
-      }
-    }
-    for (const n of world.nodes) {
-      if (n.x >= 90 * TS) {
-        const y = findSurfaceY(n.x, n.y);
-        if (y !== null) n.y = y;
-      }
-    }
-    for (const e of world.enemies) {
-      if (e.x >= 90 * TS) {
-        const y = findSurfaceY(e.x, e.y);
-        if (y !== null) e.y = y;
+    const caveEntityLists: Array<Array<{ x: number; y: number }>> = [
+      world.checkpoints,
+      world.levers,
+      world.hides,
+      world.nodes,
+      world.enemies,
+    ];
+    for (const list of caveEntityLists) {
+      for (const entity of list) {
+        if (entity.x >= 90 * TS) {
+          const y = findSurfaceY(entity.x, entity.y);
+          if (y !== null) entity.y = y;
+        }
       }
     }
   };
