@@ -170,7 +170,7 @@ export function GameHUD({
         <div className="absolute top-24 left-0 right-0 z-40 pointer-events-none flex justify-center px-4 text-center">
           <div
             key={systemMessage}
-            className="px-4 py-2 rounded bg-[#050606]/92 border border-[#e9ecea]/80 text-xs font-bold tracking-wider text-[#e9ecea] shadow-[0_0_20px_rgba(0,0,0,0.95)]"
+            className="px-4 py-2.5 rounded-none bg-[#050606]/95 border-2 border-[#e9ecea]/80 arcade-text text-[9px] md:text-[10px] leading-relaxed font-bold tracking-wider text-[#e9ecea] shadow-[0_0_24px_rgba(0,0,0,0.95)]"
           >
             {systemMessage}
           </div>
@@ -179,8 +179,8 @@ export function GameHUD({
 
       {/* INTERACT PROMPT (MAIN DOOR / LOCKER) */}
       {promptText && !gameOver && (
-        <div className="absolute bottom-28 left-0 right-0 z-20 pointer-events-none flex justify-center px-4">
-          <div className="px-4 py-2 rounded text-xs font-bold animate-bounce shadow-lg border-2 bg-[#050606]/95 border-[#e9ecea] text-[#e9ecea]">
+        <div className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center px-4 text-center">
+          <div className="px-4 py-2.5 rounded-none arcade-text text-[9px] md:text-[10px] leading-relaxed font-bold animate-bounce shadow-[0_0_24px_rgba(0,0,0,0.95)] border-2 bg-[#050606]/95 border-[#e9ecea] text-[#e9ecea]">
             {promptText}
           </div>
         </div>
