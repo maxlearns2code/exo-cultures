@@ -58,8 +58,7 @@
     "lockDoor": "CLOSE & LOCK HEAVY MAIN DOOR",
     "lockDoorFirst": "LOCK THE MAIN DOOR FIRST TO TRAP THE VIRUS",
     "openLocker": "OPEN LOCKER",
-    "openExitDoor": "OPEN EXIT DOOR",
-    "exitAhead": "CAVE EXIT AHEAD, ESCAPE TO SURFACE"
+    "openExitDoor": "OPEN EXIT DOOR TO ESCAPE TO SURFACE"
   },
   "warnings": {
     "stage3": "CRITICAL: Vision failing! Lock the Main Door & grab the Cure!",
