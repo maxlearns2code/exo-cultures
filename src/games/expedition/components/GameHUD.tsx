@@ -3,6 +3,7 @@ import type { CaveMapData } from "./Lidar3DGame";
 import { ControlHints, ControlHintItem } from "@/components/molecules/ControlHints";
 import { useGamepadConnected } from "@/hooks/useGamepadConnected";
 import { formatTimer } from "@/utils/format";
+import lidar3dContent from "../data/lidar3dContent.json";
 import { bindHoldButton } from "@/utils/touch";
 
 const GAMEPAD_HINTS: ControlHintItem[] = [
@@ -272,8 +273,12 @@ export function GameHUD({
 
       {/* MOBILE / LOW-RES TELEMETRY FOOTER */}
       <div className="sm:hidden absolute bottom-2 left-2 right-2 z-20 pointer-events-none flex justify-between arcade-text text-[8px] font-bold bg-[#050606]/85 border border-[#e9ecea]/45 px-2.5 py-1.5 rounded-none">
-        <span className={timerColor}>TIME: {cureApplied ? "CURED" : formatTimer(remainingSec)}</span>
-        <span className="text-[#38bdf8]">ENERGY: {energy}%</span>
+        <span className={timerColor}>
+          {lidar3dContent.hud.mobileTimePrefix} {cureApplied ? lidar3dContent.hud.mobileCured : formatTimer(remainingSec)}
+        </span>
+        <span className="text-[#38bdf8]">
+          {lidar3dContent.hud.mobileEnergyPrefix} {energy}%
+        </span>
       </div>
     </>
   );

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { MAX_CAVE_SURVIVAL_SEC, MAX_LIDAR_POINTS } from "./level";
 import { LevelBox, LidarWorld, LoseReason } from "./types";
+import lidar3dContent from "../../data/lidar3dContent.json";
 
 export interface LidarCallbacks {
   onMessage: (text: string) => void;
@@ -371,7 +372,7 @@ export function updateLidarSimulation(
   let interactProgress = 0;
 
   if (!world.mainDoor.locked && distToDoor < 2.65) {
-    promptText = "CLOSE & LOCK HEAVY MAIN DOOR";
+    promptText = lidar3dContent.prompts.lockDoor;
     if (isHoldingInteract) {
       world.mainDoor.lockProgress = 1;
       interactProgress = 1;
@@ -392,9 +393,9 @@ export function updateLidarSimulation(
     }
   } else if (!world.locker.opened && distToLocker < 2.5) {
     if (!world.mainDoor.locked) {
-      promptText = "LOCK THE MAIN DOOR FIRST TO TRAP THE VIRUS";
+      promptText = lidar3dContent.prompts.lockDoorFirst;
     } else {
-      promptText = "OPEN LOCKER";
+      promptText = lidar3dContent.prompts.openLocker;
       if (isHoldingInteract) {
         world.locker.openProgress = 1;
         interactProgress = 1;
@@ -414,7 +415,7 @@ export function updateLidarSimulation(
     if (distToExit < 1.8) {
       callbacks.onExitCave?.();
     } else if (distToExit < 4.5) {
-      promptText = "CAVE EXIT AHEAD — ESCAPE TO SURFACE";
+      promptText = lidar3dContent.prompts.exitAhead;
     }
   } else {
     world.mainDoor.lockProgress = 0;
@@ -571,15 +572,15 @@ export function updateLidarSimulation(
     if (world.suitFilter <= 15 && world.toxicityWarnStage < 3) {
       world.toxicityWarnStage = 3;
       callbacks.onHazardCue?.();
-      callbacks.onMessage("CRITICAL: Vision failing! Lock the Main Door & grab the Cure!");
+      callbacks.onMessage(lidar3dContent.warnings.stage3);
     } else if (world.suitFilter <= 35 && world.toxicityWarnStage < 2) {
       world.toxicityWarnStage = 2;
       callbacks.onHazardCue?.();
-      callbacks.onMessage("WARNING: Virus blurring your vision — check the Map [M]!");
+      callbacks.onMessage(lidar3dContent.warnings.stage2);
     } else if (world.suitFilter <= 60 && world.toxicityWarnStage < 1) {
       world.toxicityWarnStage = 1;
       callbacks.onHazardCue?.();
-      callbacks.onMessage("The breathed-in virus is spreading — 3 minutes left.");
+      callbacks.onMessage(lidar3dContent.warnings.stage1);
     }
   }
 

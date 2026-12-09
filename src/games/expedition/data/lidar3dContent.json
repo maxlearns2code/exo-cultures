@@ -1,0 +1,68 @@
+{
+  "modals": {
+    "doorLocked": {
+      "title": "MAIN DOOR LOCKED — VIRUS TRAPPED",
+      "body": "You sealed the heavy main door, trapping the virus deep inside the mountain cave. Now it's time to open the locker!",
+      "continueButton": "CONTINUE"
+    },
+    "lockerOpened": {
+      "title": "LOCKER OPENED: CURE RECOVERED",
+      "body": "Inside the locker, beside the cure, you find a folded letter and three pressed leaves from the humming forest, a clue left by your twin sons, Kai and Leo.",
+      "letterQuote": "Dad, if this reaches you: don't stay in the green air, and don't follow the voices calling our names. Save yourself and our future. The signal from the other side isn't us. - Kai & Leo",
+      "continueButton": "CONTINUE"
+    },
+    "win": {
+      "title": "VISION CLEARED — MISSION COMPLETE",
+      "subtitle": "Inside the locker, you took the cure—and found a letter tucked beside it:",
+      "letterGreeting": "“Dear Dad,",
+      "letterBody": "We drew two stars on the window so you can see our house from space. Be brave in the dark, lock the bad bug away, and come home soon. We saved you the biggest pancakes.",
+      "letterSignOff": "— Love, your twin sons”"
+    },
+    "lose": {
+      "alien": [
+        "KILLED.",
+        "MAYBE DON'T HUG THE INFECTED ALIENS."
+      ],
+      "virus": [
+        "TOO SLOW.",
+        "NOW YOU'RE PART OF THE CAVE."
+      ]
+    },
+    "actions": {
+      "close": "X CLOSE",
+      "playAgain": "PLAY AGAIN"
+    }
+  },
+  "visor": {
+    "mode": {
+      "focus": "FOCUSED WHITE PAINT",
+      "wide": "SPRAYING WHITE DOTS",
+      "bloomPrefix": "INTERACTING",
+      "idle": "LIGHT GUN: STANDBY"
+    },
+    "stealth": {
+      "alertPrefix": "ALIEN ALERT",
+      "hidden": "HIDDEN IN DARK",
+      "exposed": "EXPOSED (LIGHT/RUN)"
+    },
+    "timeCured": "TIME CURED",
+    "timePrefix": "TIME",
+    "energyPrefix": "ENERGY"
+  },
+  "hud": {
+    "mobileTimePrefix": "TIME:",
+    "mobileCured": "CURED",
+    "mobileEnergyPrefix": "ENERGY:"
+  },
+  "prompts": {
+    "lockDoor": "CLOSE & LOCK HEAVY MAIN DOOR",
+    "lockDoorFirst": "LOCK THE MAIN DOOR FIRST TO TRAP THE VIRUS",
+    "openLocker": "OPEN LOCKER",
+    "exitAhead": "CAVE EXIT AHEAD — ESCAPE TO SURFACE"
+  },
+  "warnings": {
+    "stage3": "CRITICAL: Vision failing! Lock the Main Door & grab the Cure!",
+    "stage2": "WARNING: Virus blurring your vision — check the Map [M]!",
+    "stage1": "The breathed-in virus is spreading — 3 minutes left."
+  }
+}

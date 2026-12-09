@@ -1,6 +1,7 @@
 import React from "react";
 import { PaintMode } from "../lib/lidar3d/viewmodel";
 import { formatTimer } from "@/utils/format";
+import lidar3dContent from "../data/lidar3dContent.json";
 
 export interface HelmetVisorOverlayProps {
   mode: PaintMode;
@@ -31,12 +32,12 @@ export function HelmetVisorOverlay({
   const hazardAlpha = cureApplied ? 0.02 : 0.05 + toxicity * 0.28;
   const modeLabel =
     mode === "focus"
-      ? "FOCUSED WHITE PAINT"
+      ? lidar3dContent.visor.mode.focus
       : mode === "wide"
-      ? "SPRAYING WHITE DOTS"
+      ? lidar3dContent.visor.mode.wide
       : mode === "bloom"
-      ? `INTERACTING ${Math.round(interactProgress * 100)}%`
-      : "LIGHT GUN: STANDBY";
+      ? `${lidar3dContent.visor.mode.bloomPrefix} ${Math.round(interactProgress * 100)}%`
+      : lidar3dContent.visor.mode.idle;
 
   const modeColor =
     mode === "focus" || mode === "wide"
@@ -47,10 +48,10 @@ export function HelmetVisorOverlay({
 
   const stealthLabel =
     alertedAliens > 0
-      ? `ALIEN ALERT (${alertedAliens})`
+      ? `${lidar3dContent.visor.stealth.alertPrefix} (${alertedAliens})`
       : isHiddenInDark
-      ? "HIDDEN IN DARK"
-      : "EXPOSED (LIGHT/RUN)";
+      ? lidar3dContent.visor.stealth.hidden
+      : lidar3dContent.visor.stealth.exposed;
 
   const stealthColor =
     alertedAliens > 0
@@ -114,7 +115,7 @@ export function HelmetVisorOverlay({
             style={{ width: `${cureApplied ? 100 : Math.max(0, Math.min(100, suitFilter))}%` }}
           />
           <span className="relative z-10 font-bold text-[#f8fafc] drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-            {cureApplied ? "TIME CURED" : `TIME ${formatTimer(remainingSec)}`}
+            {cureApplied ? lidar3dContent.visor.timeCured : `${lidar3dContent.visor.timePrefix} ${formatTimer(remainingSec)}`}
           </span>
         </div>
       </div>
@@ -127,7 +128,7 @@ export function HelmetVisorOverlay({
             style={{ width: `${energy}%` }}
           />
           <span className="relative z-10 font-bold text-[#f8fafc] drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-            ENERGY {energy}%
+            {lidar3dContent.visor.energyPrefix} {energy}%
           </span>
         </div>
       </div>

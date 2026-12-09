@@ -2,6 +2,7 @@ import React from "react";
 import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
 import { useMenuNavigation } from "@/hooks/useMenuNavigation";
 import { LoseReason } from "../lib/lidar3d/types";
+import lidar3dContent from "../data/lidar3dContent.json";
 
 export interface DoorLockedModalProps {
   isOpen: boolean;
@@ -26,10 +27,10 @@ export function DoorLockedModal({ isOpen, onContinue }: DoorLockedModalProps) {
       >
         <div className="relative z-10">
           <h2 className="text-base md:text-lg font-bold mb-3 uppercase tracking-wider leading-relaxed arcade-text text-[#e9ecea]">
-            MAIN DOOR LOCKED — VIRUS TRAPPED
+            {lidar3dContent.modals.doorLocked.title}
           </h2>
           <p className="text-xs leading-relaxed mb-5 text-[#d4d8d6]/90">
-            You sealed the heavy main door, trapping the virus deep inside the mountain cave. Now it&apos;s time to open the locker!
+            {lidar3dContent.modals.doorLocked.body}
           </p>
           <ArcadeButton
             variant="mono-primary"
@@ -38,7 +39,7 @@ export function DoorLockedModal({ isOpen, onContinue }: DoorLockedModalProps) {
             className="w-full sm:w-auto px-8 py-2.5 arcade-text text-[10px] ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#050606]"
           >
             <span className="inline-flex items-center justify-center gap-2">
-              <span>CONTINUE</span>
+              <span>{lidar3dContent.modals.doorLocked.continueButton}</span>
               <PlayArrowIcon />
             </span>
           </ArcadeButton>
@@ -66,14 +67,14 @@ export function LockerOpenedModal({ isOpen, onContinue }: DoorLockedModalProps) 
       >
         <div className="relative z-10">
           <h2 className="text-base md:text-lg font-bold mb-3 uppercase tracking-wider leading-relaxed arcade-text text-[#e9ecea]">
-            LOCKER OPENED: CURE RECOVERED
+            {lidar3dContent.modals.lockerOpened.title}
           </h2>
           <p className="text-xs leading-relaxed mb-3 text-[#d4d8d6]/90">
-            Inside the locker, beside the cure, you find a folded letter and three pressed leaves from the humming forest, a clue left by your twin sons, Kai and Leo.
+            {lidar3dContent.modals.lockerOpened.body}
           </p>
           <div className="text-left p-3 mb-5 border border-[#e9ecea]/40 bg-[#0a0c0c] text-[11px] leading-relaxed text-[#e9ecea]">
             <p className="italic text-[#d4d8d6]">
-              &ldquo;Dad, if this reaches you: don&apos;t stay in the green air, and don&apos;t follow the voices calling our names. Save yourself and our future. The signal from the other side isn&apos;t us. - Kai &amp; Leo&rdquo;
+              &ldquo;{lidar3dContent.modals.lockerOpened.letterQuote}&rdquo;
             </p>
           </div>
           <ArcadeButton
@@ -83,7 +84,7 @@ export function LockerOpenedModal({ isOpen, onContinue }: DoorLockedModalProps) 
             className="w-full sm:w-auto px-8 py-2.5 arcade-text text-[10px] ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#050606]"
           >
             <span className="inline-flex items-center justify-center gap-2">
-              <span>CONTINUE</span>
+              <span>{lidar3dContent.modals.lockerOpened.continueButton}</span>
               <PlayArrowIcon />
             </span>
           </ArcadeButton>
@@ -128,37 +129,32 @@ export function GameModal({
           {gameOver === "win" ? (
             <>
               <h2 className="text-base md:text-lg font-bold mb-2 uppercase tracking-wider leading-relaxed arcade-text text-[#e9ecea]">
-                VISION CLEARED — MISSION COMPLETE
+                {lidar3dContent.modals.win.title}
               </h2>
               <p className="text-xs leading-relaxed mb-4 text-[#d4d8d6]/90">
-                Inside the locker, you took the cure—and found a letter tucked beside it:
+                {lidar3dContent.modals.win.subtitle}
               </p>
 
               <div className="text-left p-3.5 mb-5 rounded border border-[#e9ecea]/40 bg-[#0a0c0c] text-[11px] leading-relaxed text-[#e9ecea]">
                 <p className="font-bold text-white mb-1">
-                  &ldquo;Dear Dad,
+                  {lidar3dContent.modals.win.letterGreeting}
                 </p>
                 <p className="mb-1.5">
-                  We drew two stars on the window so you can see our house from space. Be brave in the dark, lock the bad bug away, and come home soon. We saved you the biggest pancakes.
+                  {lidar3dContent.modals.win.letterBody}
                 </p>
                 <p className="text-right font-bold text-white">
-                  — Love, your twin sons&rdquo;
+                  {lidar3dContent.modals.win.letterSignOff}
                 </p>
               </div>
             </>
           ) : (
             <h2 className="text-sm md:text-base font-bold mb-6 uppercase tracking-wider leading-loose arcade-text text-[#fda4af] flex flex-col gap-1">
-              {loseReason === "alien" ? (
-                <>
-                  <span>KILLED.</span>
-                  <span>MAYBE DON&apos;T HUG THE INFECTED ALIENS.</span>
-                </>
-              ) : (
-                <>
-                  <span>TOO SLOW.</span>
-                  <span>NOW YOU&apos;RE PART OF THE CAVE.</span>
-                </>
-              )}
+              {(loseReason === "alien"
+                ? lidar3dContent.modals.lose.alien
+                : lidar3dContent.modals.lose.virus
+              ).map((line) => (
+                <span key={line}>{line}</span>
+              ))}
             </h2>
           )}
 
@@ -172,7 +168,7 @@ export function GameModal({
                 selectedIndex === 0 ? "ring-2 ring-[#b9bfbc] ring-offset-2 ring-offset-[#050606]" : ""
               }`}
             >
-              <span>X CLOSE</span>
+              <span>{lidar3dContent.modals.actions.close}</span>
             </ArcadeButton>
             <ArcadeButton
               variant="mono-primary"
@@ -184,7 +180,7 @@ export function GameModal({
               }`}
             >
               <span className="inline-flex items-center justify-center gap-2">
-                <span>PLAY AGAIN</span>
+                <span>{lidar3dContent.modals.actions.playAgain}</span>
                 <PlayArrowIcon />
               </span>
             </ArcadeButton>
