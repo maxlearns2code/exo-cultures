@@ -370,7 +370,7 @@ export function updateLidarSimulation(
   let interactProgress = 0;
 
   if (!world.mainDoor.locked && distToDoor < 2.65) {
-    promptText = "PRESS [B] / [E] TO CLOSE & LOCK HEAVY MAIN DOOR";
+    promptText = "CLOSE & LOCK HEAVY MAIN DOOR";
     if (isHoldingInteract) {
       world.mainDoor.lockProgress = 1;
       interactProgress = 1;
@@ -393,7 +393,7 @@ export function updateLidarSimulation(
     if (!world.mainDoor.locked) {
       promptText = "LOCK THE MAIN DOOR FIRST TO TRAP THE VIRUS";
     } else {
-      promptText = "PRESS [B] / [E] TO OPEN LOCKER";
+      promptText = "OPEN LOCKER";
       if (isHoldingInteract) {
         world.locker.openProgress = 1;
         interactProgress = 1;
