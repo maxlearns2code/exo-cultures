@@ -1,6 +1,6 @@
 # 👾 LOST SIGNAL — Intergalactic Worlds Expo 2026
 
-> **Interactive Arcade Cabinet & Web Platform for Raspberry Pi 400 + 8BitDo Arcade Stick + 14" CRT TV**  
+> **Interactive Arcade Exhibition & Web Platform for 32" Philips PFL TV + 14" CRT + 8BitDo Arcade Stick**  
 > **Exhibition Context:** Earth Pavilion — Hyper Island Campus, Week 51, December 2026  
 > **Team Creators:** Maxime, Martin, Aisah, Mana  
 > **Framework:** Next.js 15 (App Router, React 19, TypeScript, Three.js, Tailwind CSS)  
@@ -21,10 +21,10 @@ Instead of fragmenting our group pavilion into four disconnected mini-demos, our
 
 | Creator | Original Concept | Contribution in Game |
 | :--- | :--- | :--- |
-| **Aisah** | *Cutting Exchange* | Mycelium consciousness, viral spore clouds, chasm virus, and alien anatomy |
-| **Mana** | *NewLife // Anti-Digital Society* | Tactile, hands-on 14" CRT arcade philosophy over digital screens |
-| **Martin** | *Ørgäæ* | Real-time 220,000-point Three.js LiDAR engine, cave map, and healing flowers |
-| **Maxime** | *Chromatic Symbiosis* | Father-and-twins rescue narrative, light-wave portal, 8BitDo engine & CRT launcher |
+| **Aisah** | *Cutting Exchange* | All **LOST SIGNAL** game assets, mycelium consciousness, viral spore clouds, chasm virus, and alien anatomy |
+| **Mana** | *NewLife // Anti-Digital Society* | Detective evidence board behind the screens, physical clues on the table, and tactile anti-digital direction |
+| **Martin** | *Ørgäæ* | TouchDesigner virus creation & retro-projected visuals (14" CRT), audio files & fonts, 3D Three.js LiDAR engine, cave map, and healing flowers |
+| **Maxime** | *Chromatic Symbiosis* | Full hardware installation & configuration, coding & website, 8BitDo engine, and unified launcher |
 
 ---
 
@@ -75,9 +75,9 @@ pnpm start
 ```
 
 ### 📺 Exhibition Setup (The Investigation Desk)
-- **Physical Scenography:** A warm wooden investigation desk under a study lamp, surrounded by an evidence wall of star charts, `MISSING` posters, `TOP SECRET` clippings, red yarn, field maps, headphones, a magnifying glass, and a `"PLAY ME"` QR card.
-- **Controls & Display:** Exhibition monitor paired with an **8BitDo Arcade Stick** and an idle broken-glass attract flash to draw in passersby.
-- **Offline Reliability:** Pre-decoded local Web Audio `AudioBuffer` SFX/ambience and procedural Three.js point clouds for zero-latency offline gallery operation.
+- **Physical Scenography (Mana):** A detective evidence board behind the screens (star charts, `MISSING` posters, `TOP SECRET` clippings, red yarn) and a warm wooden investigation desk under a study lamp with physical clues, field maps, headphones, a magnifying glass, and a `"PLAY ME"` QR card.
+- **Dual Displays & Visuals:** An old **32" Philips PFL TV** runs the playable game (**LOST SIGNAL** & **EXPEDITION**) paired with an **8BitDo Arcade Stick**, while a small **14" CRT** displays **Martin**'s **TouchDesigner virus creation** alongside **retro-projected visuals**.
+- **Hardware, Code & Offline Reliability (Maxime):** Full hardware installation & configuration, website/hub coding, pre-decoded local Web Audio `AudioBuffer` SFX/ambience, and procedural Three.js point clouds for zero-latency offline gallery operation.
 
 ---
 

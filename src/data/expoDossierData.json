@@ -146,11 +146,11 @@
     "specs": [
       {
         "title": "The Father's Investigation Desk",
-        "body": "A warm wooden desk lit by a study lamp, scattered with field maps, a magnifying glass, notebooks, headphones, a backpack, and a \"PLAY ME\" QR card."
+        "body": "Curated by Mana: a warm wooden desk lit by a study lamp, scattered with field maps, a magnifying glass, notebooks, headphones, a backpack, physical clues, and a \"PLAY ME\" QR card."
       },
       {
-        "title": "The Evidence Wall",
-        "body": "Covered in star charts, MISSING posters, TOP SECRET clippings, waveform printouts, and red yarn tracing the disappearance of Kai & Leo."
+        "title": "The Evidence Wall & Dual Screens",
+        "body": "Mana's detective board sits behind a 32\" Philips PFL TV running the playable game, paired with a 14\" CRT displaying Martin's TouchDesigner virus creation and retro-projected visuals."
       },
       {
         "title": "8BitDo Arcade Stick Controls",
@@ -158,7 +158,7 @@
       },
       {
         "title": "Hardware & Audio Engine",
-        "body": "Runs Next.js, Canvas 2D, Three.js WebGL, and pre-decoded local Web Audio offline on the exhibition monitor with zero latency."
+        "body": "Installed and configured by Maxime: Next.js, Canvas 2D, Three.js WebGL, and pre-decoded local Web Audio running offline with zero latency."
       }
     ],
     "speculativeHeading": "With Unlimited Resources...",
@@ -172,7 +172,7 @@
         "name": "Aisah",
         "badge": "MYCELIUM & THREAT",
         "concept": "We used to hear the hill from here",
-        "body": "Mycelium consciousness, alien skeletal anatomy, and the invasive viral spore hazard.",
+        "body": "All LOST SIGNAL game assets, mycelium consciousness, alien skeletal anatomy, and the invasive viral spore hazard.",
         "highlight": false,
         "poster": "/assets/posters/aisah.png",
         "linkedin": "https://www.linkedin.com/in/aisah-johansson-262779221/"
@@ -181,7 +181,7 @@
         "name": "Mana",
         "badge": "SPECULATIVE SATIRE",
         "concept": "NewLife // Anti-Digital Society",
-        "body": "Anti-digital philosophy and tactile, hands-on physical arcade cabinet direction.",
+        "body": "Anti-digital philosophy, detective evidence board behind the screens, and physical clues on the investigation table.",
         "highlight": false,
         "poster": "/assets/posters/mana.png",
         "linkedin": "https://www.linkedin.com/in/mana-202461248/"
@@ -190,16 +190,16 @@
         "name": "Martin",
         "badge": "3D ENGINE & BOTANY",
         "concept": "Ørgäæ",
-        "body": "3D Three.js LiDAR raycasting engine (220,000 points), cave map, and floral resonance mechanics.",
+        "body": "TouchDesigner virus creation & retro-projected visuals on the 14\" CRT, audio files & fonts, 3D Three.js LiDAR engine, cave map, and floral resonance.",
         "highlight": true,
         "poster": "/assets/posters/martin.png",
         "linkedin": "https://www.linkedin.com/in/javormartiin/"
       },
       {
         "name": "Maxime",
-        "badge": "ARCADE & NARRATIVE",
+        "badge": "ARCADE & CODE",
         "concept": "Chromatic Symbiosis",
-        "body": "CRT cabinet architecture, 8BitDo arcade stick engine, LOST SIGNAL narrative, and unified web launcher.",
+        "body": "Full hardware installation & configuration, coding, unified web launcher, and 8BitDo arcade stick engine.",
         "highlight": true,
         "poster": "/assets/posters/maxime.png",
         "linkedin": "https://www.linkedin.com/in/maxime-dewynter/"
