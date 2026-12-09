@@ -11,7 +11,13 @@ import {
   PLAYER_HEIGHT,
 } from "./physics";
 import type { RenderContext } from "./renderer";
-import { buildCaveGroundMask, buildForegroundMask, isCaveGroundSolid, isForegroundSolid } from "./scenery";
+import {
+  buildCaveGroundMask,
+  buildCaveRoofData,
+  buildForegroundMask,
+  isCaveGroundSolid,
+  isForegroundSolid,
+} from "./scenery";
 import type {
   EndingPlayerState,
   FakeEye,
@@ -56,6 +62,7 @@ export function createSignalEngine(
 ): SignalEngine {
   let fgMask: ForegroundMask | null = buildForegroundMask(assets.foregroundWalking);
   let caveMask: ForegroundMask | null = buildCaveGroundMask(assets.caveGround);
+  let caveRoofData = buildCaveRoofData(assets.caveRoof);
 
   const lidar: LidarBuffer = {
     ptX: new Float32Array(MAXP),
@@ -182,6 +189,9 @@ export function createSignalEngine(
     if (!caveMask && assets.caveGround.complete && assets.caveGround.naturalWidth > 0) {
       caveMask = buildCaveGroundMask(assets.caveGround);
       snapCaveToMask();
+    }
+    if (!caveRoofData && assets.caveRoof.complete && assets.caveRoof.naturalWidth > 0) {
+      caveRoofData = buildCaveRoofData(assets.caveRoof);
     }
   };
 
@@ -394,9 +404,10 @@ export function createSignalEngine(
       P.vx = 0;
     }
 
+    const caveRoofMask = caveRoofData?.mask ?? null;
     P.vy = Math.min(420, P.vy + 620 * dt);
-    movePlayerX(P, world, fgMask, P.x + P.vx * dt, caveMask);
-    movePlayerY(P, world, fgMask, P.y + P.vy * dt, caveMask);
+    movePlayerX(P, world, fgMask, P.x + P.vx * dt, caveMask, caveRoofMask);
+    movePlayerY(P, world, fgMask, P.y + P.vy * dt, caveMask, caveRoofMask);
     P.anim += dt * Math.abs(P.vx) * 0.14;
     if (P.x < 6) P.x = 6;
     if (P.y > (isIn ? MH * TS + 20 : 285)) {
@@ -427,7 +438,7 @@ export function createSignalEngine(
       }
       for (let i = 0; i < 11; i++) {
         if (dl && Math.random() < dl * 0.14) continue;
-        castLidarRay(world, lidar, eyeX, eyeY, aim + rnd(-0.65, 0.65), 175, time, caveMask);
+        castLidarRay(world, lidar, eyeX, eyeY, aim + rnd(-0.65, 0.65), 175, time, caveMask, caveRoofMask);
       }
     }
     isScanningNow = scanning;
@@ -447,7 +458,8 @@ export function createSignalEngine(
           (i / 230) * Math.PI * 2 + rnd(-0.01, 0.01),
           220,
           time,
-          caveMask
+          caveMask,
+          caveRoofMask
         );
       }
       sfx.pulse();
@@ -796,6 +808,7 @@ export function createSignalEngine(
       fakeEyes,
       distortion: distortion(),
       endCamX: endCamX(),
+      caveRoofCanvas: caveRoofData?.canvas ?? null,
     }),
     dispose: () => {
       for (const id of timers) clearTimeout(id);
