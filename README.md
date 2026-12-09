@@ -34,11 +34,11 @@ Instead of fragmenting our group pavilion into four disconnected mini-demos, our
 - **Surface Arrival (2D):** Your spaceship glides in diagonally onto Planet Ørgäæ; step out onto two-layer foreground grass, cross the chasm where the virus rises, and open pyramid log boxes.
 - **Inside the Tower (2D Monochrome Stealth):** Map pitch-black rooms with your handheld **LiDAR scanner** and **360° sonar pulse**, collect all **6 audio recordings**, hide in dark alcoves, solve the lever sequence, and step through the folded light portal.
 
-### 2. EXPEDITION — *v1.0 Archive* (Accessible via `THE CONCEPT` Dossier)
-A 3-stage playable archive of our first prototype:
-1. **Stage 1 — 2D Surface:** Land on Ørgäæ and trek east to the mountain cave (or board your ship early).
-2. **Stage 2 — 3D Dark Cave:** Spray persistent white LiDAR dots onto pitch-black walls, eliminate patrolling aliens with your photonic beam, lock the heavy main door, recover the cure from the locker, and reach the glowing **exit bulkhead door** before the **5:00** infection timer runs out.
-3. **Stage 3 — Return & Liftoff:** Escape back to the surface, run west to your spaceship, and launch off the planet.
+### 2. EXPEDITION — *v1.0 Archive* (Accessible via `THE CONCEPT` Dossier or `/game`)
+A 3-stage playable archive of our first prototype, driven by `intro2dContent.json` and `lidar3dContent.json`:
+1. **Stage 1 — 2D Surface:** Land on Planet Ørgäæ and trek east past the **containment warning board** toward the mountain cave entrance—or return to your spaceship early to abandon the planet (`"YOU SURVIVED. THE PLANET DIDN'T."`).
+2. **Stage 2 — 3D Dark Cave:** Tap to spray persistent white LiDAR dots onto pitch-black walls and burn/dissolve infected aliens with white photonic light, lock the heavy main door to trap the virus, open the locker to recover the cure alongside three pressed leaves and a warning letter from twin sons **Kai & Leo** (*"The signal from the other side isn't us"*), and reach the **exit door** before the **3:00** virus timer blurs your vision and runs out.
+3. **Stage 3 — Return & Liftoff:** Escape back to the surface, run west to your spaceship to cure yourself, and read the boys' final letter before liftoff.
 
 ---
 
@@ -47,7 +47,7 @@ A 3-stage playable archive of our first prototype:
 ### Main Menu & Concept Modal
 | Action | 8BitDo Arcade Stick | Keyboard |
 | :--- | :--- | :--- |
-| **Navigate / Switch Tabs** | Joystick | `Arrow Keys` |
+| **Navigate / Switch Tabs** | Joystick | `Arrow Keys` / `Tab` |
 | **Select / Activate** | `A` | `Enter` / `Space` |
 | **Open Concept Dossier** | `Y` | `Y` |
 | **Close Concept Dossier** | `B` / `Start` / `Select` | `Esc` |
@@ -56,7 +56,7 @@ A 3-stage playable archive of our first prototype:
 
 ### In-Game Controls
 - **LOST SIGNAL:** `Stick` move • `A` jump • `Hold X / RT` scan • `Y` pulse • `B` use / hide • `LB / RB` respawn • `Select + Start` exit *(Keyboard: `A/D`, `W/Space`, `Hold F / Mouse`, `Q`, `E`, `R`, `Esc`)*.
-- **EXPEDITION (3D Cave):** `Stick` move / turn • `A` paint scan • `B` use / lock • `B + Stick` look up / down • `Select + Start` exit *(Keyboard/Mouse: `WASD / Arrows`, `Click / Space`, `E`, `Shift` sprint, `Esc`)*.
+- **EXPEDITION (3D Cave):** `Stick` move / turn • `Tap A` paint LiDAR & burn aliens • `B` use / lock • `B + Stick` look up / down • `Select + Start` exit *(Keyboard/Mouse: `WASD / Arrows`, `Tap Click / Space`, `E`, `M` map, `Shift` sprint, `Esc`)*.
 
 ---
 
@@ -78,3 +78,12 @@ pnpm start
 - **Physical Scenography:** A warm wooden investigation desk under a study lamp, surrounded by an evidence wall of star charts, `MISSING` posters, `TOP SECRET` clippings, red yarn, field maps, headphones, a magnifying glass, and a `"PLAY ME"` QR card.
 - **Controls & Display:** Exhibition monitor paired with an **8BitDo Arcade Stick** and an idle broken-glass attract flash to draw in passersby.
 - **Offline Reliability:** Pre-decoded local Web Audio `AudioBuffer` SFX/ambience and procedural Three.js point clouds for zero-latency offline gallery operation.
+
+---
+
+## ♿ Accessibility
+- **Landmarks & Headings:** `<main>` safe-zone container, `<nav aria-label="Main menu">`, and screen-reader-only `<h1>` headings on the main hub, **LOST SIGNAL**, and **EXPEDITION** (`/game`).
+- **Keyboard & Focus Management:** `Tab` / `Shift+Tab` navigation with `focus-visible` rings on buttons, tabs, and the **LOST SIGNAL** canvas; `Tab` stays synced with menu selection and is trapped inside the **Concept Dossier** modal while open, restoring focus to `"THE CONCEPT"` on close.
+- **ARIA & Canvas Labels:** `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, and `role="tablist"` / `role="tab"` / `role="tabpanel"` on the Concept Dossier; dialog ARIA on **EXPEDITION** win/lose/abandon/milestone modals; descriptive `aria-label`s on all game `<canvas>` elements.
+- **Motion Sensitivity:** Respects `prefers-reduced-motion: reduce` by disabling the periodic idle flash overlay on the main hub.
+- **Creator Profiles:** External LinkedIn profile links for all four creators in the Concept Dossier's **Creators** tab.
