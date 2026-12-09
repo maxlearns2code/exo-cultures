@@ -103,8 +103,8 @@ export function HelmetVisorOverlay({
       />
 
       {/* Inside-Visor Top-Left: Remaining Time Bar */}
-      <div className="hidden sm:flex absolute top-9 left-[13%] w-36 text-[8px] font-mono tracking-widest drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
-        <div className="relative w-full h-3.5 rounded bg-[#010a04]/75 overflow-hidden flex items-center justify-center">
+      <div className="hidden sm:flex absolute top-9 left-[13%] w-40 arcade-text text-[7px] tracking-wider drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
+        <div className="relative w-full h-4 rounded-none border border-[#e9ecea]/45 bg-[#010a04]/75 overflow-hidden flex items-center justify-center">
           <div
             className={`absolute inset-y-0 left-0 transition-all duration-150 ${
               cureApplied
@@ -120,8 +120,8 @@ export function HelmetVisorOverlay({
       </div>
 
       {/* Inside-Visor Top-Right: Running Energy */}
-      <div className="hidden sm:flex absolute top-9 right-[13%] w-36 text-[8px] font-mono tracking-widest drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
-        <div className="relative w-full h-3.5 rounded bg-[#010a04]/75 overflow-hidden flex items-center justify-center">
+      <div className="hidden sm:flex absolute top-9 right-[13%] w-40 arcade-text text-[7px] tracking-wider drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
+        <div className="relative w-full h-4 rounded-none border border-[#e9ecea]/45 bg-[#010a04]/75 overflow-hidden flex items-center justify-center">
           <div
             className="absolute inset-y-0 left-0 transition-all duration-150 bg-gradient-to-r from-[#0284c7] to-[#38bdf8]"
             style={{ width: `${energy}%` }}
