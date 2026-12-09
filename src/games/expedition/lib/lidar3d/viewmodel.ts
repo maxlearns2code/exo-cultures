@@ -493,12 +493,12 @@ export function createExplorerViewmodel(camera: THREE.PerspectiveCamera): Explor
         flashlight.angle = 0.24;
         sprayCone.scale.set(0.32, 0.32, 1.45);
       } else if (s.mode === "bloom") {
-        emitterGlowMat.color.setHex(0xf472b6);
-        canisterCoreMat.color.setHex(0xff5fa8);
-        sprayConeMat.color.setHex(0xf472b6);
-        muzzleLight.color.setHex(0xff5fa8);
-        visorLight.color.setHex(0xf472b6);
-        flashlight.color.setHex(0xfbcfe8);
+        emitterGlowMat.color.setHex(0x86efac);
+        canisterCoreMat.color.setHex(0x4ade80);
+        sprayConeMat.color.setHex(0x86efac);
+        muzzleLight.color.setHex(0x86efac);
+        visorLight.color.setHex(0x4ade80);
+        flashlight.color.setHex(0xeef7f1);
         flashlight.angle = 0.5;
         sprayCone.scale.set(0.8, 0.8, 0.75);
       } else {
