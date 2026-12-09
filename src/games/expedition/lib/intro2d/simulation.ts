@@ -52,7 +52,7 @@ export function createInitialIntro2DState(mode: "intro" | "return" = "intro"): I
     facing: isReturn ? -1 : 1,
     runDist: 0,
     lastStepFrame: -1,
-    cameraX: isReturn ? WORLD_WIDTH - 480 : 0,
+    cameraX: isReturn ? Math.max(0, WORLD_WIDTH - 960) : 0,
     time: 0,
     motes: createDustMotes(),
   };
@@ -267,8 +267,9 @@ export function stepIntro2D(
     state.py = GROUND_Y;
   }
 
-  const targetCamX = Math.max(0, Math.min(WORLD_WIDTH - viewW, state.px - viewW * 0.34));
-  state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 7.5);
+  const maxCamX = Math.max(0, WORLD_WIDTH - viewW);
+  const targetCamX = Math.max(0, Math.min(maxCamX, state.px - viewW * 0.34));
+  state.cameraX = Math.max(0, Math.min(maxCamX, state.cameraX + (targetCamX - state.cameraX) * Math.min(1, dt * 7.5)));
 
   if (state.landingPhase === "landed" && state.introStepTimer === 0 && state.px > RAMP_END_X + 75) {
     state.hasLeftShip = true;
