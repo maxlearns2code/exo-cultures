@@ -25,8 +25,8 @@
   "status": {
     "shipDeparting": "SPACESHIP LAUNCHING // LEAVING PLANET ØRGÄÆ...",
     "returnMode": [
-      "CURE RECOVERED // VIRUS SEALED.",
-      "RUN WEST TO RETURN TO YOUR SPACESHIP."
+      "CURE RECOVERED // PLANET SAVED.",
+      "RUN WEST TO YOUR SPACESHIP TO CURE YOURSELF."
     ],
     "introLanded": [
       "YOU LANDED ON PLANET ØRGÄÆ.",

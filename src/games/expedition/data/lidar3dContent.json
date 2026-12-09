@@ -7,13 +7,13 @@
     },
     "lockerOpened": {
       "title": "LOCKER OPENED: CURE RECOVERED",
-      "body": "Inside the locker, beside the cure, you find a folded letter and three pressed leaves from the humming forest, a clue left by your twin sons, Kai and Leo.",
+      "body": "Inside the locker, you take the cure along with a folded letter and three pressed leaves from the humming forest, a clue left by your twin sons, Kai and Leo. Escape the cave and reach your spaceship to cure yourself.",
       "letterQuote": "Dad, if this reaches you: don't stay in the green air, and don't follow the voices calling our names. Save yourself and our future. The signal from the other side isn't us. - Kai & Leo",
       "continueButton": "CONTINUE"
     },
     "win": {
       "title": "VISION CLEARED — MISSION COMPLETE",
-      "subtitle": "Inside the locker, you took the cure—and found a letter tucked beside it:",
+      "subtitle": "Back aboard your spaceship, you finally use the cure from the locker and look again at the letter your sons left:",
       "letterGreeting": "“Dear Dad,",
       "letterBody": "We drew two stars on the window so you can see our house from space. Be brave in the dark, lock the bad bug away, and come home soon. We saved you the biggest pancakes.",
       "letterSignOff": "— Love, your twin sons”"
