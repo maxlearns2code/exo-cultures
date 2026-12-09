@@ -85,6 +85,15 @@ export interface PaintBeamFX {
   fadeAlpha: number;
 }
 
+export interface AlienExplosionFX {
+  geo: THREE.BufferGeometry;
+  pos: Float32Array;
+  vel: Float32Array;
+  life: Float32Array;
+  maxParticles: number;
+  headIdx: number;
+}
+
 export interface ExitDoorState {
   statusLight: THREE.PointLight;
   indicatorMat: THREE.MeshBasicMaterial;
@@ -105,6 +114,7 @@ export interface LidarWorld {
   pointMat: THREE.ShaderMaterial;
   ambientSporeMat: THREE.ShaderMaterial;
   beamFX: PaintBeamFX;
+  explosionFX: AlienExplosionFX;
   lightMapTex: THREE.DataTexture;
   lightMapData: Uint8Array;
   lightMapFloat: Float32Array;

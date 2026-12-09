@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import {
+  AlienExplosionFX,
   AlienPatrol,
   LevelBox,
   LidarWorld,
@@ -802,6 +803,38 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
   beamLines.frustumCulled = false;
   scene.add(beamLines);
 
+  // Alien Death Blood Explosion Particle Pool
+  const maxExplosionParticles = 320;
+  const exPos = new Float32Array(maxExplosionParticles * 3);
+  const exVel = new Float32Array(maxExplosionParticles * 3);
+  const exLife = new Float32Array(maxExplosionParticles).fill(0);
+  for (let i = 0; i < maxExplosionParticles; i++) exPos[i * 3 + 1] = -999;
+
+  const exGeo = track(new THREE.BufferGeometry());
+  exGeo.setAttribute("position", new THREE.BufferAttribute(exPos, 3).setUsage(THREE.DynamicDrawUsage));
+  const exMat = track(
+    new THREE.PointsMaterial({
+      color: 0xdc2626,
+      size: 0.14,
+      transparent: true,
+      opacity: 0.94,
+      depthWrite: false,
+    })
+  );
+  const exPoints = new THREE.Points(exGeo, exMat);
+  exPoints.frustumCulled = false;
+  exPoints.renderOrder = 3;
+  scene.add(exPoints);
+
+  const explosionFX: AlienExplosionFX = {
+    geo: exGeo,
+    pos: exPos,
+    vel: exVel,
+    life: exLife,
+    maxParticles: maxExplosionParticles,
+    headIdx: 0,
+  };
+
   return {
     boxes,
     mapWalls,
@@ -824,6 +857,7 @@ export function buildLidarWorld(scene: THREE.Scene): LidarWorld {
       maxBeams,
       fadeAlpha: 0,
     },
+    explosionFX,
     lightMapTex,
     lightMapData,
     lightMapFloat,

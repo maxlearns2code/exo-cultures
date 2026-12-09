@@ -123,6 +123,25 @@ function paintLightMap(
   world.lightMapDirty = true;
 }
 
+function spawnAlienBloodExplosion(world: LidarWorld, x: number, y: number, z: number, count = 56) {
+  const fx = world.explosionFX;
+  for (let k = 0; k < count; k++) {
+    const idx = fx.headIdx;
+    const i3 = idx * 3;
+    fx.pos[i3] = x + (Math.random() - 0.5) * 0.32;
+    fx.pos[i3 + 1] = y + (Math.random() - 0.5) * 0.35;
+    fx.pos[i3 + 2] = z + (Math.random() - 0.5) * 0.32;
+    const angle = Math.random() * Math.PI * 2;
+    const spd = 1.6 + Math.random() * 4.2;
+    fx.vel[i3] = Math.cos(angle) * spd;
+    fx.vel[i3 + 1] = 1.4 + Math.random() * 3.4;
+    fx.vel[i3 + 2] = Math.sin(angle) * spd;
+    fx.life[idx] = 0.8 + Math.random() * 0.85;
+    fx.headIdx = (idx + 1) % fx.maxParticles;
+  }
+  fx.geo.attributes.position.needsUpdate = true;
+}
+
 function addWhitePaintPoint(world: LidarWorld, t: number, b: LevelBox, ax: number): [number, number, number] {
   const i = world.headIdx * 3;
   const ptT = Math.max(0.05, t - 0.012);
@@ -213,6 +232,7 @@ export function damageAliensInBeam(
       // Keep mesh/eyeLight in the scene graph (intensity=0) to avoid Three.js PointLight shader recompilation stall
       alien.spriteMat.visible = false;
       alien.eyeLight.intensity = 0;
+      spawnAlienBloodExplosion(world, alien.x, 0.85, alien.z, 56);
       callbacks.onPowerupCue?.();
     }
   }
@@ -592,6 +612,33 @@ export function animateLidarWorld(world: LidarWorld, dt = 0.016) {
     if (world.beamFX.fadeAlpha <= 0.001) {
       world.beamFX.lineGeo.setDrawRange(0, 0);
     }
+  }
+
+  // Update alien blood explosion particles
+  const ex = world.explosionFX;
+  let exUpdated = false;
+  for (let i = 0; i < ex.maxParticles; i++) {
+    if (ex.life[i] > 0) {
+      ex.life[i] -= dt;
+      const i3 = i * 3;
+      if (ex.life[i] <= 0) {
+        ex.pos[i3 + 1] = -999;
+      } else {
+        ex.vel[i3 + 1] -= 9.5 * dt;
+        ex.pos[i3] += ex.vel[i3] * dt;
+        ex.pos[i3 + 1] = Math.max(0.03, ex.pos[i3 + 1] + ex.vel[i3 + 1] * dt);
+        ex.pos[i3 + 2] += ex.vel[i3 + 2] * dt;
+        if (ex.pos[i3 + 1] <= 0.035) {
+          ex.vel[i3] *= 0.65;
+          ex.vel[i3 + 1] = 0;
+          ex.vel[i3 + 2] *= 0.65;
+        }
+      }
+      exUpdated = true;
+    }
+  }
+  if (exUpdated) {
+    ex.geo.attributes.position.needsUpdate = true;
   }
 
   world.pointMat.uniforms.uNow.value = world.now;
