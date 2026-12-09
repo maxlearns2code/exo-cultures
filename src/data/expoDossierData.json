@@ -166,7 +166,8 @@
         "concept": "We used to hear the hill from here",
         "body": "Mycelium consciousness, alien skeletal anatomy, and the invasive viral spore hazard.",
         "highlight": false,
-        "poster": "/assets/posters/aisah.png"
+        "poster": "/assets/posters/aisah.png",
+        "linkedin": "https://www.linkedin.com/in/aisah-johansson-262779221/"
       },
       {
         "name": "Mana",
@@ -174,7 +175,8 @@
         "concept": "NewLife // Anti-Digital Society",
         "body": "Anti-digital philosophy and tactile, hands-on physical arcade cabinet direction.",
         "highlight": false,
-        "poster": "/assets/posters/mana.png"
+        "poster": "/assets/posters/mana.png",
+        "linkedin": "https://www.linkedin.com/in/mana-202461248/"
       },
       {
         "name": "Martin",
@@ -182,7 +184,8 @@
         "concept": "Ørgäæ",
         "body": "3D Three.js LiDAR raycasting engine (220,000 points), cave map, and floral resonance mechanics.",
         "highlight": true,
-        "poster": "/assets/posters/martin.png"
+        "poster": "/assets/posters/martin.png",
+        "linkedin": "https://www.linkedin.com/in/javormartiin/"
       },
       {
         "name": "Maxime",
@@ -190,7 +193,8 @@
         "concept": "Chromatic Symbiosis",
         "body": "CRT cabinet architecture, 8BitDo arcade stick engine, LOST SIGNAL narrative, and unified web launcher.",
         "highlight": true,
-        "poster": "/assets/posters/maxime.png"
+        "poster": "/assets/posters/maxime.png",
+        "linkedin": "https://www.linkedin.com/in/maxime-dewynter/"
       }
     ]
   }

@@ -240,6 +240,20 @@ export function DossierTabContent({
                   </p>
                   <p className="text-[#d4d8d6]/85 text-[10px] leading-snug">{member.body}</p>
                 </div>
+                {member.linkedin && (
+                  <div className="mt-auto pt-1.5 border-t border-[#e9ecea]/15">
+                    <a
+                      href={member.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${member.name} on LinkedIn (opens in a new tab)`}
+                      className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#e9ecea] hover:text-white underline decoration-[#e9ecea]/40 hover:decoration-white underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e9ecea] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0c0c]"
+                    >
+                      <span>LINKEDIN</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                )}
               </div>
             ))}
           </div>
