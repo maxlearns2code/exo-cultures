@@ -3,6 +3,7 @@
 import React from "react";
 import { ControlHints, ControlHintItem } from "@/components/molecules/ControlHints";
 import { useGamepadConnected } from "@/hooks/useGamepadConnected";
+import intro2dContent from "../data/intro2dContent.json";
 
 const GAMEPAD_HINTS: ControlHintItem[] = [
   { keys: "Stick", label: "run" },
@@ -21,6 +22,7 @@ export interface Intro2DHUDProps {
   signalStrength: number;
   statusBanner: string;
   statusLines?: string[];
+  nearBoard?: boolean;
   transitioning: boolean;
 }
 
@@ -29,6 +31,7 @@ export function Intro2DHUD({
   signalStrength,
   statusBanner,
   statusLines = [],
+  nearBoard = false,
   transitioning,
 }: Intro2DHUDProps) {
   const hasGamepad = useGamepadConnected();
@@ -40,10 +43,10 @@ export function Intro2DHUD({
         <div className="flex items-center gap-2.5 sm:pl-24">
           <div>
             <h1 className="text-[10px] md:text-xs font-bold tracking-wider uppercase arcade-text text-[#e9ecea]">
-              PART 1 // PLANET ØRGÄÆ SURFACE
+              {intro2dContent.hud.title}
             </h1>
             <p className="text-[9px] tracking-widest hidden sm:block mt-0.5 text-[#b9bfbc]/75">
-              CROSS THE ROCKY SURFACE TO THE MOUNTAIN CAVE ENTRANCE
+              {intro2dContent.hud.subtitle}
             </p>
           </div>
         </div>
@@ -51,7 +54,7 @@ export function Intro2DHUD({
         <div className="flex items-center gap-3 sm:pr-44">
           <div className="flex flex-col items-end gap-1.5 min-w-[150px] md:min-w-[210px]">
             <div className="flex items-center justify-between w-full arcade-text text-[8px] font-bold">
-              <span className="text-[#b9bfbc]">CAVE ENTRANCE:</span>
+              <span className="text-[#b9bfbc]">{intro2dContent.hud.distanceLabel}</span>
               <span className="text-[#e9ecea]">{distanceMeters}m</span>
             </div>
             <div className="w-full h-2.5 rounded-none border overflow-hidden border-[#e9ecea]/50 bg-[#050606]">
@@ -64,8 +67,8 @@ export function Intro2DHUD({
         </div>
       </div>
 
-      {/* SYSTEM STATUS LINES (appear slowly line-by-line after landing) */}
-      {(statusLines.length > 0 || statusBanner) && (
+      {/* SYSTEM STATUS LINES (appear slowly line-by-line after landing, hidden when reading board) */}
+      {!nearBoard && (statusLines.length > 0 || statusBanner) && (
         <div className="absolute top-24 sm:top-24 left-0 right-0 z-20 pointer-events-none flex flex-col items-center gap-1.5 px-4 text-center">
           {(statusLines.length > 0 ? statusLines : [statusBanner]).map((line) => (
             <div
@@ -78,15 +81,29 @@ export function Intro2DHUD({
         </div>
       )}
 
+      {/* WARNING BOARD POPUP ABOVE ASTRONAUT AT BUILDING ENTRANCE */}
+      {nearBoard && !transitioning && (
+        <div className="absolute top-24 left-0 right-0 z-30 pointer-events-none flex justify-center px-4">
+          <div className="max-w-md w-full p-3.5 bg-[#0a0c0c]/95 border-2 border-[#f59e0b]/85 shadow-[0_0_24px_rgba(245,158,11,0.2)] text-left">
+            <p className="arcade-text text-[8px] text-[#f59e0b] mb-1.5 tracking-wider">
+              {intro2dContent.warningBoard.title}
+            </p>
+            <p className="text-[11px] leading-relaxed text-[#e9ecea] whitespace-pre-line">
+              {intro2dContent.warningBoard.body}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* TRANSITION WASH INTO 3D GAME */}
       {transitioning && (
         <div className="absolute inset-0 z-40 bg-[#e9ecea]/15 backdrop-blur-[2px] flex items-center justify-center animate-pulse">
           <div className="px-6 py-4 bg-[#050606]/95 border-2 border-[#e9ecea] text-center shadow-[0_0_40px_rgba(233,236,234,0.3)]">
             <p className="arcade-text text-xs md:text-sm text-[#e9ecea]">
-              ENTERING SUBTERRANEAN STRUCTURE
+              {intro2dContent.transition.title}
             </p>
             <p className="text-[10px] text-[#b9bfbc] mt-2 tracking-widest">
-              CALIBRATING 3D PHOTONIC LIDAR...
+              {intro2dContent.transition.subtitle}
             </p>
           </div>
         </div>

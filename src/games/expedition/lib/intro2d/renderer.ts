@@ -1,4 +1,4 @@
-import { GROUND_Y, INTRO_2D_ASSET_PATHS, SHIP_X, VIRTUAL_HEIGHT } from "./constants";
+import { GROUND_Y, INTRO_2D_ASSET_PATHS, SHIP_X, VIRTUAL_HEIGHT, WARNING_BOARD_SIZE } from "./constants";
 import { getLandmarkMetrics } from "./simulation";
 import { Intro2DAssets, Intro2DState } from "./types";
 
@@ -17,6 +17,7 @@ export function loadIntro2DAssets(): Intro2DAssets {
     ship: loadImg(INTRO_2D_ASSET_PATHS.ship),
     building: loadImg(INTRO_2D_ASSET_PATHS.building),
     explorer: loadImg(INTRO_2D_ASSET_PATHS.explorer),
+    board: loadImg(INTRO_2D_ASSET_PATHS.board),
   };
 }
 
@@ -79,7 +80,7 @@ export function renderIntro2D(
   entered: boolean,
   viewH = VIRTUAL_HEIGHT
 ) {
-  const { shipW, shipH, bldgW, bldgH, buildingX, doorCenterX, doorCenterY } = getLandmarkMetrics(assets);
+  const { shipW, shipH, bldgW, bldgH, buildingX, boardX, doorCenterX, doorCenterY } = getLandmarkMetrics(assets);
   const pulseBeacon = 0.55 + 0.45 * Math.sin(state.time * 3.1);
   const shakeX = state.shakeAmount > 0.05 ? Math.round((Math.random() - 0.5) * 2 * state.shakeAmount) : 0;
   const shakeY = state.shakeAmount > 0.05 ? Math.round((Math.random() - 0.5) * 2 * state.shakeAmount) : 0;
@@ -209,6 +210,17 @@ export function renderIntro2D(
     for (let gx = startTile; gx < state.cameraX + viewW + gW; gx += gW) {
       ctx.drawImage(assets.ground, gx, gY, gW, gH);
     }
+  }
+
+  // 3c-2. Warning Board at building entrance
+  if (assets.board.complete && assets.board.naturalWidth > 0) {
+    ctx.drawImage(
+      assets.board,
+      boardX - WARNING_BOARD_SIZE * 0.5,
+      GROUND_Y - WARNING_BOARD_SIZE + 4,
+      WARNING_BOARD_SIZE,
+      WARNING_BOARD_SIZE
+    );
   }
 
   // 3d. Human Explorer Sprite (hidden inside cockpit until spaceship lands or after boarding to leave)

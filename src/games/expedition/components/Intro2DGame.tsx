@@ -42,6 +42,7 @@ export function Intro2DGame({
   const [statusLines, setStatusLines] = useState<string[]>([]);
   const [abandonedPlanet, setAbandonedPlanet] = useState<boolean>(false);
   const [transitioning, setTransitioning] = useState<boolean>(false);
+  const [nearBoard, setNearBoard] = useState<boolean>(false);
 
   const safeReturnToHub = useCallback(() => {
     audioRef.current?.playButton();
@@ -175,6 +176,7 @@ export function Intro2DGame({
       if (uiTick % 5 === 0) {
         setDistanceMeters(telemetry.distanceMeters);
         setSignalStrength(telemetry.signalStrength);
+        setNearBoard(telemetry.nearBoard);
         if (telemetry.statusBanner) {
           setStatusBanner(telemetry.statusBanner);
         }
@@ -239,6 +241,7 @@ export function Intro2DGame({
         signalStrength={signalStrength}
         statusBanner={statusBanner}
         statusLines={statusLines}
+        nearBoard={nearBoard}
         transitioning={transitioning}
       />
 

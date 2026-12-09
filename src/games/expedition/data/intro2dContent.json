@@ -1,0 +1,27 @@
+{
+  "hud": {
+    "title": "PART 1 // PLANET ØRGÄÆ SURFACE",
+    "subtitle": "CROSS THE ROCKY SURFACE TO THE MOUNTAIN CAVE ENTRANCE",
+    "distanceLabel": "CAVE ENTRANCE:"
+  },
+  "warningBoard": {
+    "title": "CONTAINMENT WARNING // CAVE ENTRANCE",
+    "body": "DANGER: VIRUS OUTBREAK AHEAD.\nSEAL THE MAIN DOOR INSIDE TO SAVE ØRGÄÆ, OR RETURN TO YOUR SHIP AND FLEE IF YOU DON'T HAVE THE NERVE."
+  },
+  "transition": {
+    "title": "ENTERING SUBTERRANEAN STRUCTURE",
+    "subtitle": "CALIBRATING 3D PHOTONIC LIDAR..."
+  },
+  "status": {
+    "shipDeparting": "SPACESHIP LAUNCHING // LEAVING PLANET ØRGÄÆ...",
+    "returnMode": [
+      "CURE RECOVERED // VIRUS SEALED.",
+      "RUN WEST TO RETURN TO YOUR SPACESHIP."
+    ],
+    "introLanded": [
+      "YOU LANDED ON PLANET ØRGÄÆ.",
+      "A DANGEROUS VIRUS IS SPREADING INSIDE THE MOUNTAIN.",
+      "RUN EAST TO REACH THE CAVE ENTRANCE."
+    ]
+  }
+}

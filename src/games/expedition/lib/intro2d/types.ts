@@ -15,6 +15,7 @@ export interface Intro2DAssets {
   ship: HTMLImageElement;
   building: HTMLImageElement;
   explorer: HTMLImageElement;
+  board: HTMLImageElement;
 }
 
 export interface Intro2DInput {
@@ -57,6 +58,7 @@ export interface Intro2DTelemetry {
   distanceMeters: number;
   signalStrength: number;
   nearDoorway: boolean;
+  nearBoard: boolean;
   nearShip: boolean;
   shipDeparting: boolean;
   statusBanner?: string;

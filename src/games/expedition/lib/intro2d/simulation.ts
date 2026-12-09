@@ -5,8 +5,11 @@ import {
   RAMP_START_X,
   SHIP_DRAW_HEIGHT,
   SHIP_X,
+  WARNING_BOARD_OFFSET_X,
+  WARNING_BOARD_TRIGGER_DIST,
   WORLD_WIDTH,
 } from "./constants";
+import intro2dContent from "../../data/intro2dContent.json";
 import { DustMote, Intro2DAssets, Intro2DInput, Intro2DState, Intro2DTelemetry } from "./types";
 
 const LANDING_DESCENT_DURATION = 2.05;
@@ -64,9 +67,10 @@ export function getLandmarkMetrics(assets: Intro2DAssets) {
     ? Math.round((assets.building.naturalWidth / assets.building.naturalHeight) * BUILDING_DRAW_HEIGHT)
     : 453;
   const buildingX = WORLD_WIDTH - bldgW;
+  const boardX = buildingX + WARNING_BOARD_OFFSET_X;
   const doorCenterX = buildingX + bldgW * 0.62;
   const doorCenterY = GROUND_Y - 46;
-  return { shipW, shipH: SHIP_DRAW_HEIGHT, bldgW, bldgH: BUILDING_DRAW_HEIGHT, buildingX, doorCenterX, doorCenterY };
+  return { shipW, shipH: SHIP_DRAW_HEIGHT, bldgW, bldgH: BUILDING_DRAW_HEIGHT, buildingX, boardX, doorCenterX, doorCenterY };
 }
 
 function spawnBurst(motes: DustMote[], x: number, y: number, color: string, count: number) {
@@ -124,7 +128,7 @@ export function stepIntro2D(
   isReturnMode = false
 ): Intro2DTelemetry {
   state.time += dt;
-  const { shipW, buildingX, doorCenterX } = getLandmarkMetrics(assets);
+  const { shipW, buildingX, boardX, doorCenterX } = getLandmarkMetrics(assets);
 
   if (state.landingPhase !== "landed" && !entered) {
     state.landingElapsed += dt;
@@ -309,28 +313,35 @@ export function stepIntro2D(
   let statusLines: string[] = [];
   if (!entered) {
     if (state.shipDeparting) {
-      statusLines = ["SPACESHIP LAUNCHING // LEAVING PLANET ØRGÄÆ..."];
+      statusLines = [intro2dContent.status.shipDeparting];
     } else if (state.landingPhase === "landed") {
       if (isReturnMode) {
-        statusLines.push("CURE RECOVERED // VIRUS SEALED.");
-        statusLines.push("RUN WEST TO RETURN TO YOUR SPACESHIP.");
+        statusLines.push(...intro2dContent.status.returnMode);
       } else {
-        statusLines.push("YOU LANDED ON PLANET ØRGÄÆ.");
+        statusLines.push(intro2dContent.status.introLanded[0]);
         if (state.landedElapsed >= 2.0) {
-          statusLines.push("A DANGEROUS VIRUS IS SPREADING INSIDE THE MOUNTAIN.");
+          statusLines.push(intro2dContent.status.introLanded[1]);
         }
         if (state.landedElapsed >= 4.2) {
-          statusLines.push("RUN EAST TO REACH THE CAVE ENTRANCE.");
+          statusLines.push(intro2dContent.status.introLanded[2]);
         }
       }
       statusBanner = statusLines[statusLines.length - 1];
     }
   }
 
+  const nearBoard =
+    !isReturnMode &&
+    state.landingPhase === "landed" &&
+    !state.shipDeparting &&
+    !entered &&
+    Math.abs(state.px - boardX) < WARNING_BOARD_TRIGGER_DIST;
+
   return {
     distanceMeters: Math.max(0, Math.round(distToDoor / 9.5)),
     signalStrength: Math.min(100, Math.max(6, Math.round(100 - (distToDoor / (doorCenterX - RAMP_START_X)) * 94))),
     nearDoorway,
+    nearBoard,
     nearShip,
     shipDeparting: state.shipDeparting,
     statusBanner,
