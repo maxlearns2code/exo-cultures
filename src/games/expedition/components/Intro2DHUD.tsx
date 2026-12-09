@@ -3,6 +3,7 @@
 import React from "react";
 import { ControlHints, ControlHintItem } from "@/components/molecules/ControlHints";
 import { useGamepadConnected } from "@/hooks/useGamepadConnected";
+import { formatTimer } from "@/utils/format";
 import intro2dContent from "../data/intro2dContent.json";
 
 const GAMEPAD_HINTS: ControlHintItem[] = [
@@ -23,6 +24,7 @@ export interface Intro2DHUDProps {
   statusBanner: string;
   statusLines?: string[];
   nearBoard?: boolean;
+  returnRemainingSec?: number;
   transitioning: boolean;
 }
 
@@ -32,6 +34,7 @@ export function Intro2DHUD({
   statusBanner,
   statusLines = [],
   nearBoard = false,
+  returnRemainingSec,
   transitioning,
 }: Intro2DHUDProps) {
   const hasGamepad = useGamepadConnected();
@@ -52,18 +55,37 @@ export function Intro2DHUD({
         </div>
 
         <div className="flex items-center gap-3 sm:pr-44">
-          <div className="flex flex-col items-end gap-1.5 min-w-[150px] md:min-w-[210px]">
-            <div className="flex items-center justify-between w-full arcade-text text-[8px] font-bold">
-              <span className="text-[#b9bfbc]">{intro2dContent.hud.distanceLabel}</span>
-              <span className="text-[#e9ecea]">{distanceMeters}m</span>
+          {returnRemainingSec !== undefined ? (
+            <div className="flex flex-col items-end gap-1.5 min-w-[150px] md:min-w-[210px]">
+              <div className="flex items-center justify-between w-full arcade-text text-[8px] font-bold">
+                <span className="text-[#b9bfbc]">TIME:</span>
+                <span className={returnRemainingSec <= 45 ? "text-[#fb7185] animate-pulse" : "text-[#e9ecea]"}>
+                  {formatTimer(returnRemainingSec)}
+                </span>
+              </div>
+              <div className="w-full h-2.5 rounded-none border overflow-hidden border-[#e9ecea]/50 bg-[#050606]">
+                <div
+                  className={`h-full transition-all duration-150 bg-gradient-to-r from-[#991b1b] to-[#ef4444] ${
+                    returnRemainingSec <= 45 ? "animate-pulse" : ""
+                  }`}
+                  style={{ width: `${Math.max(0, Math.min(100, (returnRemainingSec / 180) * 100))}%` }}
+                />
+              </div>
             </div>
-            <div className="w-full h-2.5 rounded-none border overflow-hidden border-[#e9ecea]/50 bg-[#050606]">
-              <div
-                className="h-full transition-all duration-150 bg-gradient-to-r from-[#7c8280] via-[#b9bfbc] to-[#e9ecea] shadow-[0_0_10px_rgba(233,236,234,0.35)]"
-                style={{ width: `${signalStrength}%` }}
-              />
+          ) : (
+            <div className="flex flex-col items-end gap-1.5 min-w-[150px] md:min-w-[210px]">
+              <div className="flex items-center justify-between w-full arcade-text text-[8px] font-bold">
+                <span className="text-[#b9bfbc]">{intro2dContent.hud.distanceLabel}</span>
+                <span className="text-[#e9ecea]">{distanceMeters}m</span>
+              </div>
+              <div className="w-full h-2.5 rounded-none border overflow-hidden border-[#e9ecea]/50 bg-[#050606]">
+                <div
+                  className="h-full transition-all duration-150 bg-gradient-to-r from-[#7c8280] via-[#b9bfbc] to-[#e9ecea] shadow-[0_0_10px_rgba(233,236,234,0.35)]"
+                  style={{ width: `${signalStrength}%` }}
+                />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 

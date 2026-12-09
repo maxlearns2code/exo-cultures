@@ -12,7 +12,7 @@ import {
 
 export const MAX_LIDAR_POINTS = 240000;
 export const MAX_AMBIENT_SPORES = 360;
-export const MAX_CAVE_SURVIVAL_SEC = 300; // 5 minutes before breathed-in virus overwhelms the father
+export const MAX_CAVE_SURVIVAL_SEC = 180; // 3 minutes from entering the cave to curing yourself at the ship
 export const LIGHTMAP_SIZE = 128;
 export const PAINT_LIFETIME_SEC = 240.0; // White light-paint dots persist to mark explored paths
 

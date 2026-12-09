@@ -41,7 +41,7 @@ export interface CaveMapData {
 interface GameProps {
   onReturnToHub: () => void;
   onRestart?: () => void;
-  onExitToSurface?: () => void;
+  onExitToSurface?: (remainingSec: number) => void;
 }
 
 export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
@@ -54,7 +54,7 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
   const [gameOver, setGameOver] = useState<"win" | "lose" | null>(null);
   const [loseReason, setLoseReason] = useState<LoseReason>("virus");
   const [suitFilter, setSuitFilter] = useState<number>(100);
-  const [remainingSec, setRemainingSec] = useState<number>(300);
+  const [remainingSec, setRemainingSec] = useState<number>(180);
   const [blurPx, setBlurPx] = useState<number>(0);
   const [energy, setEnergy] = useState<number>(100);
   const [isHiddenInDark, setIsHiddenInDark] = useState<boolean>(true);
@@ -137,7 +137,7 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
     let sayTimeout: ReturnType<typeof setTimeout> | null = null;
     let latestInteractProgress = 0;
     let lastUiMode: PaintMode = "idle";
-    let lastUiSec = 300;
+    let lastUiSec = 180;
     let lastUiEnergy = 100;
     let uiFrameCount = 0;
 
@@ -172,7 +172,7 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
         if (typeof document !== "undefined" && document.exitPointerLock) {
           document.exitPointerLock();
         }
-        onExitToSurfaceRef.current?.();
+        onExitToSurfaceRef.current?.(Math.max(1, lastUiSec));
       },
       onSelectCue: () => audio.playScanner(),
       onPowerupCue: () => audio.playRecorder(),

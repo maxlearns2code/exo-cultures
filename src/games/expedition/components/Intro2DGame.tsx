@@ -14,6 +14,7 @@ import intro2dContent from "../data/intro2dContent.json";
 
 interface Intro2DGameProps {
   mode?: "intro" | "return";
+  initialRemainingSec?: number;
   onEnterBuilding: () => void;
   onReturnToHub: () => void;
   onRestart?: () => void;
@@ -21,6 +22,7 @@ interface Intro2DGameProps {
 
 export function Intro2DGame({
   mode = "intro",
+  initialRemainingSec,
   onEnterBuilding,
   onReturnToHub,
   onRestart,
@@ -42,6 +44,10 @@ export function Intro2DGame({
   const [statusBanner, setStatusBanner] = useState<string>("");
   const [statusLines, setStatusLines] = useState<string[]>([]);
   const [abandonedPlanet, setAbandonedPlanet] = useState<boolean>(false);
+  const [virusExpired, setVirusExpired] = useState<boolean>(false);
+  const [returnRemainingSec, setReturnRemainingSec] = useState<number | undefined>(
+    mode === "return" ? initialRemainingSec ?? 180 : undefined
+  );
   const [transitioning, setTransitioning] = useState<boolean>(false);
   const [nearBoard, setNearBoard] = useState<boolean>(false);
 
@@ -139,11 +145,22 @@ export function Intro2DGame({
     let lastTime = performance.now();
     let animId = 0;
     let uiTick = 0;
+    let returnSec = mode === "return" ? initialRemainingSec ?? 180 : 180;
+    let expired = false;
 
     const frame = (now: number) => {
       animId = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
+
+      if (mode === "return" && !state.shipDeparting && !expired) {
+        returnSec = Math.max(0, returnSec - dt);
+        if (returnSec <= 0) {
+          expired = true;
+          setVirusExpired(true);
+          audio.playScream();
+        }
+      }
 
       const arc = arcadeInputsRef.current;
       const touch = touchControlsRef.current;
@@ -178,6 +195,9 @@ export function Intro2DGame({
         setDistanceMeters(telemetry.distanceMeters);
         setSignalStrength(telemetry.signalStrength);
         setNearBoard(telemetry.nearBoard);
+        if (mode === "return") {
+          setReturnRemainingSec(Math.ceil(returnSec));
+        }
         if (telemetry.statusBanner) {
           setStatusBanner(telemetry.statusBanner);
         }
@@ -243,10 +263,15 @@ export function Intro2DGame({
         statusBanner={statusBanner}
         statusLines={statusLines}
         nearBoard={nearBoard}
+        returnRemainingSec={returnRemainingSec}
         transitioning={transitioning}
       />
 
-      {abandonedPlanet && mode === "return" && (
+      {virusExpired && mode === "return" && (
+        <GameModal gameOver="lose" loseReason="virus" onRestart={handleRestart} onReturnToHub={safeReturnToHub} />
+      )}
+
+      {abandonedPlanet && mode === "return" && !virusExpired && (
         <GameModal gameOver="win" onRestart={handleRestart} onReturnToHub={safeReturnToHub} />
       )}
 

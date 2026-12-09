@@ -63,6 +63,6 @@
   "warnings": {
     "stage3": "CRITICAL: Vision failing! Lock the Main Door & grab the Cure!",
     "stage2": "WARNING: Virus blurring your vision — check the Map [M]!",
-    "stage1": "The breathed-in virus is spreading — 3 minutes left."
+    "stage1": "The breathed-in virus is spreading, hurry!"
   }
 }
