@@ -26,6 +26,9 @@ export function ExpoDossierModal({
   const [focusZone, setFocusZone] = useState<DossierFocusZone>("tabs");
   const [headerIndex, setHeaderIndex] = useState<number>(0);
 
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef<boolean>(false);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const ctaRef = useRef<HTMLDivElement | null>(null);
 
@@ -33,10 +36,22 @@ export function ExpoDossierModal({
   stateRef.current = { activeTab, focusZone, headerIndex, onClose, onLaunchGame };
 
   useEffect(() => {
-    if (!isOpen) {
+    if (isOpen && !wasOpenRef.current) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      dialogRef.current?.focus();
+    } else if (!isOpen && wasOpenRef.current) {
+      const prev = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (prev && prev !== document.body && prev.isConnected) {
+        prev.focus();
+      } else {
+        document.getElementById("concept-dossier-trigger")?.focus();
+      }
       setFocusZone("tabs");
       setHeaderIndex(0);
     }
+    wasOpenRef.current = isOpen;
   }, [isOpen]);
 
   useEffect(() => {
@@ -163,13 +178,21 @@ export function ExpoDossierModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full h-full bg-[#050606] border-0 md:border-2 border-[#e9ecea]/80 md:shadow-[0_0_36px_rgba(233,236,234,0.14)] flex flex-col overflow-hidden"
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="expo-dossier-title"
+        className="relative w-full h-full bg-[#050606] border-0 md:border-2 border-[#e9ecea]/80 md:shadow-[0_0_36px_rgba(233,236,234,0.14)] flex flex-col overflow-hidden focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="relative z-10 p-3 md:p-4 border-b-2 border-[#e9ecea]/35 bg-[#0a0c0c] flex items-start justify-between gap-3">
           <div>
-            <h2 className="arcade-text text-[#e9ecea] text-[11px] md:text-xs font-bold uppercase tracking-wider leading-relaxed">
+            <h2
+              id="expo-dossier-title"
+              className="arcade-text text-[#e9ecea] text-[11px] md:text-xs font-bold uppercase tracking-wider leading-relaxed"
+            >
               EXPO DOSSIER • HYPER ISLAND WEEK 51, 2026
             </h2>
             <p className="text-[10px] text-[#b9bfbc]/80 mt-1">
@@ -215,16 +238,25 @@ export function ExpoDossierModal({
         </div>
 
         {/* Tab Navigation: 5 Distinct Focused Tabs */}
-        <div className="relative z-10 flex flex-wrap text-[10px] md:text-xs border-b-2 border-[#e9ecea]/25 bg-[#050606]">
+        <div
+          role="tablist"
+          aria-label="Expo dossier sections"
+          className="relative z-10 flex flex-wrap text-[10px] md:text-xs border-b-2 border-[#e9ecea]/25 bg-[#050606]"
+        >
           {DOSSIER_TAB_ITEMS.map((tab) => (
             <button
               key={tab.id}
+              type="button"
+              id={`dossier-tab-${tab.id}`}
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              aria-controls={`dossier-tabpanel-${tab.id}`}
               onClick={() => {
                 ArcadeAudio.playButtonPress();
                 setFocusZone("tabs");
                 setActiveTab(tab.id);
               }}
-              className={`flex-auto text-center whitespace-nowrap px-3 py-2 font-bold uppercase transition-colors cursor-pointer border-r border-[#e9ecea]/15 last:border-r-0 ${
+              className={`flex-auto text-center whitespace-nowrap px-3 py-2 font-bold uppercase transition-colors cursor-pointer border-r border-[#e9ecea]/15 last:border-r-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#e9ecea] ${
                 activeTab === tab.id
                   ? focusZone === "tabs"
                     ? "bg-[#e9ecea] text-[#050606] font-bold shadow-[0_0_12px_rgba(233,236,234,0.25)]"
@@ -240,7 +272,11 @@ export function ExpoDossierModal({
         {/* Tab Content Body (Scrollable, hidden scrollbar) */}
         <div
           ref={contentRef}
-          className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 md:p-6 space-y-6 text-xs md:text-sm leading-relaxed text-[#d4d8d6]"
+          id={`dossier-tabpanel-${activeTab}`}
+          role="tabpanel"
+          aria-labelledby={`dossier-tab-${activeTab}`}
+          tabIndex={0}
+          className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar p-4 md:p-6 space-y-6 text-xs md:text-sm leading-relaxed text-[#d4d8d6] focus:outline-none"
         >
           <DossierTabContent
             activeTab={activeTab}

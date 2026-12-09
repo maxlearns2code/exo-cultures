@@ -60,6 +60,7 @@ export function WelcomeHero({
           ))}
 
           <ArcadeButton
+            id="concept-dossier-trigger"
             variant="mono-secondary"
             size="lg"
             onClick={onExplain}
