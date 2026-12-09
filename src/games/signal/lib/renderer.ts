@@ -495,6 +495,43 @@ function drawOutsideVirus(
   }
 }
 
+function drawCaveWaterVirus(
+  ctx: CanvasRenderingContext2D,
+  virus: HTMLImageElement,
+  centerX: number,
+  waterTopY: number,
+  time: number,
+  seed: number
+) {
+  if (!virus.complete || virus.naturalWidth <= 0) return;
+  const baseH = 74;
+  const baseW = baseH * (virus.naturalWidth / virus.naturalHeight);
+  const bob = Math.sin(time * 1.4 + seed) * 1.2;
+  const waterBottomY = waterTopY + TS;
+  const virusY = waterBottomY - 30 + bob;
+
+  glow(ctx, centerX, waterTopY - 4, 24, "220,75,60", 0.22);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(centerX - baseW / 2 - 4, waterTopY - 80, baseW + 8, 80 + TS);
+  ctx.clip();
+  ctx.drawImage(virus, centerX - baseW / 2, virusY, baseW, baseH);
+  ctx.restore();
+
+  for (let i = 0; i < 3; i++) {
+    const s = seed * 7 + i;
+    const cycle = (time * (0.2 + hash(s + 3) * 0.14) + hash(s * 5)) % 1;
+    const sx = centerX + (hash(s + 11) - 0.5) * baseW * 0.8 + Math.sin(time * 1.8 + s) * 2;
+    const sy = waterTopY - 2 - cycle * 26;
+    const alpha = Math.sin(cycle * Math.PI) * 0.65;
+    const r = 0.5 + hash(s + 29) * 0.6;
+    ctx.fillStyle = i === 0 ? `rgba(245,175,110,${alpha.toFixed(2)})` : `rgba(229,115,105,${alpha.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 function drawOutsideGrass(rc: RenderContext, inside: number) {
   const { ctx, cam, assets } = rc;
   const grass = assets.foregroundGrass;
@@ -673,6 +710,19 @@ function drawInside(rc: RenderContext) {
   const r0 = Math.floor((P.y - 56) / TS);
   const r1 = Math.floor((P.y + 36) / TS);
 
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      if (chAt(world.map, c, r) === "w") {
+        const wy = r * TS - cam.y + Math.sin(time * 2 + c) * 0.4;
+        const isSingleTile =
+          chAt(world.map, c - 1, r) !== "w" && chAt(world.map, c + 1, r) !== "w";
+        if (c % 3 === 1 || isSingleTile) {
+          drawCaveWaterVirus(ctx, assets.virus, c * TS + TS * 0.2 - cam.x, wy, time, c);
+        }
+      }
+    }
+  }
+
   ctx.fillStyle = "#020303";
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
@@ -685,8 +735,9 @@ function drawInside(rc: RenderContext) {
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       if (chAt(world.map, c, r) === "w") {
+        const wy = r * TS - cam.y + Math.sin(time * 2 + c) * 0.4;
         ctx.fillStyle = "rgba(150,170,130,.12)";
-        ctx.fillRect(c * TS - cam.x, r * TS - cam.y + Math.sin(time * 2 + c) * 0.4, TS, TS);
+        ctx.fillRect(c * TS - cam.x, wy, TS, TS);
       }
     }
   }
