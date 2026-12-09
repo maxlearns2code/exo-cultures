@@ -5,6 +5,7 @@ import { LevelBox, LidarWorld, LoseReason } from "./types";
 export interface LidarCallbacks {
   onMessage: (text: string) => void;
   onDoorLocked?: () => void;
+  onLockerOpened?: () => void;
   onExitCave?: () => void;
   onSelectCue: () => void;
   onPowerupCue: () => void;
@@ -405,7 +406,7 @@ export function updateLidarSimulation(
         world.exitDoor.indicatorMat.color.setHex(0x4ade80);
         world.exitDoor.statusLight.intensity = 2.6;
         callbacks.onPowerupCue();
-        callbacks.onMessage("CURE RECOVERED! The cave is still infected — escape before 5:00 runs out!");
+        callbacks.onLockerOpened?.();
       }
     }
   } else if (world.locker.opened && !world.ended) {

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { GameHUD, GameTouchControlKey } from "./GameHUD";
-import { DoorLockedModal, GameModal } from "./GameModal";
+import { DoorLockedModal, GameModal, LockerOpenedModal } from "./GameModal";
 import { HelmetVisorOverlay } from "./HelmetVisorOverlay";
 import { useArcadeInput } from "@/hooks/useArcadeInput";
 import { readNormalizedGamepad } from "@/utils/gamepad";
@@ -61,6 +61,8 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
   const [doorLocked, setDoorLocked] = useState<boolean>(false);
   const [doorModalOpen, setDoorModalOpen] = useState<boolean>(false);
   const doorModalOpenRef = useRef<boolean>(false);
+  const [lockerModalOpen, setLockerModalOpen] = useState<boolean>(false);
+  const lockerModalOpenRef = useRef<boolean>(false);
   const [cureApplied, setCureApplied] = useState<boolean>(false);
   const [alertedAliens, setAlertedAliens] = useState<number>(0);
   const [paintMode, setPaintMode] = useState<PaintMode>("idle");
@@ -154,6 +156,13 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       onDoorLocked: () => {
         doorModalOpenRef.current = true;
         setDoorModalOpen(true);
+        if (document.exitPointerLock) {
+          document.exitPointerLock();
+        }
+      },
+      onLockerOpened: () => {
+        lockerModalOpenRef.current = true;
+        setLockerModalOpen(true);
         if (document.exitPointerLock) {
           document.exitPointerLock();
         }
@@ -359,7 +368,9 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
         wantsSprint = false;
       }
 
-      if (pad.connected && !world.ended && !doorModalOpenRef.current) {
+      const modalOpen = doorModalOpenRef.current || lockerModalOpenRef.current;
+
+      if (pad.connected && !world.ended && !modalOpen) {
         const turn = (pad.left ? 1 : 0) - (pad.right ? 1 : 0);
         if (turn !== 0) {
           yaw += turn * 2.3 * dt;
@@ -386,7 +397,7 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
         }
       }
 
-      if (!world.ended && !doorModalOpenRef.current && (touch.forward || touch.backward || touch.strafeLeft || touch.strafeRight || touch.paint)) {
+      if (!world.ended && !modalOpen && (touch.forward || touch.backward || touch.strafeLeft || touch.strafeRight || touch.paint)) {
         const f = (touch.forward ? 1 : 0) - (touch.backward ? 1 : 0);
         const s = (touch.strafeRight ? 1 : 0) - (touch.strafeLeft ? 1 : 0);
         if (f !== 0 || s !== 0) {
@@ -404,7 +415,7 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
         }
       }
 
-      if (isPointerLocked && !world.ended && !doorModalOpenRef.current) {
+      if (isPointerLocked && !world.ended && !modalOpen) {
         const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
         const s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
         if (f !== 0 || s !== 0) {
@@ -446,10 +457,10 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
 
       const isHoldingInteract = Boolean(
         !world.ended &&
-          !doorModalOpenRef.current &&
+          !modalOpen &&
           (keys.KeyE || keys.Enter || mouse[1] || touch.interact || (pad.connected && pad.b))
       );
-      if (!world.ended && !doorModalOpenRef.current) {
+      if (!world.ended && !modalOpen) {
         const isPainting = frameMode === "wide";
         updateLidarSimulation(
           world,
@@ -640,6 +651,16 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
           audioRef.current?.playButton();
           doorModalOpenRef.current = false;
           setDoorModalOpen(false);
+          canvasRef.current?.requestPointerLock?.();
+        }}
+      />
+
+      <LockerOpenedModal
+        isOpen={lockerModalOpen && !gameOver}
+        onContinue={() => {
+          audioRef.current?.playButton();
+          lockerModalOpenRef.current = false;
+          setLockerModalOpen(false);
           canvasRef.current?.requestPointerLock?.();
         }}
       />

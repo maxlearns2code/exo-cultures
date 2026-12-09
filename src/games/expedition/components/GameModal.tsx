@@ -48,6 +48,51 @@ export function DoorLockedModal({ isOpen, onContinue }: DoorLockedModalProps) {
   );
 }
 
+export function LockerOpenedModal({ isOpen, onContinue }: DoorLockedModalProps) {
+  useMenuNavigation({
+    enabled: isOpen,
+    count: 1,
+    initialIndex: 0,
+    onSelect: () => onContinue(),
+  });
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="absolute inset-0 z-50 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-6 text-center select-none font-mono bg-black/88">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-lg p-6 text-center overflow-hidden bg-[#050606] border-2 border-[#e9ecea]/80 shadow-[0_0_32px_rgba(233,236,234,0.18)]"
+      >
+        <div className="relative z-10">
+          <h2 className="text-base md:text-lg font-bold mb-3 uppercase tracking-wider leading-relaxed arcade-text text-[#e9ecea]">
+            LOCKER OPENED — CURE RECOVERED
+          </h2>
+          <p className="text-xs leading-relaxed mb-3 text-[#d4d8d6]/90">
+            Inside the locker, beside the cure, you find a folded letter and two pressed leaves—a clue left behind by your twin sons.
+          </p>
+          <div className="text-left p-3 mb-5 border border-[#e9ecea]/40 bg-[#0a0c0c] text-[11px] leading-relaxed text-[#e9ecea]">
+            <p className="italic text-[#d4d8d6]">
+              &ldquo;Two leaves from the garden at home, and two stars on the envelope. Follow the exit light before 5:00 runs out.&rdquo;
+            </p>
+          </div>
+          <ArcadeButton
+            variant="mono-primary"
+            size="md"
+            onClick={onContinue}
+            className="w-full sm:w-auto px-8 py-2.5 arcade-text text-[10px] ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#050606]"
+          >
+            <span className="inline-flex items-center justify-center gap-2">
+              <span>CONTINUE</span>
+              <PlayArrowIcon />
+            </span>
+          </ArcadeButton>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 interface GameModalProps {
   gameOver: "win" | "lose" | null;
   loseReason?: LoseReason;
