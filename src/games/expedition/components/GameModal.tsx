@@ -66,14 +66,14 @@ export function LockerOpenedModal({ isOpen, onContinue }: DoorLockedModalProps) 
       >
         <div className="relative z-10">
           <h2 className="text-base md:text-lg font-bold mb-3 uppercase tracking-wider leading-relaxed arcade-text text-[#e9ecea]">
-            LOCKER OPENED — CURE RECOVERED
+            LOCKER OPENED: CURE RECOVERED
           </h2>
           <p className="text-xs leading-relaxed mb-3 text-[#d4d8d6]/90">
-            Inside the locker, beside the cure, you find a folded letter and two pressed leaves—a clue left behind by your twin sons.
+            Inside the locker, beside the cure, you find a folded letter and three pressed leaves from the humming forest, a clue left by your twin sons, Kai and Leo.
           </p>
           <div className="text-left p-3 mb-5 border border-[#e9ecea]/40 bg-[#0a0c0c] text-[11px] leading-relaxed text-[#e9ecea]">
             <p className="italic text-[#d4d8d6]">
-              &ldquo;Two leaves from the garden at home, and two stars on the envelope. Follow the exit light before 5:00 runs out.&rdquo;
+              &ldquo;Dad, if this reaches you: don&apos;t stay in the green air, and don&apos;t follow the voices calling our names. Save yourself and our future. The signal from the other side isn&apos;t us. - Kai &amp; Leo&rdquo;
             </p>
           </div>
           <ArcadeButton
