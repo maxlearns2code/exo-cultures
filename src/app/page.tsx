@@ -19,6 +19,7 @@ export default function ArcadeLauncherHub() {
   const [isDossierOpen, setIsDossierOpen] = useState<boolean>(false);
 
   const [activeFXType, setActiveFXType] = useState<"flash" | "glitch" | null>(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
 
   const lastEyeCatcherRef = useRef<number>(Date.now());
   const prevInputsRef = useRef<ArcadeInputs | null>(null);
@@ -103,11 +104,24 @@ export default function ArcadeLauncherHub() {
     onActivity: handleUserActivity,
   });
 
+  // Respect OS/browser prefers-reduced-motion setting
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mediaQuery.matches);
+    const handleChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
   // Trigger Eye-Catcher Broken Glass Flash
   const triggerFX = useCallback(() => {
+    if (prefersReducedMotion) return;
     setActiveFXType("flash");
     setTimeout(() => setActiveFXType(null), 850);
-  }, []);
+  }, [prefersReducedMotion]);
 
   const handleInputs = useCallback(
     (currentInputs: ArcadeInputs) => {
@@ -167,7 +181,7 @@ export default function ArcadeLauncherHub() {
 
   // Periodic Eye-Catcher
   useEffect(() => {
-    if (activeGameId !== null || isDossierOpen) return;
+    if (activeGameId !== null || isDossierOpen || prefersReducedMotion) return;
 
     const interval = setInterval(() => {
       const idleTime = Date.now() - lastEyeCatcherRef.current;
@@ -178,7 +192,7 @@ export default function ArcadeLauncherHub() {
     }, 4000);
 
     return () => clearInterval(interval);
-  }, [activeGameId, isDossierOpen, triggerFX]);
+  }, [activeGameId, isDossierOpen, prefersReducedMotion, triggerFX]);
 
   const ActiveGameComponent = activeGame?.component;
 
