@@ -10,11 +10,23 @@ import {
 } from "./ExpoDossierTabs";
 import { ArcadeAudio } from "@/utils/audio";
 import { readNormalizedGamepad } from "@/utils/gamepad";
+import dossierData from "@/data/expoDossierData.json";
+
+const { modal: MODAL_DATA } = dossierData;
 
 interface ExpoDossierModalProps {
   isOpen: boolean;
   onClose: () => void;
   onLaunchGame?: (gameId: string) => void;
+}
+
+const HEADER_BUTTON_BASE_CLASS =
+  "h-10 flex items-center justify-center rounded border border-[#e9ecea]/30 bg-[#050606] hover:border-[#e9ecea]/85 hover:bg-[#151818] transition-colors cursor-pointer opacity-80 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e9ecea] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0c0c] focus-visible:opacity-100";
+
+function getHeaderButtonClass(isFocused: boolean, extraClass: string) {
+  return `${extraClass} ${HEADER_BUTTON_BASE_CLASS} ${
+    isFocused ? "ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#0a0c0c] opacity-100" : ""
+  }`;
 }
 
 export function ExpoDossierModal({
@@ -136,6 +148,32 @@ export function ExpoDossierModal({
       } else if (e.code === "ArrowDown") {
         e.preventDefault();
         moveDown();
+      } else if (e.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          dialogRef.current.focus();
+          return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+
+        if (e.shiftKey) {
+          if (active === first || active === dialogRef.current) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (active === last) {
+          e.preventDefault();
+          first.focus();
+        }
       } else if (!e.repeat && (e.code === "Enter" || e.code === "Space")) {
         if (stateRef.current.focusZone !== "tabs") {
           e.preventDefault();
@@ -193,10 +231,10 @@ export function ExpoDossierModal({
               id="expo-dossier-title"
               className="arcade-text text-[#e9ecea] text-[11px] md:text-xs font-bold uppercase tracking-wider leading-relaxed"
             >
-              EXPO DOSSIER • HYPER ISLAND WEEK 51, 2026
+              {MODAL_DATA.title}
             </h2>
             <p className="text-[10px] text-[#b9bfbc]/80 mt-1">
-              The Intergalactic Worlds Expo — Unified Group Pavilion &amp; Collaborative Game
+              {MODAL_DATA.subtitle}
             </p>
           </div>
           <div className="shrink-0 flex items-center gap-2">
@@ -204,13 +242,12 @@ export function ExpoDossierModal({
               <button
                 type="button"
                 onClick={() => onLaunchGame("expedition")}
-                title="v1.0 Archive: EXPEDITION"
-                aria-label="Launch v1.0 Archive: EXPEDITION"
-                className={`w-10 h-10 flex items-center justify-center rounded border border-[#e9ecea]/30 bg-[#050606] hover:border-[#e9ecea]/85 hover:bg-[#151818] transition-colors cursor-pointer opacity-80 hover:opacity-100 ${
-                  focusZone === "header" && headerIndex === 0
-                    ? "ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#0a0c0c] opacity-100"
-                    : ""
-                }`}
+                title={MODAL_DATA.archiveTitle}
+                aria-label={MODAL_DATA.archiveAriaLabel}
+                className={getHeaderButtonClass(
+                  focusZone === "header" && headerIndex === 0,
+                  "w-10"
+                )}
               >
                 <img
                   src="/assets/egg.png"
@@ -224,15 +261,14 @@ export function ExpoDossierModal({
             <button
               type="button"
               onClick={onClose}
-              title="Close"
-              aria-label="Close"
-              className={`px-3 h-10 flex items-center justify-center rounded border border-[#e9ecea]/30 bg-[#050606] hover:border-[#e9ecea]/85 hover:bg-[#151818] text-[#e9ecea] arcade-text text-[10px] font-bold transition-colors cursor-pointer opacity-80 hover:opacity-100 whitespace-nowrap ${
-                focusZone === "header" && headerIndex === (onLaunchGame ? 1 : 0)
-                  ? "ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#0a0c0c] opacity-100"
-                  : ""
-              }`}
+              title={MODAL_DATA.closeAriaLabel}
+              aria-label={MODAL_DATA.closeAriaLabel}
+              className={getHeaderButtonClass(
+                focusZone === "header" && headerIndex === (onLaunchGame ? 1 : 0),
+                "px-3 text-[#e9ecea] arcade-text text-[10px] font-bold whitespace-nowrap"
+              )}
             >
-              X CLOSE
+              {MODAL_DATA.closeLabel}
             </button>
           </div>
         </div>
@@ -240,7 +276,7 @@ export function ExpoDossierModal({
         {/* Tab Navigation: 5 Distinct Focused Tabs */}
         <div
           role="tablist"
-          aria-label="Expo dossier sections"
+          aria-label={MODAL_DATA.tablistAriaLabel}
           className="relative z-10 flex flex-wrap text-[10px] md:text-xs border-b-2 border-[#e9ecea]/25 bg-[#050606]"
         >
           {DOSSIER_TAB_ITEMS.map((tab) => (
@@ -288,8 +324,8 @@ export function ExpoDossierModal({
 
         {/* Modal Footer */}
         <div className="relative z-10 p-3 flex items-center justify-between text-[10px] border-t-2 border-[#e9ecea]/25 bg-[#050606] text-[#b9bfbc]/75">
-          <span>THE INTERGALACTIC WORLDS EXPO • WEEK 51, 2026</span>
-          <span className="opacity-80">EARTH PAVILION // HYPER ISLAND</span>
+          <span>{MODAL_DATA.footerLeft}</span>
+          <span className="opacity-80">{MODAL_DATA.footerRight}</span>
         </div>
       </div>
     </div>

@@ -13,7 +13,7 @@ export interface ArcadeInputs {
   action3: boolean; // Button X / Shift / C
   action4: boolean; // Button Y / KeyQ / V
   start: boolean;   // START / Escape / P
-  select: boolean;  // SELECT / Tab
+  select: boolean;  // SELECT (gamepad)
   exitCombo: boolean; // SELECT + START held together
 }
 
@@ -36,7 +36,6 @@ export function useArcadeInput(
   onExitCombo?: () => void
 ) {
   const [inputs, setInputs] = useState<ArcadeInputs>(DEFAULT_INPUTS);
-  const [hasGamepad, setHasGamepad] = useState<boolean>(false);
 
   const inputsRef = useRef<ArcadeInputs>(DEFAULT_INPUTS);
   const keysDown = useRef<Set<string>>(new Set());
@@ -74,7 +73,6 @@ export function useArcadeInput(
 
     const poll = () => {
       const pad = readNormalizedGamepad();
-      setHasGamepad(pad.connected);
 
       const keys = keysDown.current;
 
@@ -113,7 +111,7 @@ export function useArcadeInput(
         action3: btnX || keys.has("ShiftLeft") || keys.has("KeyC"),
         action4: btnY || keys.has("KeyQ") || keys.has("KeyV"),
         start: btnStart || keys.has("Escape") || keys.has("KeyP"),
-        select: btnSelect || keys.has("Tab"),
+        select: btnSelect,
         exitCombo: isExitPressed,
       };
 
@@ -136,5 +134,5 @@ export function useArcadeInput(
     };
   }, []);
 
-  return { inputs, inputsRef, hasGamepad, exitHoldProgress: 0 };
+  return { inputs, inputsRef, exitHoldProgress: 0 };
 }

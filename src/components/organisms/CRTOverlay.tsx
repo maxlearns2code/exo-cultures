@@ -1,13 +1,11 @@
 "use client";
 
 import React from "react";
-import { CalibrationBar } from "@/components/molecules/CalibrationBar";
 import { ExitHoldProgress } from "@/components/molecules/ExitHoldProgress";
 import { CRTEffects } from "@/components/atoms/CRTEffects";
 
 interface CRTOverlayProps {
   exitHoldProgress?: number;
-  hasGamepad?: boolean;
   activeFXType?: "flash" | "glitch" | null;
   onClose?: () => void;
   theme?: "phosphor" | "monochrome";
@@ -16,7 +14,6 @@ interface CRTOverlayProps {
 
 export function CRTOverlay({
   exitHoldProgress = 0,
-  hasGamepad = false,
   activeFXType = null,
   onClose,
   theme = "phosphor",
@@ -58,9 +55,6 @@ export function CRTOverlay({
             </button>
           </div>
         )}
-
-        {/* Top-Right Quick Calibration: Gamepad indicator */}
-        <CalibrationBar hasGamepad={hasGamepad} theme={theme} />
       </div>
 
       {/* Full-Screen Lost Signal Test Pattern Flash Overlay */}

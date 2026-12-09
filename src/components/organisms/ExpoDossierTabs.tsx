@@ -71,7 +71,7 @@ function CreatorPoster({ src, name }: { src: string; name: string }) {
         <span className="text-[10px] font-bold text-[#b9bfbc]/70 uppercase tracking-wider">
           {name} POSTER
         </span>
-        <span className="text-[9px] text-[#5f6664] break-all">{src}</span>
+        <span className="text-[9px] text-[#9ca3a0] break-all">{src}</span>
       </div>
     );
   }

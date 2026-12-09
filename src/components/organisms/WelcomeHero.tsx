@@ -51,6 +51,7 @@ export function WelcomeHero({
               size="lg"
               onClick={() => onSelectGame(game.id)}
               onMouseEnter={() => setSelectedIndex(idx)}
+              onFocus={() => setSelectedIndex(idx)}
               className={`w-full py-3.5 arcade-text text-[11px] sm:text-xs tracking-wider ${
                 selectedIndex === idx ? "ring-2 ring-[#e9ecea] ring-offset-2 ring-offset-[#050606]" : ""
               }`}
@@ -65,6 +66,7 @@ export function WelcomeHero({
             size="lg"
             onClick={onExplain}
             onMouseEnter={() => setSelectedIndex(explainIndex)}
+            onFocus={() => setSelectedIndex(explainIndex)}
             className={`w-full py-3.5 arcade-text text-[11px] sm:text-xs tracking-wider ${
               selectedIndex === explainIndex ? "ring-2 ring-[#b9bfbc] ring-offset-2 ring-offset-[#050606]" : ""
             }`}

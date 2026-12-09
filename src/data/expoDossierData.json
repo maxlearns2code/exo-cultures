@@ -1,4 +1,15 @@
 {
+  "modal": {
+    "title": "EXPO DOSSIER • HYPER ISLAND WEEK 51, 2026",
+    "subtitle": "The Intergalactic Worlds Expo — Unified Group Pavilion & Collaborative Game",
+    "archiveTitle": "v1.0 Archive: EXPEDITION",
+    "archiveAriaLabel": "Launch v1.0 Archive: EXPEDITION",
+    "closeLabel": "X CLOSE",
+    "closeAriaLabel": "Close",
+    "tablistAriaLabel": "Expo dossier sections",
+    "footerLeft": "THE INTERGALACTIC WORLDS EXPO • WEEK 51, 2026",
+    "footerRight": "EARTH PAVILION // HYPER ISLAND"
+  },
   "tabs": [
     { "id": "signal", "label": "01. THE SIGNAL" },
     { "id": "worlds", "label": "02. FOUR WORLDS" },
