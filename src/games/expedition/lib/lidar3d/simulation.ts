@@ -412,13 +412,8 @@ export function updateLidarSimulation(
     }
   } else if (world.locker.opened && !world.ended) {
     const distToExit = Math.hypot(px - -9.5, pz - 9.85);
-    if (distToExit < 2.65) {
-      promptText = lidar3dContent.prompts.openExitDoor;
-      if (isHoldingInteract) {
-        interactProgress = 1;
-        callbacks.onPowerupCue();
-        callbacks.onExitCave?.();
-      }
+    if (distToExit < 1.8) {
+      callbacks.onExitCave?.();
     } else if (distToExit < 4.5) {
       promptText = lidar3dContent.prompts.exitAhead;
     }
@@ -530,10 +525,10 @@ export function updateLidarSimulation(
     if (distToPlayer < 1.25 && alien.attackCooldown <= 0 && !world.cureApplied) {
       alien.attackCooldown = 2.6;
       world.suitHealth = Math.max(0, world.suitHealth - alien.damage);
-      world.energy = Math.max(0, world.energy - 25);
+      world.energy = Math.max(0, world.energy - alien.damage);
       world.cameraFlinch = 1.0;
       callbacks.onHazardCue?.();
-      if (world.suitHealth <= 0 && !world.ended) {
+      if ((world.suitHealth <= 0 || world.energy <= 0) && !world.ended) {
         world.ended = true;
         callbacks.onFinish(false, "alien");
         return;
