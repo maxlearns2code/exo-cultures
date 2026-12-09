@@ -133,27 +133,6 @@ function createInfectedAlienMesh(
   eyeLight.position.set(0, 1.25, 0);
   mesh.add(eyeLight);
 
-  // Diegetic HP bar shown while damaged
-  const hpBarBgMat = track(
-    new THREE.SpriteMaterial({ color: 0x050606, transparent: true, opacity: 0.85, depthTest: false })
-  );
-  const hpBarBg = new THREE.Sprite(hpBarBgMat);
-  hpBarBg.scale.set(1.12, 0.13, 1);
-  hpBarBg.position.set(0, 1.62, 0);
-  hpBarBg.visible = false;
-  hpBarBg.renderOrder = 6;
-  mesh.add(hpBarBg);
-
-  const hpBarFillMat = track(
-    new THREE.SpriteMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.95, depthTest: false })
-  );
-  const hpBarFill = new THREE.Sprite(hpBarFillMat);
-  hpBarFill.scale.set(1.04, 0.07, 1);
-  hpBarFill.position.set(0, 1.62, 0);
-  hpBarFill.visible = false;
-  hpBarFill.renderOrder = 7;
-  mesh.add(hpBarFill);
-
   return {
     id,
     state: "patrol",
@@ -180,8 +159,6 @@ function createInfectedAlienMesh(
     mesh,
     spriteMat,
     eyeLight,
-    hpBarBg,
-    hpBarFill,
   };
 }
 
