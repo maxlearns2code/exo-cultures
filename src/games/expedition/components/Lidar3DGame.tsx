@@ -140,6 +140,8 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
     let lastUiSec = 180;
     let lastUiEnergy = 100;
     let uiFrameCount = 0;
+    let wasPaintPressed = false;
+    let paintPulseTimer = 0;
 
     const audio = new ExpeditionAudio();
     audioRef.current = audio;
@@ -455,13 +457,26 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       camera.position.set(px, 1.6, pz);
       camera.rotation.set(pitch, yaw, 0);
 
+      if (paintPulseTimer > 0) paintPulseTimer = Math.max(0, paintPulseTimer - dt);
+      const paintButtonDown = frameMode === "wide";
+      const paintTapped = paintButtonDown && !wasPaintPressed;
+      wasPaintPressed = paintButtonDown;
+      if (paintTapped) {
+        paintPulseTimer = 0.18;
+      }
+      if (!paintTapped && paintPulseTimer <= 0 && frameMode === "wide") {
+        frameMode = "idle";
+      } else if (paintPulseTimer > 0 && frameMode === "idle") {
+        frameMode = "wide";
+      }
+
       const isHoldingInteract = Boolean(
         !world.ended &&
           !modalOpen &&
           (keys.KeyE || keys.Enter || mouse[1] || touch.interact || (pad.connected && pad.b))
       );
       if (!world.ended && !modalOpen) {
-        const isPainting = frameMode === "wide";
+        const isPainting = paintPulseTimer > 0;
         updateLidarSimulation(
           world,
           px,
@@ -511,9 +526,9 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       camera.updateMatrixWorld(true);
       viewmodel.muzzleAnchor.getWorldPosition(muzzleWorldPos);
 
-      if (frameMode === "wide") {
-        emitLidarScan(world, camera, Math.ceil(1200 * dt), 0.06, 0.12, muzzleWorldPos);
-        damageAliensInBeam(world, camera, dt, callbacks);
+      if (paintTapped) {
+        emitLidarScan(world, camera, 180, 0.075, 0.18, muzzleWorldPos);
+        damageAliensInBeam(world, camera, 0.45, callbacks);
       }
 
       if (frameMode !== lastUiMode) {
