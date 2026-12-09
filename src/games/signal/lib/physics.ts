@@ -1,5 +1,5 @@
 import { MAXP, TS } from "./constants";
-import { isForegroundSolid } from "./scenery";
+import { isCaveGroundSolid, isForegroundSolid } from "./scenery";
 import type { ForegroundMask, LidarBuffer, PlayerState, SignalWorld } from "./types";
 import { chAt, chPx, solid } from "./world";
 
@@ -31,7 +31,8 @@ export function castLidarRay(
   oy: number,
   ang: number,
   range: number,
-  time: number
+  time: number,
+  caveMask: ForegroundMask | null = null
 ): void {
   const dx = Math.cos(ang);
   const dy = Math.sin(ang);
@@ -39,7 +40,12 @@ export function castLidarRay(
     const x = ox + dx * d;
     const y = oy + dy * d;
     const ch = chPx(world.map, x, y);
-    if (solid(ch)) {
+    if (caveMask && x >= 90 * TS) {
+      if (isSolidAt(world, null, caveMask, x, y)) {
+        addLidarPoint(lidar, x, y, ch === "D" ? 1 : 0, time);
+        return;
+      }
+    } else if (solid(ch)) {
       addLidarPoint(lidar, x, y, ch === "D" ? 1 : 0, time);
       return;
     }
@@ -72,11 +78,20 @@ export function castLidarRay(
 export function isSolidAt(
   world: SignalWorld,
   fgMask: ForegroundMask | null,
+  caveMask: ForegroundMask | null,
   x: number,
   y: number
 ): boolean {
   if (fgMask && x < 90 * TS) {
     return isForegroundSolid(fgMask, x, y);
+  }
+  if (caveMask && x >= 90 * TS) {
+    const c = Math.floor(x / TS);
+    const r = Math.floor(y / TS);
+    const ch = chAt(world.map, c, r);
+    if (ch === "D") return true;
+    if (r < 10 || c <= 91 || c >= 416) return solid(ch);
+    return isCaveGroundSolid(caveMask, x, y);
   }
   return solid(chPx(world.map, x, y));
 }
@@ -84,13 +99,14 @@ export function isSolidAt(
 function hasBodyCollision(
   world: SignalWorld,
   fgMask: ForegroundMask | null,
+  caveMask: ForegroundMask | null,
   x: number,
   footY: number
 ): boolean {
   for (let py = footY - PLAYER_HEIGHT + 1; py <= footY - 2; py += 2) {
     if (
-      isSolidAt(world, fgMask, x - PLAYER_HALF_W, py) ||
-      isSolidAt(world, fgMask, x + PLAYER_HALF_W, py)
+      isSolidAt(world, fgMask, caveMask, x - PLAYER_HALF_W, py) ||
+      isSolidAt(world, fgMask, caveMask, x + PLAYER_HALF_W, py)
     ) {
       return true;
     }
@@ -102,21 +118,25 @@ export function movePlayerX(
   P: PlayerState,
   world: SignalWorld,
   fgMask: ForegroundMask | null,
-  nx: number
+  nx: number,
+  caveMask: ForegroundMask | null = null
 ): void {
   if (Math.abs(nx - P.x) < 1e-6) return;
-  if (fgMask && (nx < 90 * TS || P.x < 90 * TS)) {
+  if (
+    (fgMask && (nx < 90 * TS || P.x < 90 * TS)) ||
+    (caveMask && (nx >= 90 * TS || P.x >= 90 * TS))
+  ) {
     const steps = Math.max(1, Math.ceil(Math.abs(nx - P.x)));
     const stepDx = (nx - P.x) / steps;
     for (let s = 0; s < steps; s++) {
       const candX = P.x + stepDx;
-      if (!hasBodyCollision(world, fgMask, candX, P.y)) {
+      if (!hasBodyCollision(world, fgMask, caveMask, candX, P.y)) {
         P.x = candX;
         if (P.ground) {
           for (let down = 1; down <= 4; down++) {
             if (
-              isSolidAt(world, fgMask, P.x - PLAYER_HALF_W + 1, P.y + down) ||
-              isSolidAt(world, fgMask, P.x + PLAYER_HALF_W - 1, P.y + down)
+              isSolidAt(world, fgMask, caveMask, P.x - PLAYER_HALF_W + 1, P.y + down) ||
+              isSolidAt(world, fgMask, caveMask, P.x + PLAYER_HALF_W - 1, P.y + down)
             ) {
               P.y += down - 1;
               break;
@@ -126,7 +146,7 @@ export function movePlayerX(
       } else {
         let climbed = false;
         for (let up = 1; up <= 5; up++) {
-          if (!hasBodyCollision(world, fgMask, candX, P.y - up)) {
+          if (!hasBodyCollision(world, fgMask, caveMask, candX, P.y - up)) {
             P.x = candX;
             P.y -= up;
             climbed = true;
@@ -172,9 +192,10 @@ export function movePlayerY(
   P: PlayerState,
   world: SignalWorld,
   fgMask: ForegroundMask | null,
-  ny: number
+  ny: number,
+  caveMask: ForegroundMask | null = null
 ): void {
-  if (fgMask && P.x < 90 * TS) {
+  if ((fgMask && P.x < 90 * TS) || (caveMask && P.x >= 90 * TS)) {
     const wasGrounded = P.ground;
     P.ground = false;
     const dy = ny - P.y;
@@ -182,8 +203,8 @@ export function movePlayerY(
       wasGrounded &&
       dy >= 0 &&
       dy <= 1.2 &&
-      (isSolidAt(world, fgMask, P.x - PLAYER_HALF_W + 1, P.y + 1) ||
-        isSolidAt(world, fgMask, P.x + PLAYER_HALF_W - 1, P.y + 1))
+      (isSolidAt(world, fgMask, caveMask, P.x - PLAYER_HALF_W + 1, P.y + 1) ||
+        isSolidAt(world, fgMask, caveMask, P.x + PLAYER_HALF_W - 1, P.y + 1))
     ) {
       P.vy = 0;
       P.ground = true;
@@ -195,8 +216,8 @@ export function movePlayerY(
       const candY = P.y + stepDy;
       if (dy > 0) {
         if (
-          isSolidAt(world, fgMask, P.x - PLAYER_HALF_W + 1, candY) ||
-          isSolidAt(world, fgMask, P.x + PLAYER_HALF_W - 1, candY)
+          isSolidAt(world, fgMask, caveMask, P.x - PLAYER_HALF_W + 1, candY) ||
+          isSolidAt(world, fgMask, caveMask, P.x + PLAYER_HALF_W - 1, candY)
         ) {
           P.y = Math.floor(candY);
           P.vy = 0;
@@ -205,8 +226,8 @@ export function movePlayerY(
         }
       } else if (dy < 0) {
         if (
-          isSolidAt(world, fgMask, P.x - PLAYER_HALF_W + 1, candY - PLAYER_HEIGHT) ||
-          isSolidAt(world, fgMask, P.x + PLAYER_HALF_W - 1, candY - PLAYER_HEIGHT)
+          isSolidAt(world, fgMask, caveMask, P.x - PLAYER_HALF_W + 1, candY - PLAYER_HEIGHT) ||
+          isSolidAt(world, fgMask, caveMask, P.x + PLAYER_HALF_W - 1, candY - PLAYER_HEIGHT)
         ) {
           P.vy = 0;
           return;

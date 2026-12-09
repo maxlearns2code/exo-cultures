@@ -1,5 +1,5 @@
 import { INSIDE_X, INTRO, LOGS, MAXP, MH, MONO, OS, PCA, SERIF, SUB_FONT, TITLE_FONT, TS, VH, VW } from "./constants";
-import { getForegroundRect } from "./scenery";
+import { getCaveGroundRect, getForegroundRect } from "./scenery";
 import type {
   EndingPlayerState,
   FakeEye,
@@ -603,21 +603,27 @@ function drawOutside(rc: RenderContext) {
   }
 
   if (tx < VW + 160) {
+    const hasCaveGround = assets.caveGround.complete && assets.caveGround.naturalWidth > 0;
     if (assets.building.complete && assets.building.naturalWidth > 0) {
       const bldH = 210;
       const bldW = bldH * (assets.building.naturalWidth / assets.building.naturalHeight);
-      const bldX = tx - bldW * 0.72;
+      const bldX = tx - bldW;
       const bldY = 18 * TS - cam.y - bldH * 0.9;
       const groundY = 18 * TS - cam.y - 2;
-      ctx.fillStyle = "#030404";
-      ctx.fillRect(tx - 4, groundY, VW - tx + 24, VH - groundY + 20);
-      const rightEdge = bldX + bldW - 2;
-      if (rightEdge < VW + 20) {
-        ctx.fillRect(rightEdge, -10, VW - rightEdge + 20, VH + 20);
+      ctx.fillStyle = "#000000";
+      if (!hasCaveGround) {
+        ctx.fillRect(tx - 4, groundY, VW - tx + 24, VH - groundY + 20);
+      }
+      if (tx < VW + 20) {
+        ctx.fillRect(tx - 1, -10, VW - tx + 21, VH + 20);
+      }
+      if (hasCaveGround) {
+        const cg = getCaveGroundRect(cam.x, cam.y);
+        ctx.drawImage(assets.caveGround, cg.left, cg.top, cg.width, cg.height);
       }
       ctx.drawImage(assets.building, bldX, bldY, bldW, bldH);
     } else if (tx < VW + 10) {
-      ctx.fillStyle = "#030404";
+      ctx.fillStyle = "#000000";
       ctx.fillRect(tx, -10, VW - tx + 20, VH + 20);
       const ent = 15 * TS - cam.y;
       const a = 0.3 + 0.25 * Math.sin(time * 1.6);
@@ -699,7 +705,7 @@ function drawPoints(
 
 function drawInside(rc: RenderContext) {
   const { ctx, P, cam, time, world, assets, lidar, distortion, pulseFx, fakeEyes } = rc;
-  ctx.fillStyle = "#020303";
+  ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, VW, VH);
   const hx = P.x - cam.x;
   const hy = P.y - 10 - cam.y;
@@ -723,9 +729,26 @@ function drawInside(rc: RenderContext) {
     }
   }
 
-  ctx.fillStyle = "#020303";
+  if (
+    cam.x < 90 * TS &&
+    assets.foregroundWalking.complete &&
+    assets.foregroundWalking.naturalWidth > 0
+  ) {
+    const fg = getForegroundRect(assets.foregroundWalking, cam.y);
+    ctx.drawImage(assets.foregroundWalking, -cam.x, fg.top, fg.width, fg.height);
+  }
+
+  const hasCaveGround = assets.caveGround.complete && assets.caveGround.naturalWidth > 0;
+  if (hasCaveGround) {
+    const cg = getCaveGroundRect(cam.x, cam.y);
+    ctx.drawImage(assets.caveGround, cg.left, cg.top, cg.width, cg.height);
+  }
+
+  ctx.fillStyle = "#000000";
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
+      if (c < 90) continue;
+      if (hasCaveGround && r >= 10 && c < 416) continue;
       if (solid(chAt(world.map, c, r))) {
         ctx.fillRect(c * TS - cam.x - 0.2, r * TS - cam.y - 0.2, TS + 0.4, TS + 0.4);
       }

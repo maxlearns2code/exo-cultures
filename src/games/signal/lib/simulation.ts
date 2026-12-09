@@ -11,7 +11,7 @@ import {
   PLAYER_HEIGHT,
 } from "./physics";
 import type { RenderContext } from "./renderer";
-import { buildForegroundMask, isForegroundSolid } from "./scenery";
+import { buildCaveGroundMask, buildForegroundMask, isCaveGroundSolid, isForegroundSolid } from "./scenery";
 import type {
   EndingPlayerState,
   FakeEye,
@@ -55,6 +55,7 @@ export function createSignalEngine(
   assets: SignalAssets
 ): SignalEngine {
   let fgMask: ForegroundMask | null = buildForegroundMask(assets.foregroundWalking);
+  let caveMask: ForegroundMask | null = buildCaveGroundMask(assets.caveGround);
 
   const lidar: LidarBuffer = {
     ptX: new Float32Array(MAXP),
@@ -138,10 +139,64 @@ export function createSignalEngine(
     }
   };
 
+  const snapCaveToMask = () => {
+    if (!caveMask) return;
+    const findSurfaceY = (x: number, approxY: number) => {
+      const startY = Math.max(40, Math.floor(approxY) - 10);
+      const endY = Math.min(caveMask!.height - 1, Math.floor(approxY) + 12);
+      for (let y = startY; y <= endY; y++) {
+        if (isCaveGroundSolid(caveMask!, x, y)) return y;
+      }
+      return null;
+    };
+
+    for (let i = 1; i < world.logs.length; i++) {
+      const l = world.logs[i];
+      if (l && !l.taken && l.x >= 90 * TS) {
+        const y = findSurfaceY(l.x, l.y + 5);
+        if (y !== null) l.y = y - 5;
+      }
+    }
+    for (const c of world.checkpoints) {
+      if (c.x >= 90 * TS) {
+        const y = findSurfaceY(c.x, c.y);
+        if (y !== null) c.y = y;
+      }
+    }
+    for (const lv of world.levers) {
+      if (lv.x >= 90 * TS) {
+        const y = findSurfaceY(lv.x, lv.y);
+        if (y !== null) lv.y = y;
+      }
+    }
+    for (const h of world.hides) {
+      if (h.x >= 90 * TS) {
+        const y = findSurfaceY(h.x, h.y);
+        if (y !== null) h.y = y;
+      }
+    }
+    for (const n of world.nodes) {
+      if (n.x >= 90 * TS) {
+        const y = findSurfaceY(n.x, n.y);
+        if (y !== null) n.y = y;
+      }
+    }
+    for (const e of world.enemies) {
+      if (e.x >= 90 * TS) {
+        const y = findSurfaceY(e.x, e.y);
+        if (y !== null) e.y = y;
+      }
+    }
+  };
+
   const ensureFgMask = () => {
     if (!fgMask && assets.foregroundWalking.complete && assets.foregroundWalking.naturalWidth > 0) {
       fgMask = buildForegroundMask(assets.foregroundWalking);
       snapSurfaceToFgMask();
+    }
+    if (!caveMask && assets.caveGround.complete && assets.caveGround.naturalWidth > 0) {
+      caveMask = buildCaveGroundMask(assets.caveGround);
+      snapCaveToMask();
     }
   };
 
@@ -163,6 +218,7 @@ export function createSignalEngine(
     clearLidarPoints(lidar);
     ensureFgMask();
     snapSurfaceToFgMask();
+    snapCaveToMask();
     P = {
       x: 50,
       y: 170,
@@ -354,8 +410,8 @@ export function createSignalEngine(
     }
 
     P.vy = Math.min(420, P.vy + 620 * dt);
-    movePlayerX(P, world, fgMask, P.x + P.vx * dt);
-    movePlayerY(P, world, fgMask, P.y + P.vy * dt);
+    movePlayerX(P, world, fgMask, P.x + P.vx * dt, caveMask);
+    movePlayerY(P, world, fgMask, P.y + P.vy * dt, caveMask);
     P.anim += dt * Math.abs(P.vx) * 0.14;
     if (P.x < 6) P.x = 6;
     if (P.y > (isIn ? MH * TS + 20 : 285)) {
@@ -386,7 +442,7 @@ export function createSignalEngine(
       }
       for (let i = 0; i < 11; i++) {
         if (dl && Math.random() < dl * 0.14) continue;
-        castLidarRay(world, lidar, eyeX, eyeY, aim + rnd(-0.65, 0.65), 175, time);
+        castLidarRay(world, lidar, eyeX, eyeY, aim + rnd(-0.65, 0.65), 175, time, caveMask);
       }
     }
     isScanningNow = scanning;
@@ -405,7 +461,8 @@ export function createSignalEngine(
           eyeY,
           (i / 230) * Math.PI * 2 + rnd(-0.01, 0.01),
           220,
-          time
+          time,
+          caveMask
         );
       }
       sfx.pulse();
@@ -616,9 +673,10 @@ export function createSignalEngine(
       }
     }
 
+    const maxCamX = isIn ? MW * TS - VW : 90 * TS - VW;
     const maxCamY = isIn ? MH * TS - VH : 300 - VH;
     const lookOffset = IN.lookDown ? 42 : 0;
-    const tx = clamp(P.x - VW / 2 + P.face * 24, 0, MW * TS - VW);
+    const tx = clamp(P.x - VW / 2 + P.face * 24, 0, maxCamX);
     const ty = clamp(P.y - (isIn ? 104 : 126) + lookOffset, 0, maxCamY);
     cam.x += (tx - cam.x) * Math.min(1, dt * 5);
     cam.y += (ty - cam.y) * Math.min(1, dt * 4);

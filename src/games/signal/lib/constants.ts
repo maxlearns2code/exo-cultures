@@ -5,7 +5,7 @@ export const VH = 180;
 export const TS = 10;
 export const MW = 420;
 export const MH = 26;
-export const INSIDE_X = 92 * TS;
+export const INSIDE_X = 87 * TS;
 export const OS = 3;
 export const MAXP = 9000;
 
@@ -18,6 +18,7 @@ export const SIGNAL_ASSET_PATHS = {
   background: "/assets/signal/background.png",
   foregroundWalking: "/assets/signal/Foreground_walking.png",
   foregroundGrass: "/assets/signal/Foreground_grass.png",
+  caveGround: "/assets/signal/Cave_ground.png",
   box: "/assets/signal/Box.png",
   boxOpen: "/assets/signal/Box_open.png",
   virus: "/assets/signal/Virus.png",

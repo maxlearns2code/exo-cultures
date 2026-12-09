@@ -1,4 +1,4 @@
-import { OS, SIGNAL_ASSET_PATHS, TS, VH } from "./constants";
+import { MH, MW, OS, SIGNAL_ASSET_PATHS, TS, VH } from "./constants";
 import type { ForegroundMask, SignalAssets, SignalScenery } from "./types";
 
 function loadImg(src: string): HTMLImageElement {
@@ -12,6 +12,7 @@ export function loadSignalAssets(): SignalAssets {
     background: loadImg(SIGNAL_ASSET_PATHS.background),
     foregroundWalking: loadImg(SIGNAL_ASSET_PATHS.foregroundWalking),
     foregroundGrass: loadImg(SIGNAL_ASSET_PATHS.foregroundGrass),
+    caveGround: loadImg(SIGNAL_ASSET_PATHS.caveGround),
     box: loadImg(SIGNAL_ASSET_PATHS.box),
     boxOpen: loadImg(SIGNAL_ASSET_PATHS.boxOpen),
     virus: loadImg(SIGNAL_ASSET_PATHS.virus),
@@ -68,6 +69,44 @@ export function isForegroundSolid(mask: ForegroundMask, x: number, y: number): b
   if (ix < 0) return true;
   if (ix >= mask.width || iy < 0 || iy >= mask.height) return false;
   return mask.data[iy * mask.width + ix] === 1;
+}
+
+export function getCaveGroundRect(camX = 0, camY = 0) {
+  return {
+    left: 90 * TS - camX - 1,
+    top: -camY - 1.5,
+    width: (MW - 90) * TS + 1,
+    height: MH * TS,
+  };
+}
+
+export function buildCaveGroundMask(img: HTMLImageElement): ForegroundMask | null {
+  if (!img.complete || img.naturalWidth <= 0) return null;
+  const width = (MW - 90) * TS;
+  const height = MH * TS;
+
+  const c = document.createElement("canvas");
+  c.width = width;
+  c.height = height;
+  const g = c.getContext("2d");
+  if (!g) return null;
+
+  g.drawImage(img, 0, -1.5, width, height);
+  const pixels = g.getImageData(0, 0, width, height).data;
+  const data = new Uint8Array(width * height);
+  for (let i = 0; i < width * height; i++) {
+    if (pixels[i * 4 + 3] > 128) {
+      data[i] = 1;
+    }
+  }
+  return { width, height, data };
+}
+
+export function isCaveGroundSolid(mask: ForegroundMask, x: number, y: number): boolean {
+  const mx = Math.floor(x - 90 * TS);
+  const my = Math.floor(y);
+  if (mx < 0 || my < 0 || mx >= mask.width || my >= mask.height) return false;
+  return mask.data[my * mask.width + mx] === 1;
 }
 
 function seeded(s: number) {

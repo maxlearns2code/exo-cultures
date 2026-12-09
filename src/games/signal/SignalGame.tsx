@@ -90,7 +90,7 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
         ref={canvasRef}
         tabIndex={0}
         aria-label="Lost Signal game screen"
-        className="block cursor-crosshair shadow-[0_0_0_1px_#151818] focus:outline-none"
+        className="block cursor-crosshair focus:outline-none"
       />
       <SignalLegend />
     </div>
