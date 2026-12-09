@@ -114,31 +114,34 @@ export function createSignalEngine(
     timers.push(id);
   };
 
-  const ensureFgMask = () => {
-    if (!fgMask && assets.foregroundWalking.complete && assets.foregroundWalking.naturalWidth > 0) {
-      fgMask = buildForegroundMask(assets.foregroundWalking);
-      if (fgMask && world.logs[0] && !world.logs[0].taken) {
-        const lx = Math.floor(world.logs[0].x);
+  const snapSurfaceToFgMask = () => {
+    if (!fgMask) return;
+    if (world.logs[0] && !world.logs[0].taken) {
+      const lx = Math.floor(world.logs[0].x);
+      for (let y = 90; y < fgMask.height; y++) {
+        if (isForegroundSolid(fgMask, lx, y)) {
+          world.logs[0].y = y - 5;
+          break;
+        }
+      }
+    }
+    for (const c of world.checkpoints) {
+      if (c.x < 90 * TS) {
+        const cx = Math.floor(c.x);
         for (let y = 90; y < fgMask.height; y++) {
-          if (isForegroundSolid(fgMask, lx, y)) {
-            world.logs[0].y = y - 5;
+          if (isForegroundSolid(fgMask, cx, y)) {
+            c.y = y;
             break;
           }
         }
       }
-      if (fgMask) {
-        for (const c of world.checkpoints) {
-          if (c.x < 90 * TS) {
-            const cx = Math.floor(c.x);
-            for (let y = 90; y < fgMask.height; y++) {
-              if (isForegroundSolid(fgMask, cx, y)) {
-                c.y = y;
-                break;
-              }
-            }
-          }
-        }
-      }
+    }
+  };
+
+  const ensureFgMask = () => {
+    if (!fgMask && assets.foregroundWalking.complete && assets.foregroundWalking.naturalWidth > 0) {
+      fgMask = buildForegroundMask(assets.foregroundWalking);
+      snapSurfaceToFgMask();
     }
   };
 
@@ -159,6 +162,7 @@ export function createSignalEngine(
     world = buildWorld();
     clearLidarPoints(lidar);
     ensureFgMask();
+    snapSurfaceToFgMask();
     P = {
       x: 50,
       y: 170,
