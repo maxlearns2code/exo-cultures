@@ -10,6 +10,7 @@ import { VIRTUAL_HEIGHT } from "../lib/intro2d/constants";
 import { loadIntro2DAssets, renderIntro2D } from "../lib/intro2d/renderer";
 import { createInitialIntro2DState, stepIntro2D } from "../lib/intro2d/simulation";
 import { ExpeditionAudio } from "../lib/audio";
+import { MAX_CAVE_SURVIVAL_SEC } from "../lib/lidar3d/level";
 import intro2dContent from "../data/intro2dContent.json";
 
 interface Intro2DGameProps {
@@ -46,7 +47,7 @@ export function Intro2DGame({
   const [abandonedPlanet, setAbandonedPlanet] = useState<boolean>(false);
   const [virusExpired, setVirusExpired] = useState<boolean>(false);
   const [returnRemainingSec, setReturnRemainingSec] = useState<number | undefined>(
-    mode === "return" ? initialRemainingSec ?? 180 : undefined
+    mode === "return" ? initialRemainingSec ?? MAX_CAVE_SURVIVAL_SEC : undefined
   );
   const [transitioning, setTransitioning] = useState<boolean>(false);
   const [nearBoard, setNearBoard] = useState<boolean>(false);
@@ -145,7 +146,7 @@ export function Intro2DGame({
     let lastTime = performance.now();
     let animId = 0;
     let uiTick = 0;
-    let returnSec = mode === "return" ? initialRemainingSec ?? 180 : 180;
+    let returnSec = mode === "return" ? initialRemainingSec ?? MAX_CAVE_SURVIVAL_SEC : MAX_CAVE_SURVIVAL_SEC;
     let expired = false;
 
     const frame = (now: number) => {

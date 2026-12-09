@@ -5,60 +5,21 @@ import lidar3dContent from "../data/lidar3dContent.json";
 
 export interface HelmetVisorOverlayProps {
   mode: PaintMode;
-  isLocked: boolean;
-  isMapOpen: boolean;
-  interactProgress: number;
   suitFilter: number;
   remainingSec: number;
   energy: number;
-  isHiddenInDark: boolean;
-  alertedAliens: number;
   cureApplied: boolean;
 }
 
 export function HelmetVisorOverlay({
   mode,
-  isLocked,
-  isMapOpen,
-  interactProgress,
   suitFilter,
   remainingSec,
   energy,
-  isHiddenInDark,
-  alertedAliens,
   cureApplied,
 }: HelmetVisorOverlayProps) {
   const toxicity = cureApplied ? 0 : Math.max(0, Math.min(1, (100 - suitFilter) / 100));
   const hazardAlpha = cureApplied ? 0.02 : 0.05 + toxicity * 0.28;
-  const modeLabel =
-    mode === "focus"
-      ? lidar3dContent.visor.mode.focus
-      : mode === "wide"
-      ? lidar3dContent.visor.mode.wide
-      : mode === "bloom"
-      ? `${lidar3dContent.visor.mode.bloomPrefix} ${Math.round(interactProgress * 100)}%`
-      : lidar3dContent.visor.mode.idle;
-
-  const modeColor =
-    mode === "focus" || mode === "wide"
-      ? "text-[#f8fafc] border-[#e2e8f0]/70"
-      : mode === "bloom"
-      ? "text-[#e9ecea] border-[#e9ecea]/70"
-      : "text-[#b9bfbc]/80 border-[#e9ecea]/35";
-
-  const stealthLabel =
-    alertedAliens > 0
-      ? `${lidar3dContent.visor.stealth.alertPrefix} (${alertedAliens})`
-      : isHiddenInDark
-      ? lidar3dContent.visor.stealth.hidden
-      : lidar3dContent.visor.stealth.exposed;
-
-  const stealthColor =
-    alertedAliens > 0
-      ? "text-[#fb7185] border-[#f43f5e]/70 animate-pulse"
-      : isHiddenInDark
-      ? "text-[#e9ecea] border-[#e9ecea]/45"
-      : "text-[#fbbf24] border-[#f59e0b]/60";
 
   return (
     <div className="absolute inset-0 pointer-events-none z-[5] select-none overflow-hidden">

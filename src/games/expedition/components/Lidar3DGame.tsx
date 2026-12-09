@@ -7,7 +7,7 @@ import { DoorLockedModal, GameModal, LockerOpenedModal } from "./GameModal";
 import { HelmetVisorOverlay } from "./HelmetVisorOverlay";
 import { useArcadeInput } from "@/hooks/useArcadeInput";
 import { readNormalizedGamepad } from "@/utils/gamepad";
-import { buildLidarWorld } from "../lib/lidar3d/level";
+import { buildLidarWorld, MAX_CAVE_SURVIVAL_SEC } from "../lib/lidar3d/level";
 import {
   animateLidarWorld,
   damageAliensInBeam,
@@ -54,19 +54,16 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
   const [gameOver, setGameOver] = useState<"win" | "lose" | null>(null);
   const [loseReason, setLoseReason] = useState<LoseReason>("virus");
   const [suitFilter, setSuitFilter] = useState<number>(100);
-  const [remainingSec, setRemainingSec] = useState<number>(180);
+  const [remainingSec, setRemainingSec] = useState<number>(MAX_CAVE_SURVIVAL_SEC);
   const [blurPx, setBlurPx] = useState<number>(0);
   const [energy, setEnergy] = useState<number>(100);
-  const [isHiddenInDark, setIsHiddenInDark] = useState<boolean>(true);
   const [doorLocked, setDoorLocked] = useState<boolean>(false);
   const [doorModalOpen, setDoorModalOpen] = useState<boolean>(false);
   const doorModalOpenRef = useRef<boolean>(false);
   const [lockerModalOpen, setLockerModalOpen] = useState<boolean>(false);
   const lockerModalOpenRef = useRef<boolean>(false);
   const [cureApplied, setCureApplied] = useState<boolean>(false);
-  const [alertedAliens, setAlertedAliens] = useState<number>(0);
   const [paintMode, setPaintMode] = useState<PaintMode>("idle");
-  const [interactProgress, setInteractProgress] = useState<number>(0);
   const [promptText, setPromptText] = useState<string | null>(null);
   const [systemMessage, setSystemMessage] = useState<string>("");
   const [mapData, setMapData] = useState<CaveMapData | null>(null);
@@ -137,11 +134,9 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
     let sayTimeout: ReturnType<typeof setTimeout> | null = null;
     let latestInteractProgress = 0;
     let lastUiMode: PaintMode = "idle";
-    let lastUiSec = 180;
+    let lastUiSec = MAX_CAVE_SURVIVAL_SEC;
     let lastUiEnergy = 100;
     let uiFrameCount = 0;
-    let wasPaintPressed = false;
-    let paintPulseTimer = 0;
 
     const audio = new ExpeditionAudio();
     audioRef.current = audio;
@@ -182,7 +177,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       onPromptText: setPromptText,
       onInteractProgress: (progress) => {
         latestInteractProgress = progress;
-        setInteractProgress(progress);
       },
       onTelemetry: (t) => {
         if (t.remainingSec !== lastUiSec) {
@@ -195,10 +189,8 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
           lastUiEnergy = t.energy;
           setEnergy(t.energy);
         }
-        setIsHiddenInDark(t.isHiddenInDark);
         setDoorLocked(t.doorLocked);
         setCureApplied(t.cureApplied);
-        setAlertedAliens(t.alertedAliens);
       },
       onFinish: (win, reason) => {
         if (!win) audio.playScream();
@@ -215,7 +207,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
     let yaw = 0;
     let pitch = 0;
     let scrollImpulse = 0;
-    let exhaustedCooldown = 0;
     const keys: Record<string, boolean> = {};
     const mouse: boolean[] = [false, false, false];
     let isPointerLocked = false;
@@ -362,13 +353,8 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       let frameMode: PaintMode = "idle";
       const touch = touchControlsRef.current;
       const pad = readNormalizedGamepad();
-      let wantsSprint = Boolean(keys.ShiftLeft || keys.ShiftRight || touch.sprint);
+      const wantsSprint = Boolean(keys.ShiftLeft || keys.ShiftRight || touch.sprint);
       let isMovingInput = false;
-
-      if (exhaustedCooldown > 0) {
-        exhaustedCooldown = Math.max(0, exhaustedCooldown - dt);
-        wantsSprint = false;
-      }
 
       const modalOpen = doorModalOpenRef.current || lockerModalOpenRef.current;
 
@@ -457,26 +443,13 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       camera.position.set(px, 1.6, pz);
       camera.rotation.set(pitch, yaw, 0);
 
-      if (paintPulseTimer > 0) paintPulseTimer = Math.max(0, paintPulseTimer - dt);
-      const paintButtonDown = frameMode === "wide";
-      const paintTapped = paintButtonDown && !wasPaintPressed;
-      wasPaintPressed = paintButtonDown;
-      if (paintTapped) {
-        paintPulseTimer = 0.18;
-      }
-      if (!paintTapped && paintPulseTimer <= 0 && frameMode === "wide") {
-        frameMode = "idle";
-      } else if (paintPulseTimer > 0 && frameMode === "idle") {
-        frameMode = "wide";
-      }
-
       const isHoldingInteract = Boolean(
         !world.ended &&
           !modalOpen &&
           (keys.KeyE || keys.Enter || mouse[1] || touch.interact || (pad.connected && pad.b))
       );
       if (!world.ended && !modalOpen) {
-        const isPainting = paintPulseTimer > 0;
+        const isPainting = frameMode === "wide";
         updateLidarSimulation(
           world,
           px,
@@ -526,9 +499,9 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       camera.updateMatrixWorld(true);
       viewmodel.muzzleAnchor.getWorldPosition(muzzleWorldPos);
 
-      if (paintTapped) {
-        emitLidarScan(world, camera, 180, 0.075, 0.18, muzzleWorldPos);
-        damageAliensInBeam(world, camera, 0.45, callbacks);
+      if (frameMode === "wide") {
+        emitLidarScan(world, camera, Math.ceil(1200 * dt), 0.06, 0.12, muzzleWorldPos);
+        damageAliensInBeam(world, camera, dt, callbacks);
       }
 
       if (frameMode !== lastUiMode) {
@@ -630,14 +603,9 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
 
       <HelmetVisorOverlay
         mode={paintMode}
-        isLocked={isLocked}
-        isMapOpen={isMapOpen}
-        interactProgress={interactProgress}
         suitFilter={suitFilter}
         remainingSec={remainingSec}
         energy={energy}
-        isHiddenInDark={isHiddenInDark}
-        alertedAliens={alertedAliens}
         cureApplied={cureApplied}
       />
 

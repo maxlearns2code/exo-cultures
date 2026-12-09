@@ -4,14 +4,15 @@ import React, { useState, useCallback } from "react";
 import type { GameEntryProps } from "../types";
 import { Intro2DGame } from "./components/Intro2DGame";
 import { Game as Lidar3DGame } from "./components/Lidar3DGame";
+import { MAX_CAVE_SURVIVAL_SEC } from "./lib/lidar3d/level";
 
 export function ExpeditionGame({ onReturnToHub, onRestart }: GameEntryProps) {
   const [stage, setStage] = useState<"intro2d" | "lidar3d" | "return2d">("intro2d");
   const [localSessionKey, setLocalSessionKey] = useState<number>(0);
-  const [remainingSec, setRemainingSec] = useState<number>(180);
+  const [remainingSec, setRemainingSec] = useState<number>(MAX_CAVE_SURVIVAL_SEC);
 
   const handleEnterBuilding = useCallback(() => {
-    setRemainingSec(180);
+    setRemainingSec(MAX_CAVE_SURVIVAL_SEC);
     setStage("lidar3d");
   }, []);
 
@@ -21,7 +22,7 @@ export function ExpeditionGame({ onReturnToHub, onRestart }: GameEntryProps) {
   }, []);
 
   const handleRestart = useCallback(() => {
-    setRemainingSec(180);
+    setRemainingSec(MAX_CAVE_SURVIVAL_SEC);
     setStage("intro2d");
     setLocalSessionKey((k) => k + 1);
     onRestart?.();

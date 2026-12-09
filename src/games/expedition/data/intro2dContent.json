@@ -2,7 +2,8 @@
   "hud": {
     "title": "PART 1 // PLANET ØRGÄÆ SURFACE",
     "subtitle": "CROSS THE ROCKY SURFACE TO THE MOUNTAIN CAVE ENTRANCE",
-    "distanceLabel": "CAVE ENTRANCE:"
+    "distanceLabel": "CAVE ENTRANCE:",
+    "timeLabel": "TIME:"
   },
   "warningBoard": {
     "title": "CONTAINMENT WARNING // CAVE ENTRANCE",

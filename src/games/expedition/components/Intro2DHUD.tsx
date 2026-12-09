@@ -4,6 +4,7 @@ import React from "react";
 import { ControlHints, ControlHintItem } from "@/components/molecules/ControlHints";
 import { useGamepadConnected } from "@/hooks/useGamepadConnected";
 import { formatTimer } from "@/utils/format";
+import { MAX_CAVE_SURVIVAL_SEC } from "../lib/lidar3d/level";
 import intro2dContent from "../data/intro2dContent.json";
 
 const GAMEPAD_HINTS: ControlHintItem[] = [
@@ -58,7 +59,7 @@ export function Intro2DHUD({
           {returnRemainingSec !== undefined ? (
             <div className="flex flex-col items-end gap-1.5 min-w-[150px] md:min-w-[210px]">
               <div className="flex items-center justify-between w-full arcade-text text-[8px] font-bold">
-                <span className="text-[#b9bfbc]">TIME:</span>
+                <span className="text-[#b9bfbc]">{intro2dContent.hud.timeLabel}</span>
                 <span className={returnRemainingSec <= 45 ? "text-[#fb7185] animate-pulse" : "text-[#e9ecea]"}>
                   {formatTimer(returnRemainingSec)}
                 </span>
@@ -68,7 +69,7 @@ export function Intro2DHUD({
                   className={`h-full transition-all duration-150 bg-gradient-to-r from-[#991b1b] to-[#ef4444] ${
                     returnRemainingSec <= 45 ? "animate-pulse" : ""
                   }`}
-                  style={{ width: `${Math.max(0, Math.min(100, (returnRemainingSec / 180) * 100))}%` }}
+                  style={{ width: `${Math.max(0, Math.min(100, (returnRemainingSec / MAX_CAVE_SURVIVAL_SEC) * 100))}%` }}
                 />
               </div>
             </div>
