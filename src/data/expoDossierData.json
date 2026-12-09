@@ -115,19 +115,27 @@
     "expedition": {
       "badge": "V1.0 ARCHIVE",
       "title": "EXPEDITION — First Collaborative Prototype (3 Stages)",
-      "stages": [
-        {
-          "label": "STAGE 1 • 2D SURFACE",
-          "text": "Land on Ørgäæ and trek east to the mountain cave—or board your ship to abandon the planet."
-        },
-        {
-          "label": "STAGE 2 • 3D DARK CAVE",
-          "text": "Paint pitch-black walls with white LiDAR dots, eliminate patrolling aliens with your beam, lock the heavy main door, grab the cure from the locker, and reach the glowing exit bulkhead before the 5:00 timer runs out."
-        },
-        {
-          "label": "STAGE 3 • RETURN & LIFTOFF",
-          "text": "Escape onto the surface, run west back to your spaceship, and launch off the planet."
-        }
+      "points": [
+        [
+          { "text": "Stage 1 — 2D Surface: ", "strong": true },
+          { "text": "Land on Ørgäæ and trek east past the " },
+          { "text": "containment warning board", "strong": true },
+          { "text": " to the mountain cave—or return to your ship to abandon the planet without saving it." }
+        ],
+        [
+          { "text": "Stage 2 — 3D Dark Cave: ", "strong": true },
+          { "text": "Tap (" },
+          { "text": "A / Click / Space", "code": true },
+          { "text": ") to paint pitch-black walls with white LiDAR dots and dissolve infected aliens with photonic light, lock the heavy main door (" },
+          { "text": "B / E", "code": true },
+          { "text": "), grab the cure and Kai & Leo's warning letter from the locker, and reach the exit door before the " },
+          { "text": "3:00", "strong": true },
+          { "text": " timer runs out." }
+        ],
+        [
+          { "text": "Stage 3 — Return & Liftoff: ", "strong": true },
+          { "text": "Escape onto the surface, run west back to your spaceship to cure yourself, read the boys' final letter, and launch off the planet." }
+        ]
       ],
       "cta": "EXPEDITION — Step back into our first prototype and try it here →"
     }

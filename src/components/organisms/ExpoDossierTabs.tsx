@@ -171,14 +171,11 @@ export function DossierTabContent({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
-              {CHAPTERS_DATA.expedition.stages.map((st) => (
-                <div key={st.label} className="p-2.5 bg-[#050606] border border-[#e9ecea]/20 space-y-1">
-                  <div className="font-bold text-[#e9ecea] text-[10px] uppercase">{st.label}</div>
-                  <p className="text-[11px] text-[#d4d8d6]/80">{st.text}</p>
-                </div>
-              ))}
-            </div>
+            {CHAPTERS_DATA.expedition.points.map((segs, idx) => (
+              <p key={idx} className="text-xs text-[#d4d8d6]/85">
+                <RichSegments segments={segs} />
+              </p>
+            ))}
 
             {onLaunchGame && (
               <div ref={ctaRef} className="pt-1">
