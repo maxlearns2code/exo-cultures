@@ -596,6 +596,7 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
     >
       <canvas
         ref={canvasRef}
+        aria-label="Expedition 3D LiDAR cave exploration"
         onClick={handleCanvasClick}
         className="absolute inset-0 w-full h-full cursor-crosshair z-0 transition-[filter] duration-300 touch-none"
         style={{ filter: `blur(${activeBlur}px) contrast(1.05)` }}

@@ -30,23 +30,29 @@ export function ExpeditionGame({ onReturnToHub, onRestart }: GameEntryProps) {
 
   if (stage === "intro2d" || stage === "return2d") {
     return (
-      <Intro2DGame
-        key={`expedition-${stage}-${localSessionKey}`}
-        mode={stage === "return2d" ? "return" : "intro"}
-        initialRemainingSec={stage === "return2d" ? remainingSec : undefined}
-        onEnterBuilding={handleEnterBuilding}
-        onReturnToHub={onReturnToHub}
-        onRestart={handleRestart}
-      />
+      <>
+        <h1 className="sr-only">EXPEDITION — Lost Signal Archive</h1>
+        <Intro2DGame
+          key={`expedition-${stage}-${localSessionKey}`}
+          mode={stage === "return2d" ? "return" : "intro"}
+          initialRemainingSec={stage === "return2d" ? remainingSec : undefined}
+          onEnterBuilding={handleEnterBuilding}
+          onReturnToHub={onReturnToHub}
+          onRestart={handleRestart}
+        />
+      </>
     );
   }
 
   return (
-    <Lidar3DGame
-      key={`expedition-3d-${localSessionKey}`}
-      onReturnToHub={onReturnToHub}
-      onRestart={handleRestart}
-      onExitToSurface={handleExitToSurface}
-    />
+    <>
+      <h1 className="sr-only">EXPEDITION — Lost Signal Archive</h1>
+      <Lidar3DGame
+        key={`expedition-3d-${localSessionKey}`}
+        onReturnToHub={onReturnToHub}
+        onRestart={handleRestart}
+        onExitToSurface={handleExitToSurface}
+      />
+    </>
   );
 }

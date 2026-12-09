@@ -254,6 +254,7 @@ export function Intro2DGame({
     >
       <canvas
         ref={canvasRef}
+        aria-label="Expedition surface exploration game"
         className="absolute inset-0 w-full h-full z-0"
         style={{ imageRendering: "pixelated" }}
       />
@@ -278,9 +279,17 @@ export function Intro2DGame({
 
       {abandonedPlanet && mode === "intro" && (
         <div className="absolute inset-0 z-50 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-6 text-center select-none font-mono bg-black/92">
-          <div className="relative w-full max-w-md p-6 text-center overflow-hidden bg-[#050606] border-2 border-[#e9ecea]/80 shadow-[0_0_32px_rgba(233,236,234,0.18)]">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="abandon-modal-title"
+            className="relative w-full max-w-md p-6 text-center overflow-hidden bg-[#050606] border-2 border-[#e9ecea]/80 shadow-[0_0_32px_rgba(233,236,234,0.18)]"
+          >
             <div className="relative z-10">
-              <h2 className="text-sm md:text-base font-bold mb-6 uppercase tracking-wider leading-loose arcade-text text-[#e9ecea] flex flex-col gap-1">
+              <h2
+                id="abandon-modal-title"
+                className="text-sm md:text-base font-bold mb-6 uppercase tracking-wider leading-loose arcade-text text-[#e9ecea] flex flex-col gap-1"
+              >
                 {intro2dContent.abandonModal.lines.map((line) => (
                   <span key={line}>{line}</span>
                 ))}

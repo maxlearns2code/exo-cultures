@@ -85,11 +85,12 @@ export function SignalGame({ onReturnToHub }: GameEntryProps) {
       ref={containerRef}
       className="flex-1 w-full h-full bg-black text-[#b9bfbc] flex flex-col items-center justify-center p-2 overflow-hidden"
     >
+      <h1 className="sr-only">LOST SIGNAL — Arcade Game</h1>
       <canvas
         ref={canvasRef}
         tabIndex={0}
         aria-label="Lost Signal game screen"
-        className="block cursor-crosshair shadow-[0_0_0_1px_#151818] focus:outline-none"
+        className="block cursor-crosshair shadow-[0_0_0_1px_#151818] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4ade80] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
       />
       <SignalLegend />
     </div>

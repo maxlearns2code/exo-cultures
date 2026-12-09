@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
 import { useMenuNavigation } from "@/hooks/useMenuNavigation";
 import { LoseReason } from "../lib/lidar3d/types";
@@ -16,6 +16,14 @@ interface MilestoneModalProps extends DoorLockedModalProps {
 }
 
 function MilestoneModal({ isOpen, onContinue, title, continueLabel, children }: MilestoneModalProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      dialogRef.current?.focus();
+    }
+  }, [isOpen]);
+
   useMenuNavigation({
     enabled: isOpen,
     count: 1,
@@ -28,11 +36,19 @@ function MilestoneModal({ isOpen, onContinue, title, continueLabel, children }: 
   return (
     <div className="absolute inset-0 z-50 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-6 text-center select-none font-mono bg-black/88">
       <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="milestone-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg p-6 text-center overflow-hidden bg-[#050606] border-2 border-[#e9ecea]/80 shadow-[0_0_32px_rgba(233,236,234,0.18)]"
+        className="relative w-full max-w-lg p-6 text-center overflow-hidden bg-[#050606] border-2 border-[#e9ecea]/80 shadow-[0_0_32px_rgba(233,236,234,0.18)] focus:outline-none"
       >
         <div className="relative z-10">
-          <h2 className="text-base md:text-lg font-bold mb-3 uppercase tracking-wider leading-relaxed arcade-text text-[#e9ecea]">
+          <h2
+            id="milestone-modal-title"
+            className="text-base md:text-lg font-bold mb-3 uppercase tracking-wider leading-relaxed arcade-text text-[#e9ecea]"
+          >
             {title}
           </h2>
           {children}
@@ -101,6 +117,14 @@ export function GameModal({
   onReturnToHub,
   onRestart,
 }: GameModalProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (gameOver) {
+      dialogRef.current?.focus();
+    }
+  }, [gameOver]);
+
   const { selectedIndex, setSelectedIndex } = useMenuNavigation({
     enabled: Boolean(gameOver),
     count: 2,
@@ -116,13 +140,21 @@ export function GameModal({
   return (
     <div className="absolute inset-0 z-50 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-6 text-center select-none font-mono bg-black/92">
       <div
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="game-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg p-6 text-center overflow-hidden bg-[#050606] border-2 border-[#e9ecea]/80 shadow-[0_0_32px_rgba(233,236,234,0.18)]"
+        className="relative w-full max-w-lg p-6 text-center overflow-hidden bg-[#050606] border-2 border-[#e9ecea]/80 shadow-[0_0_32px_rgba(233,236,234,0.18)] focus:outline-none"
       >
         <div className="relative z-10">
           {gameOver === "win" ? (
             <>
-              <h2 className="text-base md:text-lg font-bold mb-2 uppercase tracking-wider leading-relaxed arcade-text text-[#e9ecea]">
+              <h2
+                id="game-modal-title"
+                className="text-base md:text-lg font-bold mb-2 uppercase tracking-wider leading-relaxed arcade-text text-[#e9ecea]"
+              >
                 {lidar3dContent.modals.win.title}
               </h2>
               <p className="text-xs leading-relaxed mb-4 text-[#d4d8d6]/90">
@@ -142,7 +174,10 @@ export function GameModal({
               </div>
             </>
           ) : (
-            <h2 className="text-sm md:text-base font-bold mb-6 uppercase tracking-wider leading-loose arcade-text text-[#fda4af] flex flex-col gap-1">
+            <h2
+              id="game-modal-title"
+              className="text-sm md:text-base font-bold mb-6 uppercase tracking-wider leading-loose arcade-text text-[#fda4af] flex flex-col gap-1"
+            >
               {(loseReason === "alien"
                 ? lidar3dContent.modals.lose.alien
                 : lidar3dContent.modals.lose.virus
