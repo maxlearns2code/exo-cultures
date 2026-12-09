@@ -10,6 +10,7 @@ import { VIRTUAL_HEIGHT } from "../lib/intro2d/constants";
 import { loadIntro2DAssets, renderIntro2D } from "../lib/intro2d/renderer";
 import { createInitialIntro2DState, stepIntro2D } from "../lib/intro2d/simulation";
 import { ExpeditionAudio } from "../lib/audio";
+import intro2dContent from "../data/intro2dContent.json";
 
 interface Intro2DGameProps {
   mode?: "intro" | "return";
@@ -53,7 +54,7 @@ export function Intro2DGame({
     if (enteredRef.current) return;
     enteredRef.current = true;
     setTransitioning(true);
-    setStatusBanner("ENTERING MOUNTAIN CAVE // SEALING SPACE HELMET...");
+    setStatusBanner(intro2dContent.transition.banner);
     audioRef.current?.playDoor();
     transitionTimerRef.current = setTimeout(() => {
       onEnterBuilding();
@@ -254,9 +255,9 @@ export function Intro2DGame({
           <div className="relative w-full max-w-md p-6 text-center overflow-hidden bg-[#050606] border-2 border-[#e9ecea]/80 shadow-[0_0_32px_rgba(233,236,234,0.18)]">
             <div className="relative z-10">
               <h2 className="text-sm md:text-base font-bold mb-6 uppercase tracking-wider leading-loose arcade-text text-[#e9ecea] flex flex-col gap-1">
-                <span>YOU SURVIVED.</span>
-                <span>THE PLANET DIDN&apos;T.</span>
-                <span>ENJOY THE PANCAKES.</span>
+                {intro2dContent.abandonModal.lines.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
               </h2>
               <div className="flex flex-col sm:flex-row gap-3 w-full mt-4">
                 <ArcadeButton
@@ -270,7 +271,7 @@ export function Intro2DGame({
                       : ""
                   }`}
                 >
-                  <span>X CLOSE</span>
+                  <span>{intro2dContent.abandonModal.close}</span>
                 </ArcadeButton>
                 <ArcadeButton
                   variant="mono-primary"
@@ -284,7 +285,7 @@ export function Intro2DGame({
                   }`}
                 >
                   <span className="inline-flex items-center justify-center gap-2">
-                    <span>PLAY AGAIN</span>
+                    <span>{intro2dContent.abandonModal.playAgain}</span>
                     <PlayArrowIcon />
                   </span>
                 </ArcadeButton>

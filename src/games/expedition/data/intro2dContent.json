@@ -9,8 +9,18 @@
     "body": "DANGER: VIRUS OUTBREAK AHEAD.\nSEAL THE MAIN DOOR INSIDE TO SAVE ØRGÄÆ, OR RETURN TO YOUR SHIP AND FLEE IF YOU DON'T HAVE THE NERVE."
   },
   "transition": {
+    "banner": "ENTERING MOUNTAIN CAVE // SEALING SPACE HELMET...",
     "title": "ENTERING SUBTERRANEAN STRUCTURE",
     "subtitle": "CALIBRATING 3D PHOTONIC LIDAR..."
+  },
+  "abandonModal": {
+    "lines": [
+      "YOU SURVIVED.",
+      "THE PLANET DIDN'T.",
+      "ENJOY THE PANCAKES."
+    ],
+    "close": "X CLOSE",
+    "playAgain": "PLAY AGAIN"
   },
   "status": {
     "shipDeparting": "SPACESHIP LAUNCHING // LEAVING PLANET ØRGÄÆ...",
