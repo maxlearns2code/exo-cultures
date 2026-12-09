@@ -233,6 +233,8 @@ export function damageAliensInBeam(
       alien.state = "dead";
       // Keep mesh/eyeLight in the scene graph (intensity=0) to avoid Three.js PointLight shader recompilation stall
       alien.spriteMat.visible = false;
+      alien.hpBarBg.visible = false;
+      alien.hpBarFill.visible = false;
       alien.eyeLight.intensity = 0;
       spawnAlienBloodExplosion(world, alien.x, 0.85, alien.z, 56);
       callbacks.onPowerupCue?.();
@@ -437,7 +439,18 @@ export function updateLidarSimulation(
     const alien = world.aliens[i];
     if (!alien.alive) continue;
     if (alien.hitFlash > 0) alien.hitFlash = Math.max(0, alien.hitFlash - dt);
-    alien.spriteMat.color.setHex(alien.hitFlash > 0 ? 0xf43f5e : 0xe2e8f0);
+    const hpRatio = Math.max(0, alien.hp / alien.maxHp);
+    // White photonic burn flash + progressive dissolve as HP drops (no red/purple tint)
+    alien.spriteMat.color.setHex(alien.hitFlash > 0 ? 0xffffff : 0xe2e8f0);
+    alien.spriteMat.opacity = 0.35 + 0.65 * hpRatio;
+    const showHpBar = alien.hp < alien.maxHp;
+    alien.hpBarBg.visible = showHpBar;
+    alien.hpBarFill.visible = showHpBar;
+    if (showHpBar) {
+      const fillW = Math.max(0.02, 1.04 * hpRatio);
+      alien.hpBarFill.scale.set(fillW, 0.07, 1);
+      alien.hpBarFill.material.color.setHex(hpRatio < 0.35 ? 0xf87171 : 0xf8fafc);
+    }
     if (alien.attackCooldown > 0) alien.attackCooldown = Math.max(0, alien.attackCooldown - dt);
 
     const dxP = px - alien.x;
@@ -604,11 +617,12 @@ export function animateLidarWorld(world: LidarWorld, dt = 0.016) {
   world.virusSource.core.rotation.x += dt * 0.5;
   world.virusSource.light.intensity = world.mainDoor.locked ? 0.5 : 2.2 + 0.8 * Math.sin(t * 3.4);
 
-  // Subtle Alien bobbing
+  // Subtle Alien bobbing + destabilize jitter when burning
   for (let i = 0; i < world.aliens.length; i++) {
     const a = world.aliens[i];
     if (!a.alive) continue;
-    a.mesh.position.y = Math.abs(Math.sin(t * (a.alerted ? 9 : 4.5) + a.id)) * 0.08;
+    const jitter = a.hitFlash > 0 ? (Math.random() - 0.5) * 0.06 : 0;
+    a.mesh.position.y = Math.abs(Math.sin(t * (a.alerted ? 9 : 4.5) + a.id)) * 0.08 + jitter;
   }
 
   if (world.beamFX.fadeAlpha > 0) {

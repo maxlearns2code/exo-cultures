@@ -67,6 +67,8 @@ export interface AlienPatrol {
   mesh: THREE.Group;
   spriteMat: THREE.SpriteMaterial;
   eyeLight: THREE.PointLight;
+  hpBarBg: THREE.Sprite;
+  hpBarFill: THREE.Sprite;
 }
 
 export interface MapWallRect {
