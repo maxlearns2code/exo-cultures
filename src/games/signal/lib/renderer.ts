@@ -53,7 +53,6 @@ export interface RenderContext {
   shake: number;
   flash: number;
   fakeEyes: FakeEye[];
-  watcherGone: boolean;
   distortion: number;
   endCamX: number;
 }
@@ -508,7 +507,7 @@ function drawOutsideGrass(rc: RenderContext, inside: number) {
 }
 
 function drawOutside(rc: RenderContext) {
-  const { ctx, cam, time, world, scenery, assets, watcherGone, state, playTime, P } = rc;
+  const { ctx, cam, time, world, scenery, assets, state, playTime, P } = rc;
   const yo = cam.y - 80;
 
   if (assets.background.complete && assets.background.naturalWidth > 0) {
@@ -544,11 +543,6 @@ function drawOutside(rc: RenderContext) {
     drawLayer(ctx, scenery.layers[1], cam.x, yo);
     drawFog(ctx, time, "170,177,174", 2, 0.16, 90);
     drawLayer(ctx, scenery.layers[2], cam.x, yo);
-  }
-
-  const wx = 520 * 0.42 - cam.x * 0.42 + 140;
-  if (!watcherGone) {
-    drawTall(ctx, wx, 156 - yo * 0.42, -1, time * 0.3, "#59605d", 0.9);
   }
 
   const tx = 90 * TS - cam.x;

@@ -105,8 +105,6 @@ export function createSignalEngine(
   let flash = 0;
   let whisperT = 14;
   let fakeEyes: FakeEye[] = [];
-  let watcherGone = false;
-  let watcherSpotted = false;
   let isScanningNow = false;
   let isWalkingNow = false;
 
@@ -190,8 +188,6 @@ export function createSignalEngine(
     shake = 0;
     flash = 0;
     fakeEyes = [];
-    watcherGone = false;
-    watcherSpotted = false;
     cam.x = 0;
     cam.y = 80;
   };
@@ -366,12 +362,6 @@ export function createSignalEngine(
       die("Contaminated");
       return;
     }
-
-    if (!watcherGone && !watcherSpotted && P.x > 160) {
-      watcherSpotted = true;
-      sfx.outsideAlien();
-    }
-    if (!watcherGone && P.x > 380) watcherGone = true;
 
     inside = clamp(inside + (isIn ? dt : -dt) * 1.4, 0, 1);
     if (P.x > 76 * TS && !isIn) setHint("tower", "The signal came from inside the tower", 5);
@@ -757,7 +747,6 @@ export function createSignalEngine(
       shake,
       flash,
       fakeEyes,
-      watcherGone,
       distortion: distortion(),
       endCamX: endCamX(),
     }),
