@@ -547,12 +547,7 @@ function drawCaveWaterVirus(
   const virusY = waterBottomY - 30 + bob;
 
   glow(ctx, centerX, waterTopY - 4, 24, "220,75,60", 0.22);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(centerX - baseW / 2 - 4, waterTopY - 80, baseW + 8, 80 + TS);
-  ctx.clip();
   ctx.drawImage(virus, centerX - baseW / 2, virusY, baseW, baseH);
-  ctx.restore();
 
   for (let i = 0; i < 3; i++) {
     const s = seed * 7 + i;
@@ -754,11 +749,11 @@ function drawInside(rc: RenderContext) {
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       if (chAt(world.map, c, r) === "w") {
-        const wy = r * TS - cam.y + Math.sin(time * 2 + c) * 0.4;
+        const wy = r * TS - cam.y;
         const isSingleTile =
           chAt(world.map, c - 1, r) !== "w" && chAt(world.map, c + 1, r) !== "w";
         if (c % 3 === 1 || isSingleTile) {
-          drawCaveWaterVirus(ctx, assets.virus, c * TS + TS * 0.2 - cam.x, wy, time, c);
+          drawCaveWaterVirus(ctx, assets.caveVirus, c * TS + TS * 0.2 - cam.x, wy, time, c);
         }
       }
     }
@@ -792,16 +787,6 @@ function drawInside(rc: RenderContext) {
       if (hasCaveGround && c < 416 && (hasCaveRoof || r >= 10)) continue;
       if (solid(chAt(world.map, c, r))) {
         ctx.fillRect(c * TS - cam.x - 0.2, r * TS - cam.y - 0.2, TS + 0.4, TS + 0.4);
-      }
-    }
-  }
-
-  for (let r = r0; r <= r1; r++) {
-    for (let c = c0; c <= c1; c++) {
-      if (chAt(world.map, c, r) === "w") {
-        const wy = r * TS - cam.y + Math.sin(time * 2 + c) * 0.4;
-        ctx.fillStyle = "rgba(150,170,130,.12)";
-        ctx.fillRect(c * TS - cam.x, wy, TS, TS);
       }
     }
   }

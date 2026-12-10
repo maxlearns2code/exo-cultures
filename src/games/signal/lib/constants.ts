@@ -23,6 +23,7 @@ export const SIGNAL_ASSET_PATHS = {
   box: "/assets/signal/Box.png",
   boxOpen: "/assets/signal/Box_open.png",
   virus: "/assets/signal/Virus.png",
+  caveVirus: "/assets/signal/Cave_virus.png",
   building: "/assets/signal/Building.png",
   spaceship: "/assets/signal/Spaceship.png",
   flower: "/assets/signal/Flower_1.png",

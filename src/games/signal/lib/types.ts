@@ -162,6 +162,7 @@ export interface SignalAssets {
   box: HTMLImageElement;
   boxOpen: HTMLImageElement;
   virus: HTMLImageElement;
+  caveVirus: HTMLImageElement;
   building: HTMLImageElement;
   spaceship: HTMLImageElement;
   flower: HTMLImageElement;
