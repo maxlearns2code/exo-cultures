@@ -37,14 +37,7 @@ export const ArcadeAudio = {
     if (!ctx) return;
 
     const play = (buf: AudioBuffer) => {
-      if (buttonPressSource) {
-        try {
-          buttonPressSource.stop();
-        } catch {
-          // Ignore if already stopped
-        }
-        buttonPressSource = null;
-      }
+      ArcadeAudio.stopButtonPress();
       const src = ctx.createBufferSource();
       const gain = ctx.createGain();
       src.buffer = buf;

@@ -481,6 +481,19 @@ function drawOutsideSpaceship(
   ctx.restore();
 }
 
+function drawBoxSprite(
+  ctx: CanvasRenderingContext2D,
+  boxImg: HTMLImageElement,
+  centerX: number,
+  bottomY: number
+): boolean {
+  if (!boxImg.complete || boxImg.naturalWidth <= 0) return false;
+  const boxH = 14;
+  const boxW = boxH * (boxImg.naturalWidth / boxImg.naturalHeight);
+  ctx.drawImage(boxImg, centerX - boxW / 2, bottomY - boxH, boxW, boxH);
+  return true;
+}
+
 function drawOutsideVirus(
   ctx: CanvasRenderingContext2D,
   virus: HTMLImageElement,
@@ -664,11 +677,7 @@ function drawOutside(rc: RenderContext) {
     const x = l.x - cam.x;
     const y = l.y - cam.y;
     const boxImg = l.taken ? assets.boxOpen : assets.box;
-    if (boxImg.complete && boxImg.naturalWidth > 0) {
-      const boxH = 14;
-      const boxW = boxH * (boxImg.naturalWidth / boxImg.naturalHeight);
-      ctx.drawImage(boxImg, x - boxW / 2, y + 7 - boxH, boxW, boxH);
-    } else if (!l.taken) {
+    if (!drawBoxSprite(ctx, boxImg, x, y + 7) && !l.taken) {
       ctx.fillStyle = "#040505";
       ctx.beginPath();
       ctx.moveTo(x - 6, y + 5);
@@ -847,11 +856,7 @@ function drawInside(rc: RenderContext) {
     const ny = sy(n.y);
     glow(ctx, nx, ny - 4, n.on ? 28 : 10, "215,208,240", n.on ? 0.3 + 0.08 * Math.sin(time * 3) : 0.16);
     const boxImg = n.on ? assets.boxOpen : assets.box;
-    if (boxImg.complete && boxImg.naturalWidth > 0) {
-      const boxH = 14;
-      const boxW = boxH * (boxImg.naturalWidth / boxImg.naturalHeight);
-      ctx.drawImage(boxImg, nx - boxW / 2, ny + 2 - boxH, boxW, boxH);
-    } else {
+    if (!drawBoxSprite(ctx, boxImg, nx, ny + 2)) {
       ctx.fillStyle = n.on ? "#efeaff" : "#5d5870";
       ctx.fillRect(nx - 1.8, ny - 5, 3.6, 5);
     }
