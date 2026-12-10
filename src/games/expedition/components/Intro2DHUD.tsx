@@ -9,12 +9,14 @@ import intro2dContent from "../data/intro2dContent.json";
 
 const GAMEPAD_HINTS: ControlHintItem[] = [
   { keys: "Stick", label: "run" },
+  { keys: "A / B", label: "read" },
   { keys: "X / RB", label: "sprint" },
   { keys: "Select + Start", label: "exit" },
 ];
 
 const KEYBOARD_HINTS: ControlHintItem[] = [
   { keys: "A/D / ←→", label: "run" },
+  { keys: "E / Space", label: "read" },
   { keys: "Shift", label: "sprint" },
   { keys: "Esc", label: "exit" },
 ];
@@ -25,6 +27,7 @@ export interface Intro2DHUDProps {
   statusBanner: string;
   statusLines?: string[];
   nearBoard?: boolean;
+  boardOpen?: boolean;
   returnRemainingSec?: number;
   transitioning: boolean;
 }
@@ -35,6 +38,7 @@ export function Intro2DHUD({
   statusBanner,
   statusLines = [],
   nearBoard = false,
+  boardOpen = false,
   returnRemainingSec,
   transitioning,
 }: Intro2DHUDProps) {
@@ -91,7 +95,7 @@ export function Intro2DHUD({
       </div>
 
       {/* SYSTEM STATUS LINES (appear slowly line-by-line after landing, hidden when reading board) */}
-      {!nearBoard && (statusLines.length > 0 || statusBanner) && (
+      {!(nearBoard && boardOpen) && (statusLines.length > 0 || statusBanner) && (
         <div className="absolute top-24 sm:top-24 left-0 right-0 z-20 pointer-events-none flex flex-col items-center gap-1.5 px-4 text-center">
           {(statusLines.length > 0 ? statusLines : [statusBanner]).map((line) => (
             <div
@@ -104,8 +108,8 @@ export function Intro2DHUD({
         </div>
       )}
 
-      {/* WARNING BOARD POPUP ABOVE ASTRONAUT AT BUILDING ENTRANCE */}
-      {nearBoard && !transitioning && (
+      {/* WARNING BOARD POPUP ABOVE ASTRONAUT */}
+      {nearBoard && boardOpen && !transitioning && (
         <div className="absolute top-24 left-0 right-0 z-30 pointer-events-none flex justify-center px-4">
           <div className="max-w-md w-full p-3.5 bg-[#0a0c0c]/95 border-2 border-[#f59e0b]/85 shadow-[0_0_24px_rgba(245,158,11,0.2)] text-left">
             <p className="arcade-text text-[8px] text-[#f59e0b] mb-1.5 tracking-wider">
@@ -113,6 +117,9 @@ export function Intro2DHUD({
             </p>
             <p className="text-[11px] leading-relaxed text-[#e9ecea] whitespace-pre-line">
               {intro2dContent.warningBoard.body}
+            </p>
+            <p className="arcade-text text-[7px] text-[#f59e0b]/80 mt-2.5 tracking-wider">
+              {hasGamepad ? "[A / B] CLOSE" : "[E / SPACE] CLOSE"}
             </p>
           </div>
         </div>

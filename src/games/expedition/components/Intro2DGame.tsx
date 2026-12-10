@@ -5,6 +5,7 @@ import { ArcadeButton, PlayArrowIcon } from "@/components/atoms/Button";
 import { GameModal } from "./GameModal";
 import { Intro2DHUD } from "./Intro2DHUD";
 import { useArcadeInput, ArcadeInputs } from "@/hooks/useArcadeInput";
+import { useGamepadConnected } from "@/hooks/useGamepadConnected";
 import { useMenuNavigation } from "@/hooks/useMenuNavigation";
 import { VIRTUAL_HEIGHT } from "../lib/intro2d/constants";
 import { loadIntro2DAssets, renderIntro2D } from "../lib/intro2d/renderer";
@@ -51,6 +52,7 @@ export function Intro2DGame({
   );
   const [transitioning, setTransitioning] = useState<boolean>(false);
   const [nearBoard, setNearBoard] = useState<boolean>(false);
+  const [boardOpen, setBoardOpen] = useState<boolean>(false);
 
   const safeReturnToHub = useCallback(() => {
     onReturnToHub();
@@ -99,6 +101,9 @@ export function Intro2DGame({
   }, []);
 
   useArcadeInput(handleArcadeInput, safeReturnToHub);
+  const hasGamepad = useGamepadConnected();
+  const hasGamepadRef = useRef<boolean>(hasGamepad);
+  hasGamepadRef.current = hasGamepad;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -147,6 +152,8 @@ export function Intro2DGame({
     let uiTick = 0;
     let returnSec = mode === "return" ? initialRemainingSec ?? MAX_CAVE_SURVIVAL_SEC : MAX_CAVE_SURVIVAL_SEC;
     let expired = false;
+    let prevInteract = false;
+    let isBoardOpen = false;
 
     const frame = (now: number) => {
       animId = requestAnimationFrame(frame);
@@ -164,6 +171,10 @@ export function Intro2DGame({
 
       const arc = arcadeInputsRef.current;
       const touch = touchControlsRef.current;
+      const interactHeld = Boolean(keys.KeyE || keys.Space || keys.Enter || arc?.action1 || arc?.action2);
+      const interactJustPressed = interactHeld && !prevInteract;
+      prevInteract = interactHeld;
+
       const telemetry = stepIntro2D(
         state,
         assets,
@@ -171,7 +182,7 @@ export function Intro2DGame({
           moveLeft: Boolean(keys.KeyA || keys.ArrowLeft || arc?.left || touch.moveLeft),
           moveRight: Boolean(keys.KeyD || keys.ArrowRight || arc?.right || touch.moveRight),
           sprint: Boolean(keys.ShiftLeft || keys.ShiftRight || arc?.action3),
-          interact: Boolean(keys.KeyE || keys.Enter || arc?.action1),
+          interact: interactHeld,
         },
         dt,
         viewW,
@@ -189,6 +200,16 @@ export function Intro2DGame({
         },
         mode === "return"
       );
+
+      if (!telemetry.nearBoard) {
+        if (isBoardOpen) {
+          isBoardOpen = false;
+          setBoardOpen(false);
+        }
+      } else if (interactJustPressed && !enteredRef.current) {
+        isBoardOpen = !isBoardOpen;
+        setBoardOpen(isBoardOpen);
+      }
 
       uiTick++;
       if (uiTick % 5 === 0) {
@@ -211,7 +232,13 @@ export function Intro2DGame({
         }
       }
 
-      renderIntro2D(ctx, state, assets, viewW, enteredRef.current, viewH);
+      const boardPrompt =
+        telemetry.nearBoard && !isBoardOpen && !enteredRef.current
+          ? hasGamepadRef.current
+            ? "PRESS [A / B] TO READ"
+            : "PRESS [E / SPACE] TO READ"
+          : undefined;
+      renderIntro2D(ctx, state, assets, viewW, enteredRef.current, viewH, boardPrompt);
     };
 
     animId = requestAnimationFrame(frame);
@@ -264,6 +291,7 @@ export function Intro2DGame({
         statusBanner={statusBanner}
         statusLines={statusLines}
         nearBoard={nearBoard}
+        boardOpen={boardOpen}
         returnRemainingSec={returnRemainingSec}
         transitioning={transitioning}
       />

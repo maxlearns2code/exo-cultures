@@ -8,7 +8,7 @@ export const RAMP_END_X = 328;
 export const SHIP_DRAW_HEIGHT = 162;
 export const BUILDING_DRAW_HEIGHT = 408;
 export const WARNING_BOARD_SIZE = 62;
-export const WARNING_BOARD_OFFSET_X = -18;
+export const WARNING_BOARD_OFFSET_X = -220;
 export const WARNING_BOARD_TRIGGER_DIST = 76;
 
 export const INTRO_2D_ASSET_PATHS = {

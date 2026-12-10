@@ -72,13 +72,35 @@ function drawThrusterPlume(
 }
 
 /** Renders the parallax volcanic world, descending/landed spaceship, flower, explorer, and particles. */
+function drawBoardPrompt(ctx: CanvasRenderingContext2D, boardX: number, label: string) {
+  ctx.save();
+  ctx.font = '8px "Press Start 2P", ui-monospace, monospace';
+  const textW = ctx.measureText(label).width;
+  const padX = 8;
+  const boxW = Math.round(textW + padX * 2);
+  const boxH = 18;
+  const boxX = Math.round(boardX - boxW * 0.5);
+  const boxY = GROUND_Y - WARNING_BOARD_SIZE - boxH - 14;
+  ctx.fillStyle = "rgba(10, 12, 12, 0.94)";
+  ctx.fillRect(boxX, boxY, boxW, boxH);
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.9)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(boxX + 0.5, boxY + 0.5, boxW - 1, boxH - 1);
+  ctx.fillStyle = "#f59e0b";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, Math.round(boardX), Math.round(boxY + boxH * 0.5) + 1);
+  ctx.restore();
+}
+
 export function renderIntro2D(
   ctx: CanvasRenderingContext2D,
   state: Intro2DState,
   assets: Intro2DAssets,
   viewW: number,
   entered: boolean,
-  viewH = VIRTUAL_HEIGHT
+  viewH = VIRTUAL_HEIGHT,
+  boardPrompt?: string
 ) {
   const { shipW, shipH, bldgW, bldgH, buildingX, boardX, doorCenterX, doorCenterY } = getLandmarkMetrics(assets);
   const pulseBeacon = 0.55 + 0.45 * Math.sin(state.time * 3.1);
@@ -221,6 +243,9 @@ export function renderIntro2D(
       WARNING_BOARD_SIZE,
       WARNING_BOARD_SIZE
     );
+  }
+  if (boardPrompt) {
+    drawBoardPrompt(ctx, boardX, boardPrompt);
   }
 
   // 3d. Human Explorer Sprite (hidden inside cockpit until spaceship lands or after boarding to leave)
