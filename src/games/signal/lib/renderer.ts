@@ -843,9 +843,18 @@ function drawInside(rc: RenderContext) {
   }
 
   for (const n of world.nodes) {
-    glow(ctx, sx(n.x), sy(n.y - 4), n.on ? 28 : 10, "215,208,240", n.on ? 0.3 + 0.08 * Math.sin(time * 3) : 0.12);
-    ctx.fillStyle = n.on ? "#efeaff" : "#5d5870";
-    ctx.fillRect(sx(n.x) - 1.8, sy(n.y) - 5, 3.6, 5);
+    const nx = sx(n.x);
+    const ny = sy(n.y);
+    glow(ctx, nx, ny - 4, n.on ? 28 : 10, "215,208,240", n.on ? 0.3 + 0.08 * Math.sin(time * 3) : 0.16);
+    const boxImg = n.on ? assets.boxOpen : assets.box;
+    if (boxImg.complete && boxImg.naturalWidth > 0) {
+      const boxH = 14;
+      const boxW = boxH * (boxImg.naturalWidth / boxImg.naturalHeight);
+      ctx.drawImage(boxImg, nx - boxW / 2, ny + 2 - boxH, boxW, boxH);
+    } else {
+      ctx.fillStyle = n.on ? "#efeaff" : "#5d5870";
+      ctx.fillRect(nx - 1.8, ny - 5, 3.6, 5);
+    }
   }
 
   if (world.portal.open) {

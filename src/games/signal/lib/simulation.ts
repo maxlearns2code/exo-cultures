@@ -498,20 +498,37 @@ export function createSignalEngine(
       }
     }
 
+    const collectLog = (l: (typeof world.logs)[number]) => {
+      l.taken = true;
+      logsTaken++;
+      sfx.log();
+      const L = LOGS[l.id];
+      say(`REC 0${l.id + 1}  ·  ${L.who}  ·  DAY ${L.day}`, L.t, 5.5);
+      if (logsTaken === 3) setHint("eyes", "Your vision is getting worse", 4);
+    };
+
     for (const l of world.logs) {
-      if (!l.taken && Math.abs(P.x - l.x) < 10 && Math.abs(P.y - 7 - l.y) < 22) {
-        l.taken = true;
-        logsTaken++;
-        sfx.log();
-        const L = LOGS[l.id];
-        say(`REC 0${l.id + 1}  ·  ${L.who}  ·  DAY ${L.day}`, L.t, 5.5);
-        if (logsTaken === 3) setHint("eyes", "Your vision is getting worse", 4);
+      if (l.taken) continue;
+      if (l.x <= INSIDE_X) {
+        if (Math.abs(P.x - l.x) < 18 && Math.abs(P.y - 7 - l.y) < 24) {
+          setHint("box", "Press E / B to open", 3);
+        }
+      } else if (Math.abs(P.x - l.x) < 10 && Math.abs(P.y - 7 - l.y) < 22) {
+        collectLog(l);
       }
     }
 
     if (IN.use && !P.hidden) {
       let used = false;
+      for (const l of world.logs) {
+        if (!l.taken && l.x <= INSIDE_X && Math.abs(P.x - l.x) < 18 && Math.abs(P.y - 7 - l.y) < 24) {
+          used = true;
+          collectLog(l);
+          break;
+        }
+      }
       for (const l of world.levers) {
+        if (used) break;
         if (Math.abs(P.x - l.x) < 12 && Math.abs(P.y - l.y) < 16) {
           used = true;
           if (l.on) break;
@@ -534,7 +551,7 @@ export function createSignalEngine(
       }
       if (!used) {
         for (const n of world.nodes) {
-          if (Math.abs(P.x - n.x) < 12 && Math.abs(P.y - n.y) < 16) {
+          if (Math.abs(P.x - n.x) < 18 && Math.abs(P.y - n.y) < 18) {
             if (n.on) break;
             sfx.click();
             if (logsTaken < LOGS.length) {
