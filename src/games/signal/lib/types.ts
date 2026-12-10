@@ -165,6 +165,7 @@ export interface SignalAssets {
   building: HTMLImageElement;
   spaceship: HTMLImageElement;
   flower: HTMLImageElement;
+  alienRun: HTMLImageElement[];
 }
 
 export interface ForegroundMask {

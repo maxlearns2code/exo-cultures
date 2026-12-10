@@ -26,6 +26,12 @@ export const SIGNAL_ASSET_PATHS = {
   building: "/assets/signal/Building.png",
   spaceship: "/assets/signal/Spaceship.png",
   flower: "/assets/signal/Flower_1.png",
+  alienRun: [
+    "/assets/signal/alien/alien-run-1.png",
+    "/assets/signal/alien/alien-run-2.png",
+    "/assets/signal/alien/alien-run-3.png",
+    "/assets/signal/alien/alien-run-4.png",
+  ],
 } as const;
 
 export const SEQ_ORDER = ["x", "y", "z"] as const;

@@ -185,6 +185,29 @@ function drawTall(
   if (eyeA > 0) eyes(ctx, x + sway + dir * (lunge + 1.5), y - 25.4, 0.9, eyeA, 0.42);
 }
 
+function drawCaveAlien(
+  ctx: CanvasRenderingContext2D,
+  frames: HTMLImageElement[],
+  x: number,
+  y: number,
+  dir: number,
+  t: number,
+  alpha = 1
+): boolean {
+  const frame = frames[Math.floor(Math.max(0, t) * 7) % frames.length];
+  if (!frame || !frame.complete || frame.naturalWidth <= 0) return false;
+  const size = 30;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.translate(x, y);
+  // Sprite faces left by default; flip horizontally when moving right
+  ctx.scale(dir > 0 ? -1 : 1, 1);
+  // Feet sit around 76% of the 1000x1000 canvas height
+  ctx.drawImage(frame, -size * 0.5, -size * 0.76, size, size);
+  ctx.restore();
+  return true;
+}
+
 function drawChild(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -841,14 +864,21 @@ function drawInside(rc: RenderContext) {
   for (const e of world.enemies) {
     if (Math.abs(e.x - P.x) > 175) continue;
     const near = Math.hypot(e.x - P.x, e.y - P.y) < 44;
-    if (near) drawTall(ctx, sx(e.x), sy(e.y), e.dir, e.t, "#000", 0);
+    if (near) {
+      if (!drawCaveAlien(ctx, assets.alienRun, sx(e.x), sy(e.y), e.dir, e.t, 1)) {
+        drawTall(ctx, sx(e.x), sy(e.y), e.dir, e.t, "#000", 0);
+      }
+    }
     const blink = (time + e.blink) % 4 < 0.15;
-    if (!blink) eyes(ctx, sx(e.x) + e.dir * 1.6, sy(e.y) - 25.4, 0.9, e.alert > 0 ? 1 : 0.75, 0.45);
+    if (!blink) eyes(ctx, sx(e.x) + e.dir * 9, sy(e.y) - 11, 0.7, e.alert > 0 ? 1 : 0.75, 0.35);
   }
 
   if (world.chase.active) {
-    drawTall(ctx, sx(world.chase.x), sy(world.chase.y), 1, world.chase.t * 3, "#000", 1, 2.5 + Math.sin(world.chase.t * 9));
-    glow(ctx, sx(world.chase.x) + 3, sy(world.chase.y) - 25, 10, "255,255,255", 0.25);
+    if (!drawCaveAlien(ctx, assets.alienRun, sx(world.chase.x), sy(world.chase.y), 1, world.chase.t * 1.6, 1)) {
+      drawTall(ctx, sx(world.chase.x), sy(world.chase.y), 1, world.chase.t * 3, "#000", 1, 2.5 + Math.sin(world.chase.t * 9));
+    }
+    eyes(ctx, sx(world.chase.x) + 9, sy(world.chase.y) - 11, 0.75, 1, 0.38);
+    glow(ctx, sx(world.chase.x) + 9, sy(world.chase.y) - 11, 9, "255,255,255", 0.25);
   }
 
   for (const f of fakeEyes) {
@@ -868,12 +898,14 @@ function drawInside(rc: RenderContext) {
 
   if (world.scare.t >= 0) {
     const a = Math.max(0, 1 - world.scare.t / 0.55);
-    glow(ctx, sx(world.scare.x), sy(world.scare.y) - 14, 40, "255,255,255", 0.4 * a);
-    ctx.save();
-    ctx.translate(sx(world.scare.x), sy(world.scare.y));
-    ctx.scale(1.6, 1.6);
-    drawTall(ctx, 0, 0, -1, time * 6, `rgba(0,0,0,${a})`, a, 3);
-    ctx.restore();
+    const scx = sx(world.scare.x);
+    const scy = sy(world.scare.y);
+    glow(ctx, scx, scy - 11, 32, "255,255,255", 0.4 * a);
+    if (!drawCaveAlien(ctx, assets.alienRun, scx, scy, -1, 0, a)) {
+      drawTall(ctx, scx, scy, -1, 0, `rgba(0,0,0,${a})`, a, 0);
+    } else {
+      eyes(ctx, scx - 9, scy - 11, 0.75, a, 0.38);
+    }
   }
 }
 
