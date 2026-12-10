@@ -879,7 +879,7 @@ function drawInside(rc: RenderContext) {
     if (Math.abs(e.x - P.x) > 175) continue;
     const near = Math.hypot(e.x - P.x, e.y - P.y) < 44;
     if (near) {
-      if (!drawCaveAlien(ctx, assets.alienRun, sx(e.x), sy(e.y), e.dir, e.t, 1)) {
+      if (!drawCaveAlien(ctx, assets.alienWalk, sx(e.x), sy(e.y), e.dir, e.t, 1)) {
         drawTall(ctx, sx(e.x), sy(e.y), e.dir, e.t, "#000", 0);
       }
     }
@@ -915,7 +915,7 @@ function drawInside(rc: RenderContext) {
     const scx = sx(world.scare.x);
     const scy = sy(world.scare.y);
     glow(ctx, scx, scy - 11, 32, "255,255,255", 0.4 * a);
-    if (!drawCaveAlien(ctx, assets.alienRun, scx, scy, -1, 0, a)) {
+    if (!drawCaveAlien(ctx, assets.alienWalk, scx, scy, -1, 0, a)) {
       drawTall(ctx, scx, scy, -1, 0, `rgba(0,0,0,${a})`, a, 0);
     } else {
       eyes(ctx, scx - 9, scy - 11, 0.75, a, 0.38);

@@ -21,6 +21,7 @@ export function loadSignalAssets(): SignalAssets {
     spaceship: loadImg(SIGNAL_ASSET_PATHS.spaceship),
     flower: loadImg(SIGNAL_ASSET_PATHS.flower),
     alienRun: SIGNAL_ASSET_PATHS.alienRun.map(loadImg),
+    alienWalk: SIGNAL_ASSET_PATHS.alienWalk.map(loadImg),
   };
 }
 
