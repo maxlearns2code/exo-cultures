@@ -55,7 +55,6 @@ export interface RenderContext {
   fakeEyes: FakeEye[];
   distortion: number;
   endCamX: number;
-  caveRoofCanvas: HTMLCanvasElement | null;
 }
 
 function glow(
@@ -737,7 +736,7 @@ function drawPoints(
 }
 
 function drawInside(rc: RenderContext) {
-  const { ctx, P, cam, time, world, assets, lidar, distortion, pulseFx, fakeEyes, caveRoofCanvas } = rc;
+  const { ctx, P, cam, time, world, assets, lidar, distortion, pulseFx, fakeEyes } = rc;
   ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, VW, VH);
   const hx = P.x - cam.x;
@@ -775,13 +774,14 @@ function drawInside(rc: RenderContext) {
   }
 
   const hasCaveGround = assets.caveGround.complete && assets.caveGround.naturalWidth > 0;
-  if (hasCaveGround || caveRoofCanvas) {
+  const hasCaveRoof = assets.caveRoof.complete && assets.caveRoof.naturalWidth > 0;
+  if (hasCaveGround || hasCaveRoof) {
     const cg = getCaveGroundRect(cam.x, cam.y);
     if (hasCaveGround) {
       ctx.drawImage(assets.caveGround, cg.left, cg.top, cg.width, cg.height);
     }
-    if (caveRoofCanvas) {
-      ctx.drawImage(caveRoofCanvas, cg.left, -cam.y, cg.width, cg.height);
+    if (hasCaveRoof) {
+      ctx.drawImage(assets.caveRoof, cg.left, -cam.y, cg.width, cg.height);
     }
   }
 
@@ -789,7 +789,7 @@ function drawInside(rc: RenderContext) {
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       if (c < 90) continue;
-      if (hasCaveGround && c < 416 && (caveRoofCanvas || r >= 10)) continue;
+      if (hasCaveGround && c < 416 && (hasCaveRoof || r >= 10)) continue;
       if (solid(chAt(world.map, c, r))) {
         ctx.fillRect(c * TS - cam.x - 0.2, r * TS - cam.y - 0.2, TS + 0.4, TS + 0.4);
       }

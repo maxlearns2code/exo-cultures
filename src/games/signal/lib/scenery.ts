@@ -83,7 +83,7 @@ export function getCaveGroundRect(camX = 0, camY = 0) {
   };
 }
 
-export function buildCaveGroundMask(img: HTMLImageElement): ForegroundMask | null {
+function buildCaveMask(img: HTMLImageElement, offsetY = 0): ForegroundMask | null {
   if (!img.complete || img.naturalWidth <= 0) return null;
   const width = (MW - 90) * TS;
   const height = MH * TS;
@@ -94,7 +94,7 @@ export function buildCaveGroundMask(img: HTMLImageElement): ForegroundMask | nul
   const g = c.getContext("2d");
   if (!g) return null;
 
-  g.drawImage(img, 0, -1.5, width, height);
+  g.drawImage(img, 0, offsetY, width, height);
   const pixels = g.getImageData(0, 0, width, height).data;
   const data = new Uint8Array(width * height);
   for (let i = 0; i < width * height; i++) {
@@ -105,56 +105,19 @@ export function buildCaveGroundMask(img: HTMLImageElement): ForegroundMask | nul
   return { width, height, data };
 }
 
+export function buildCaveGroundMask(img: HTMLImageElement): ForegroundMask | null {
+  return buildCaveMask(img, -1.5);
+}
+
+export function buildCaveRoofMask(img: HTMLImageElement): ForegroundMask | null {
+  return buildCaveMask(img, 0);
+}
+
 export function isCaveGroundSolid(mask: ForegroundMask, x: number, y: number): boolean {
   const mx = Math.floor(x - 90 * TS);
   const my = Math.floor(y);
   if (mx < 0 || my < 0 || mx >= mask.width || my >= mask.height) return false;
   return mask.data[my * mask.width + mx] === 1;
-}
-
-export function buildCaveRoofData(
-  img: HTMLImageElement
-): { canvas: HTMLCanvasElement; mask: ForegroundMask } | null {
-  if (!img.complete || img.naturalWidth <= 0) return null;
-  const maskW = (MW - 90) * TS;
-  const maskH = MH * TS;
-  const scale = OS;
-  const width = maskW * scale;
-  const height = maskH * scale;
-
-  const c = document.createElement("canvas");
-  c.width = width;
-  c.height = height;
-  const g = c.getContext("2d");
-  if (!g) return null;
-
-  g.drawImage(img, 0, 0, width, height);
-  const imgData = g.getImageData(0, 0, width, height);
-  const pixels = imgData.data;
-  const data = new Uint8Array(maskW * maskH);
-
-  // Cave_roof.png has an opaque white background; convert luminance to smooth anti-aliased alpha
-  for (let y = 0; y < height; y++) {
-    const my = Math.floor(y / scale);
-    for (let x = 0; x < width; x++) {
-      const p = (y * width + x) * 4;
-      const luma = (pixels[p] + pixels[p + 1] + pixels[p + 2]) / 3;
-      if (pixels[p + 3] > 128 && luma < 250) {
-        if (luma < 190) {
-          data[my * maskW + Math.floor(x / scale)] = 1;
-        }
-        const alpha = luma <= 25 ? 255 : Math.round(((250 - luma) / 225) * 255);
-        pixels[p] = 0;
-        pixels[p + 1] = 0;
-        pixels[p + 2] = 0;
-        pixels[p + 3] = alpha;
-      } else {
-        pixels[p + 3] = 0;
-      }
-    }
-  }
-  g.putImageData(imgData, 0, 0);
-  return { canvas: c, mask: { width: maskW, height: maskH, data } };
 }
 
 function seeded(s: number) {

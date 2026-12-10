@@ -13,7 +13,7 @@ import {
 import type { RenderContext } from "./renderer";
 import {
   buildCaveGroundMask,
-  buildCaveRoofData,
+  buildCaveRoofMask,
   buildForegroundMask,
   isCaveGroundSolid,
   isForegroundSolid,
@@ -62,7 +62,7 @@ export function createSignalEngine(
 ): SignalEngine {
   let fgMask: ForegroundMask | null = buildForegroundMask(assets.foregroundWalking);
   let caveMask: ForegroundMask | null = buildCaveGroundMask(assets.caveGround);
-  let caveRoofData = buildCaveRoofData(assets.caveRoof);
+  let caveRoofMask: ForegroundMask | null = buildCaveRoofMask(assets.caveRoof);
 
   const lidar: LidarBuffer = {
     ptX: new Float32Array(MAXP),
@@ -190,8 +190,8 @@ export function createSignalEngine(
       caveMask = buildCaveGroundMask(assets.caveGround);
       snapCaveToMask();
     }
-    if (!caveRoofData && assets.caveRoof.complete && assets.caveRoof.naturalWidth > 0) {
-      caveRoofData = buildCaveRoofData(assets.caveRoof);
+    if (!caveRoofMask && assets.caveRoof.complete && assets.caveRoof.naturalWidth > 0) {
+      caveRoofMask = buildCaveRoofMask(assets.caveRoof);
     }
   };
 
@@ -404,7 +404,6 @@ export function createSignalEngine(
       P.vx = 0;
     }
 
-    const caveRoofMask = caveRoofData?.mask ?? null;
     P.vy = Math.min(420, P.vy + 620 * dt);
     movePlayerX(P, world, fgMask, P.x + P.vx * dt, caveMask, caveRoofMask);
     movePlayerY(P, world, fgMask, P.y + P.vy * dt, caveMask, caveRoofMask);
@@ -825,7 +824,6 @@ export function createSignalEngine(
       fakeEyes,
       distortion: distortion(),
       endCamX: endCamX(),
-      caveRoofCanvas: caveRoofData?.canvas ?? null,
     }),
     dispose: () => {
       for (const id of timers) clearTimeout(id);
