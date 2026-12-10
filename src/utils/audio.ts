@@ -22,6 +22,16 @@ function getAudioContext(): AudioContext | null {
 }
 
 export const ArcadeAudio = {
+  stopButtonPress() {
+    if (buttonPressSource) {
+      try {
+        buttonPressSource.stop();
+      } catch {
+        // Ignore if already stopped
+      }
+      buttonPressSource = null;
+    }
+  },
   playButtonPress() {
     const ctx = getAudioContext();
     if (!ctx) return;

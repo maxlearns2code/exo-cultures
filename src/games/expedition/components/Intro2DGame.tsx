@@ -53,7 +53,6 @@ export function Intro2DGame({
   const [nearBoard, setNearBoard] = useState<boolean>(false);
 
   const safeReturnToHub = useCallback(() => {
-    audioRef.current?.playButton();
     onReturnToHub();
   }, [onReturnToHub]);
 
@@ -79,7 +78,6 @@ export function Intro2DGame({
   }, []);
 
   const handleRestart = useCallback(() => {
-    audioRef.current?.playButton();
     if (onRestart) onRestart();
     else window.location.reload();
   }, [onRestart]);
@@ -89,6 +87,7 @@ export function Intro2DGame({
       enabled: abandonedPlanet,
       count: 2,
       initialIndex: 1,
+      silent: true,
       onSelect: (idx) => {
         if (idx === 0) safeReturnToHub();
         else handleRestart();

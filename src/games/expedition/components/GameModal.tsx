@@ -28,6 +28,7 @@ function MilestoneModal({ isOpen, onContinue, title, continueLabel, children }: 
     enabled: isOpen,
     count: 1,
     initialIndex: 0,
+    silent: true,
     onSelect: () => onContinue(),
   });
 
@@ -129,6 +130,7 @@ export function GameModal({
     enabled: Boolean(gameOver),
     count: 2,
     initialIndex: 1,
+    silent: true,
     onSelect: (idx) => {
       if (idx === 0) onReturnToHub();
       else onRestart();

@@ -82,7 +82,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
     if (typeof document !== "undefined" && document.exitPointerLock) {
       document.exitPointerLock();
     }
-    audioRef.current?.playButton();
     onReturnToHub();
   }, [onReturnToHub]);
 
@@ -569,7 +568,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
   }, []);
 
   const handleRestart = useCallback(() => {
-    audioRef.current?.playButton();
     if (onRestart) {
       onRestart();
     } else {
@@ -617,7 +615,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
         isLocked={isLocked}
         isMapOpen={isMapOpen}
         onToggleMap={() => {
-          audioRef.current?.playButton();
           setIsMapOpen((prev) => !prev);
         }}
         gameOver={gameOver}
@@ -632,7 +629,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       <DoorLockedModal
         isOpen={doorModalOpen && !gameOver}
         onContinue={() => {
-          audioRef.current?.playButton();
           doorModalOpenRef.current = false;
           setDoorModalOpen(false);
           canvasRef.current?.requestPointerLock?.();
@@ -642,7 +638,6 @@ export function Game({ onReturnToHub, onRestart, onExitToSurface }: GameProps) {
       <LockerOpenedModal
         isOpen={lockerModalOpen && !gameOver}
         onContinue={() => {
-          audioRef.current?.playButton();
           lockerModalOpenRef.current = false;
           setLockerModalOpen(false);
           canvasRef.current?.requestPointerLock?.();

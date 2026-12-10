@@ -6,6 +6,7 @@ interface UseMenuNavigationOptions {
   enabled: boolean;
   count: number;
   initialIndex?: number;
+  silent?: boolean;
   onSelect: (index: number) => void;
 }
 
@@ -17,6 +18,7 @@ export function useMenuNavigation({
   enabled,
   count,
   initialIndex = 0,
+  silent = false,
   onSelect,
 }: UseMenuNavigationOptions) {
   const [selectedIndex, setSelectedIndex] = useState(initialIndex);
@@ -41,7 +43,7 @@ export function useMenuNavigation({
         if (document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
         }
-        ArcadeAudio.playButtonPress();
+        if (!silent) ArcadeAudio.playButtonPress();
         setSelectedIndex((prev) => (prev - 1 + count) % count);
       } else if (e.code === "ArrowDown" || e.code === "ArrowRight") {
         e.preventDefault();
@@ -49,7 +51,7 @@ export function useMenuNavigation({
         if (document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
         }
-        ArcadeAudio.playButtonPress();
+        if (!silent) ArcadeAudio.playButtonPress();
         setSelectedIndex((prev) => (prev + 1) % count);
       } else if (
         !e.repeat &&
@@ -77,10 +79,10 @@ export function useMenuNavigation({
         const downNow = pad.down || pad.right;
         const selNow = pad.a;
         if (upNow && !prevPad.up) {
-          ArcadeAudio.playButtonPress();
+          if (!silent) ArcadeAudio.playButtonPress();
           setSelectedIndex((prev) => (prev - 1 + count) % count);
         } else if (downNow && !prevPad.down) {
-          ArcadeAudio.playButtonPress();
+          if (!silent) ArcadeAudio.playButtonPress();
           setSelectedIndex((prev) => (prev + 1) % count);
         } else if (selNow && !prevPad.select) {
           onSelectRef.current(selectedRef.current);
@@ -97,7 +99,7 @@ export function useMenuNavigation({
       cancelAnimationFrame(rafId);
       window.removeEventListener("keydown", handleKeyDown, true);
     };
-  }, [enabled, count]);
+  }, [enabled, count, silent]);
 
   return { selectedIndex, setSelectedIndex };
 }

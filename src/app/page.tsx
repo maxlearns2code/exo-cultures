@@ -37,7 +37,11 @@ export default function ArcadeLauncherHub() {
   }, []);
 
   const launchGame = useCallback((gameId: string) => {
-    ArcadeAudio.playButtonPress();
+    if (gameId === "expedition") {
+      ArcadeAudio.stopButtonPress();
+    } else {
+      ArcadeAudio.playButtonPress();
+    }
     setSessionKey((k) => k + 1);
     setActiveGameId(gameId);
   }, []);
