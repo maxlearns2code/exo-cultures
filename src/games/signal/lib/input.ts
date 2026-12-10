@@ -97,7 +97,7 @@ export function createSignalInputController(
       cur.left = pad.left;
       cur.right = pad.right;
       cur.down = pad.down;
-      cur.jump = pad.a || pad.up;
+      cur.jump = pad.a;
       cur.use = pad.b || pad.down;
       cur.scan = pad.x || pad.r2;
       cur.pulse = pad.y;
