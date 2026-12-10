@@ -418,7 +418,7 @@ export function createSignalEngine(
       return;
     }
 
-    inside = clamp(inside + (isIn ? dt : -dt) * 1.4, 0, 1);
+    inside = clamp(inside + (isIn ? dt : -dt) * 5, 0, 1);
     if (P.x > 76 * TS && !isIn) setHint("tower", "The signal came from inside the tower", 5);
     if (isIn) setHint("scan", "Hold F or the mouse to scan     Q to pulse     E to use", 8);
 

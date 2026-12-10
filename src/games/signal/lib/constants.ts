@@ -5,7 +5,7 @@ export const VH = 180;
 export const TS = 10;
 export const MW = 420;
 export const MH = 26;
-export const INSIDE_X = 87 * TS;
+export const INSIDE_X = 85.5 * TS;
 export const OS = 3;
 export const MAXP = 9000;
 
