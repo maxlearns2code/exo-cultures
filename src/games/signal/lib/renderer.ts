@@ -932,22 +932,16 @@ function drawInside(rc: RenderContext) {
     ctx.restore();
   }
 
-  {
+  if (world.portal.open) {
     const px = sx(world.portal.x);
     const py = sy(world.portal.y - 20);
-    const isOpen = world.portal.open;
-    const frameIndex = isOpen
-      ? Math.floor(Math.max(0, world.portal.t) * 12) % assets.portalFrames.length
-      : 0;
+    const frameIndex = Math.floor(Math.max(0, world.portal.t) * 12) % assets.portalFrames.length;
     const frame = assets.portalFrames[frameIndex];
     if (frame && frame.complete && frame.naturalWidth > 0) {
       const size = 54;
-      glow(ctx, px, py, isOpen ? 46 : 28, "140,130,245", isOpen ? 0.32 : 0.12);
-      ctx.save();
-      ctx.globalAlpha *= isOpen ? 1 : 0.28;
+      glow(ctx, px, py, 46, "140,130,245", 0.32);
       ctx.drawImage(frame, px - size * 0.5, py - size * 0.5, size, size);
-      ctx.restore();
-    } else if (isOpen) {
+    } else {
       glow(ctx, px, py, 50, "240,240,250", 0.4);
       ctx.strokeStyle = "rgba(255,255,255,.6)";
       ctx.lineWidth = 0.35;
