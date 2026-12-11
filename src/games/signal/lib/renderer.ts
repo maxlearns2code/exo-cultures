@@ -1029,16 +1029,10 @@ export function renderSignalFrame(rc: RenderContext): void {
     ctx.save();
     ctx.translate(VW / 2, 46);
     ctx.transform(1, 0, -0.22, 1, 0, 0);
-    drawText(ctx, "lost signal", -1.4, 1.2, 34, "#0b28d4", "center", 0.95, TITLE_FONT, 2);
-    drawText(ctx, "lost signal", 1.1, -0.9, 34, "#dc101c", "center", 0.92, TITLE_FONT, 2);
+    drawText(ctx, "Lost signal", 1.5, 1.5, 34, "#1d232e", "center", 1, TITLE_FONT, 2);
+    drawText(ctx, "Lost signal", 0, 0, 34, "#b3421a", "center", 1, TITLE_FONT, 2);
     ctx.restore();
-    drawText(ctx, "Chapter 1: Landing", VW / 2 - 4, 84, 7.5, "#eef0ee", "center", 0.95, SUB_FONT, 2.4);
-    if (Math.floor(time * 1.2) % 2 === 0) {
-      drawText(ctx, "PRESS ANY KEY", VW / 2, 130, 5.5, "#dfe3e1", "center", 1, MONO, 1.5);
-    }
-    if (!document.hasFocus()) {
-      drawText(ctx, "CLICK THE SCREEN FIRST", VW / 2, 146, 5, "#b9a684", "center", 1, MONO, 1);
-    }
+    drawText(ctx, "PRESS ANY BUTTON TO START", VW / 2, 136, 6.5, "#f2d4ae", "center", 1, SUB_FONT, 1.2);
     return;
   }
 

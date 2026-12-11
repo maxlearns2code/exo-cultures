@@ -10,8 +10,8 @@ export const OS = 3;
 export const MAXP = 9000;
 
 export const SERIF = 'Georgia, "Times New Roman", serif';
-export const TITLE_FONT = '"BytePolice", Georgia, "Times New Roman", serif';
-export const SUB_FONT = '"FutrFW", "Chakra Petch", sans-serif';
+export const TITLE_FONT = '"BytePoliceBlackItal", Georgia, "Times New Roman", serif';
+export const SUB_FONT = '"BytePoliceExpand", "Chakra Petch", sans-serif';
 export const MONO = 'ui-monospace, Menlo, Monaco, "Cascadia Mono", monospace';
 
 export const SIGNAL_ASSET_PATHS = {
