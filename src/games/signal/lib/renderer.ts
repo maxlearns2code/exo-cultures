@@ -474,26 +474,14 @@ function drawOutsideSpaceship(
   ctx: CanvasRenderingContext2D,
   spaceship: HTMLImageElement,
   camX: number,
-  camY: number,
-  playTime: number
+  camY: number
 ) {
   if (!spaceship.complete || spaceship.naturalWidth <= 0) return;
   const shipH = 98;
   const shipW = shipH * (spaceship.naturalWidth / spaceship.naturalHeight);
-  const targetX = 112 - camX - shipW * 0.5;
-  const targetY = 236 - camY - shipH;
-  const startY = -shipH - 20;
-  const landProgress = Math.min(1, Math.max(0, playTime) / 1.8);
-  const eased = 1 - Math.pow(1 - landProgress, 3);
-  const shipX = targetX - (1 - eased) * 105;
-  const shipY = startY + (targetY - startY) * eased;
-  const tilt = -0.1 * (1 - eased);
-
-  ctx.save();
-  ctx.translate(shipX + shipW * 0.5, shipY + shipH * 0.5);
-  ctx.rotate(tilt);
-  ctx.drawImage(spaceship, -shipW * 0.5, -shipH * 0.5, shipW, shipH);
-  ctx.restore();
+  const shipX = 112 - camX - shipW * 0.5;
+  const shipY = 236 - camY - shipH;
+  ctx.drawImage(spaceship, shipX, shipY, shipW, shipH);
 }
 
 function drawBoxSprite(
@@ -641,7 +629,7 @@ function drawOutside(rc: RenderContext) {
   if (assets.foregroundWalking.complete && assets.foregroundWalking.naturalWidth > 0) {
     const fg = getForegroundRect(assets.foregroundWalking, cam.y);
     if (state !== "title") {
-      drawOutsideSpaceship(ctx, assets.spaceship, cam.x, cam.y, playTime);
+      drawOutsideSpaceship(ctx, assets.spaceship, cam.x, cam.y);
     }
     drawOutsideVirus(ctx, assets.virus, cam.x, fg.top, fg.height, time, P.x, state);
     ctx.drawImage(assets.foregroundWalking, -cam.x, fg.top, fg.width, fg.height);
@@ -1152,9 +1140,8 @@ export function renderSignalFrame(rc: RenderContext): void {
     drawInside(rc);
     ctx.globalAlpha = 1;
   }
-  const isLanding = state === "play" && rc.playTime < 1.8;
-  if (!P.dead && !isLanding) {
-    const exitAlpha = state === "play" ? Math.min(1, (rc.playTime - 1.8) / 0.25) : 1;
+  if (!P.dead) {
+    const exitAlpha = state === "play" ? Math.min(1, rc.playTime / 0.25) : 1;
     const body = inside > 0.5 ? (P.hidden ? "#0a0c0c" : "#1c2120") : "#020303";
     drawMan(
       ctx,

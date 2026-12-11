@@ -215,8 +215,8 @@ export function createSignalEngine(
     snapSurfaceToFgMask();
     snapCaveToMask();
     P = {
-      x: 50,
-      y: 170,
+      x: 128,
+      y: 194,
       vx: 0,
       vy: 0,
       face: 1,
@@ -228,7 +228,7 @@ export function createSignalEngine(
       deadT: 0,
       hidden: null,
     };
-    respawn = { x: 50, y: 170 };
+    respawn = { x: 128, y: 194 };
     cont = 0;
     logsTaken = 0;
     seqIdx = 0;
@@ -378,13 +378,7 @@ export function createSignalEngine(
     }
 
     if (!P.hidden) {
-      if (playTime < 1.8) {
-        P.x = 124;
-        P.y = 194;
-        P.vx = 0;
-        P.vy = 0;
-        P.face = 1;
-      } else if (playTime < 3.1) {
+      if (playTime < 1.3) {
         P.vx = 30;
         P.face = 1;
       } else {
