@@ -770,7 +770,7 @@ function drawInside(rc: RenderContext) {
 
   const lightFade = clamp((P.x - 95 * TS) / (4 * TS), 0, 1);
   if (lightFade > 0) {
-    glow(ctx, hx, hy, 56, "130,138,135", (P.hidden ? 0.1 : 0.42) * lightFade);
+    glow(ctx, hx, hy, 22, "130,138,135", (P.hidden ? 0.05 : 0.16) * lightFade);
   }
   const c0 = Math.floor((P.x - 46) / TS);
   const c1 = Math.floor((P.x + 46) / TS);
@@ -852,12 +852,17 @@ function drawInside(rc: RenderContext) {
   const sy = (y: number) => y - cam.y;
 
   for (const h of world.hides) {
+    const dist = Math.hypot(h.x - P.x, h.y - P.y);
+    const alpha = clamp((42 - dist) / 14, 0, 1);
+    if (alpha <= 0) continue;
     const x = sx(h.x);
     const y = sy(h.y);
     if (x < -20 || x > VW + 20) continue;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
     if (assets.caveDoor.complete && assets.caveDoor.naturalWidth > 0) {
       const size = 24;
-      glow(ctx, x, y - 10, 14, "200,210,206", 0.14);
+      glow(ctx, x, y - 10, 12, "200,210,206", 0.12);
       ctx.drawImage(assets.caveDoor, x - size * 0.5, y - size * 0.924, size, size);
     } else {
       ctx.strokeStyle = "rgba(200,210,206,.18)";
@@ -869,6 +874,7 @@ function drawInside(rc: RenderContext) {
       ctx.lineTo(x + 5, y);
       ctx.stroke();
     }
+    ctx.restore();
   }
 
   for (const c of world.checkpoints) {
@@ -880,11 +886,16 @@ function drawInside(rc: RenderContext) {
   for (const l of world.logs) {
     if (l.x <= INSIDE_X) continue;
     const dist = Math.hypot(l.x - P.x, l.y - P.y);
-    const alpha = clamp((52 - dist) / 18, 0, 1);
+    const alpha = clamp((42 - dist) / 14, 0, 1);
     drawLogBox(ctx, assets, sx(l.x), sy(l.y), l.taken, l.id, time, alpha);
   }
 
   for (const l of world.levers) {
+    const dist = Math.hypot(l.x - P.x, l.y - P.y);
+    const alpha = clamp((42 - dist) / 14, 0, 1);
+    if (alpha <= 0) continue;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
     glow(ctx, sx(l.x), sy(l.y - 4), 8, l.on ? "200,230,210" : "230,205,160", 0.22);
     ctx.strokeStyle = l.on ? "#cfe8d6" : "#d8c6a4";
     ctx.lineWidth = 0.7;
@@ -892,11 +903,12 @@ function drawInside(rc: RenderContext) {
     ctx.moveTo(sx(l.x), sy(l.y));
     ctx.lineTo(sx(l.x) + (l.on ? 2 : -2), sy(l.y) - 6);
     ctx.stroke();
+    ctx.restore();
   }
 
   for (const n of world.nodes) {
     const dist = Math.hypot(n.x - P.x, n.y - P.y);
-    const alpha = clamp((52 - dist) / 18, 0, 1);
+    const alpha = clamp((42 - dist) / 14, 0, 1);
     if (alpha <= 0) continue;
     const nx = sx(n.x);
     const ny = sy(n.y);
