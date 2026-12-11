@@ -503,6 +503,36 @@ function drawBoxSprite(
   return true;
 }
 
+function drawLogBox(
+  ctx: CanvasRenderingContext2D,
+  assets: SignalAssets,
+  x: number,
+  y: number,
+  taken: boolean,
+  id: number,
+  time: number,
+  alpha = 1
+) {
+  if (alpha <= 0) return;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  if (!taken) {
+    const a = 0.5 + 0.5 * Math.sin(time * 3 + id);
+    glow(ctx, x, y, 14, "240,245,243", 0.16 + a * 0.2);
+  }
+  const boxImg = taken ? assets.boxOpen : assets.box;
+  if (!drawBoxSprite(ctx, boxImg, x, y + 7) && !taken) {
+    ctx.fillStyle = "#040505";
+    ctx.beginPath();
+    ctx.moveTo(x - 6, y + 5);
+    ctx.lineTo(x - 2, y - 1);
+    ctx.lineTo(x + 5, y + 1);
+    ctx.lineTo(x + 7, y + 5);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 function drawOutsideVirus(
   ctx: CanvasRenderingContext2D,
   virus: HTMLImageElement,
@@ -684,26 +714,7 @@ function drawOutside(rc: RenderContext) {
 
   for (const l of world.logs) {
     if (l.x > INSIDE_X) continue;
-    const x = l.x - cam.x;
-    const y = l.y - cam.y;
-    const boxImg = l.taken ? assets.boxOpen : assets.box;
-    if (!drawBoxSprite(ctx, boxImg, x, y + 7) && !l.taken) {
-      ctx.fillStyle = "#040505";
-      ctx.beginPath();
-      ctx.moveTo(x - 6, y + 5);
-      ctx.lineTo(x - 2, y - 1);
-      ctx.lineTo(x + 5, y + 1);
-      ctx.lineTo(x + 7, y + 5);
-      ctx.fill();
-    }
-    if (!l.taken) {
-      const a = 0.5 + 0.5 * Math.sin(time * 3);
-      glow(ctx, x, y, 14, "240,245,243", 0.2 + a * 0.25);
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.arc(x, y, 0.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    drawLogBox(ctx, assets, l.x - cam.x, l.y - cam.y, l.taken, l.id, time);
   }
 
   drawDust(ctx, cam.x, time);
@@ -867,13 +878,10 @@ function drawInside(rc: RenderContext) {
   }
 
   for (const l of world.logs) {
-    if (l.taken) continue;
-    const a = 0.5 + 0.5 * Math.sin(time * 3 + l.id);
-    glow(ctx, sx(l.x), sy(l.y), 13, "240,245,243", 0.16 + a * 0.22);
-    ctx.fillStyle = "#fff";
-    ctx.beginPath();
-    ctx.arc(sx(l.x), sy(l.y), 0.7, 0, Math.PI * 2);
-    ctx.fill();
+    if (l.x <= INSIDE_X) continue;
+    const dist = Math.hypot(l.x - P.x, l.y - P.y);
+    const alpha = clamp((52 - dist) / 18, 0, 1);
+    drawLogBox(ctx, assets, sx(l.x), sy(l.y), l.taken, l.id, time, alpha);
   }
 
   for (const l of world.levers) {
@@ -887,14 +895,20 @@ function drawInside(rc: RenderContext) {
   }
 
   for (const n of world.nodes) {
+    const dist = Math.hypot(n.x - P.x, n.y - P.y);
+    const alpha = clamp((52 - dist) / 18, 0, 1);
+    if (alpha <= 0) continue;
     const nx = sx(n.x);
     const ny = sy(n.y);
+    ctx.save();
+    ctx.globalAlpha *= alpha;
     glow(ctx, nx, ny - 4, n.on ? 28 : 10, "215,208,240", n.on ? 0.3 + 0.08 * Math.sin(time * 3) : 0.16);
     const boxImg = n.on ? assets.boxOpen : assets.box;
     if (!drawBoxSprite(ctx, boxImg, nx, ny + 2)) {
       ctx.fillStyle = n.on ? "#efeaff" : "#5d5870";
       ctx.fillRect(nx - 1.8, ny - 5, 3.6, 5);
     }
+    ctx.restore();
   }
 
   {
