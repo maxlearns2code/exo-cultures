@@ -373,7 +373,7 @@ export function createSignalEngine(
         P.x = h.x;
         P.vx = 0;
         IN.use = false;
-        setHint("hidden", "Hidden. Press E or move to leave", 3);
+        setHint("hidden", "Hidden. Press B or move to leave", 3);
       }
     }
 
@@ -420,7 +420,7 @@ export function createSignalEngine(
 
     inside = clamp(inside + (isIn ? dt : -dt) * 5, 0, 1);
     if (P.x > 76 * TS && !isIn) setHint("tower", "The signal came from inside the tower", 5);
-    if (isIn) setHint("scan", "Hold F or the mouse to scan     Q to pulse     E to use", 8);
+    if (isIn) setHint("scan", "Hold X to scan     Y to pulse     B to interact", 8);
 
     pulseCd -= dt;
     const eyeX = P.x;
@@ -510,7 +510,7 @@ export function createSignalEngine(
       if (l.taken) continue;
       if (l.x <= INSIDE_X) {
         if (Math.abs(P.x - l.x) < 18 && Math.abs(P.y - 7 - l.y) < 24) {
-          setHint("box", "Press E / B to open", 3);
+          setHint("box", "Press B to open", 3);
         }
       } else if (Math.abs(P.x - l.x) < 10 && Math.abs(P.y - 7 - l.y) < 22) {
         collectLog(l);
@@ -762,7 +762,7 @@ export function createSignalEngine(
             state = "play";
             stateT = 0;
             sfx.spaceship();
-            setHint("move", "A / D to move     W or Space to jump", 6);
+            setHint("move", "Joystick to move     A to jump", 6);
           }
         }
         return;

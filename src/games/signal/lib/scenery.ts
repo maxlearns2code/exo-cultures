@@ -25,6 +25,7 @@ export function loadSignalAssets(): SignalAssets {
     flower: loadImg(SIGNAL_ASSET_PATHS.flower),
     alienRun: SIGNAL_ASSET_PATHS.alienRun.map(loadImg),
     alienWalk: SIGNAL_ASSET_PATHS.alienWalk.map(loadImg),
+    portalFrames: SIGNAL_ASSET_PATHS.portalFrames.map(loadImg),
   };
 }
 

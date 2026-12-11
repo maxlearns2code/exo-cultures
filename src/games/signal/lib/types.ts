@@ -170,6 +170,7 @@ export interface SignalAssets {
   flower: HTMLImageElement;
   alienRun: HTMLImageElement[];
   alienWalk: HTMLImageElement[];
+  portalFrames: HTMLImageElement[];
 }
 
 export interface ForegroundMask {

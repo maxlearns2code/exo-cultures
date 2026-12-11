@@ -41,6 +41,10 @@ export const SIGNAL_ASSET_PATHS = {
     "/assets/signal/alien/alien-walk-3.png",
     "/assets/signal/alien/alien-walk-4.png",
   ],
+  portalFrames: Array.from(
+    { length: 24 },
+    (_, i) => `/assets/signal/Portal/portal-${String(i + 1).padStart(2, "0")}.png`
+  ),
 } as const;
 
 export const SEQ_ORDER = ["x", "y", "z"] as const;
