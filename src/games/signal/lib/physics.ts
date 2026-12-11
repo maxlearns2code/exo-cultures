@@ -50,10 +50,6 @@ export function castLidarRay(
       addLidarPoint(lidar, x, y, ch === "D" ? 1 : 0, time);
       return;
     }
-    if (ch === "w") {
-      addLidarPoint(lidar, x, y, 2, time);
-      return;
-    }
     if (ch === "v" && Math.random() < 0.008) {
       addLidarPoint(lidar, x, y, 3, time);
     }

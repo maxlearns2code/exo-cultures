@@ -777,14 +777,23 @@ function drawInside(rc: RenderContext) {
   const r0 = Math.floor((P.y - 56) / TS);
   const r1 = Math.floor((P.y + 36) / TS);
 
-  for (let r = r0; r <= r1; r++) {
-    for (let c = c0; c <= c1; c++) {
-      if (chAt(world.map, c, r) === "w") {
+  const vc0 = Math.max(90, Math.floor(cam.x / TS) - 2);
+  const vc1 = Math.min(world.map[0].length - 1, Math.ceil((cam.x + VW) / TS) + 2);
+  for (let r = 1; r < MH; r++) {
+    for (let c = vc0; c <= vc1; c++) {
+      if (chAt(world.map, c, r) === "w" && chAt(world.map, c, r - 1) !== "w") {
         const wy = r * TS - cam.y;
         const isSingleTile =
           chAt(world.map, c - 1, r) !== "w" && chAt(world.map, c + 1, r) !== "w";
         if (c % 3 === 1 || isSingleTile) {
-          drawCaveWaterVirus(ctx, assets.caveVirus, c * TS + TS * 0.2 - cam.x, wy, time, c);
+          const vx = c * TS + TS * 0.2;
+          const alpha = clamp((68 - Math.abs(vx - P.x)) / 22, 0, 1);
+          if (alpha > 0) {
+            ctx.save();
+            ctx.globalAlpha *= alpha;
+            drawCaveWaterVirus(ctx, assets.caveVirus, vx - cam.x, wy, time, c);
+            ctx.restore();
+          }
         }
       }
     }
