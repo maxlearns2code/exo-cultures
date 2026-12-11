@@ -824,14 +824,20 @@ function drawInside(rc: RenderContext) {
     const x = sx(h.x);
     const y = sy(h.y);
     if (x < -20 || x > VW + 20) continue;
-    ctx.strokeStyle = "rgba(200,210,206,.18)";
-    ctx.lineWidth = 0.4;
-    ctx.beginPath();
-    ctx.moveTo(x - 5, y);
-    ctx.lineTo(x - 5, y - 13);
-    ctx.quadraticCurveTo(x, y - 18, x + 5, y - 13);
-    ctx.lineTo(x + 5, y);
-    ctx.stroke();
+    if (assets.caveDoor.complete && assets.caveDoor.naturalWidth > 0) {
+      const size = 24;
+      glow(ctx, x, y - 10, 14, "200,210,206", 0.14);
+      ctx.drawImage(assets.caveDoor, x - size * 0.5, y - size * 0.924, size, size);
+    } else {
+      ctx.strokeStyle = "rgba(200,210,206,.18)";
+      ctx.lineWidth = 0.4;
+      ctx.beginPath();
+      ctx.moveTo(x - 5, y);
+      ctx.lineTo(x - 5, y - 13);
+      ctx.quadraticCurveTo(x, y - 18, x + 5, y - 13);
+      ctx.lineTo(x + 5, y);
+      ctx.stroke();
+    }
   }
 
   for (const c of world.checkpoints) {

@@ -21,6 +21,7 @@ export const SIGNAL_ASSET_PATHS = {
   caveGround: "/assets/signal/Cave_ground.png",
   caveRoof: "/assets/signal/Cave_roof.png",
   caveWall: "/assets/signal/Cave_wall.png",
+  caveDoor: "/assets/signal/Cave_Door.png",
   box: "/assets/signal/Box.png",
   boxOpen: "/assets/signal/Box_open.png",
   virus: "/assets/signal/Virus.png",
