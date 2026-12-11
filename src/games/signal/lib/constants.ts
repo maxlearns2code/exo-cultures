@@ -82,12 +82,25 @@ export const LOGS: LogData[] = [
   },
 ];
 
-export const INTRO: string[] = [
-  "INCOMING TRANSMISSION",
-  "EXPEDITION DAY 409",
-  '"...dad? if you can hear this... we\'re still here. please, come and get us—"',
-  "[ SIGNAL LOST ]",
+export interface IntroLine {
+  prefix?: string;
+  text: string;
+  kind: "system" | "quote" | "end";
+  delay: number;
+}
+
+export const INTRO_LINES: IntroLine[] = [
+  { prefix: "> ", text: "Incoming transmission...", kind: "system", delay: 0 },
+  { prefix: "> ", text: "Opening Voice Recording...", kind: "system", delay: 1.5 },
+  { prefix: "> ", text: "DAD? DAD, IF YOU CAN HEAR THIS,", kind: "quote", delay: 3.0 },
+  { text: "PLEASE COME FIND US. WE DON'T KNOW", kind: "quote", delay: 4.3 },
+  { text: "HOW MUCH LONGER WE CAN STAY HERE.", kind: "quote", delay: 5.6 },
+  { text: "EVERYTHING IS FALLING APART, AND WE", kind: "quote", delay: 6.9 },
+  { text: "DON'T KNOW WHO ELSE TO TRUST.", kind: "quote", delay: 8.2 },
+  { prefix: "> ", text: "Transmission LOst...", kind: "end", delay: 9.7 },
 ];
+
+export const INTRO_TOTAL_SEC = 11.2;
 
 export const ENDING: Array<[number, string]> = [
   [1.5, "Dad."],

@@ -1,4 +1,20 @@
-import { INSIDE_X, INTRO, LOGS, MAXP, MH, MONO, OS, PCA, SERIF, SUB_FONT, TITLE_FONT, TS, VH, VW } from "./constants";
+import {
+  INSIDE_X,
+  INTRO_LINES,
+  INTRO_TOTAL_SEC,
+  LOGS,
+  MAXP,
+  MH,
+  MONO,
+  OS,
+  PCA,
+  SERIF,
+  SUB_FONT,
+  TITLE_FONT,
+  TS,
+  VH,
+  VW,
+} from "./constants";
 import { getCaveGroundRect, getForegroundRect } from "./scenery";
 import type {
   EndingPlayerState,
@@ -1051,31 +1067,39 @@ export function renderSignalFrame(rc: RenderContext): void {
   }
 
   if (state === "intro") {
-    ctx.fillStyle = "#020303";
+    ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, VW, VH);
     ctx.restore();
-    drawGrain(rc, 0.1);
-    INTRO.forEach((line, i) => {
-      const t0 = i * 2.6;
-      const n = Math.floor(clamp((introT - t0) * 28, 0, line.length));
+    drawGrain(rc, 0.06);
+    const leftX = 76;
+    const quoteX = 92;
+    const introFont = '"BytePolice", ui-monospace, monospace';
+    const yPositions = [42, 60, 80, 90, 100, 110, 120, 138];
+
+    INTRO_LINES.forEach((line, i) => {
+      const y = yPositions[i] ?? 42 + i * 14;
+      const n = Math.floor(clamp((introT - line.delay) * 32, 0, line.text.length));
+      if (introT < line.delay) return;
+
+      if (line.prefix) {
+        drawText(ctx, line.prefix, leftX, y, line.kind === "quote" ? 6 : 7, "#cd8f2b", "left", 1, introFont, 0.5);
+      }
       if (n > 0) {
+        const isQuote = line.kind === "quote";
         drawText(
           ctx,
-          line.slice(0, n),
-          VW / 2,
-          48 + i * 18,
-          i === 2 ? 8.5 : 6,
-          i === 2 ? "#eef0ee" : i === 3 ? "#b9a684" : "#8f9794",
-          "center",
+          line.text.slice(0, n),
+          isQuote ? quoteX : leftX + 10,
+          y,
+          isQuote ? 5.6 : 7,
+          isQuote ? "#f2d4ae" : "#cd8f2b",
+          "left",
           1,
-          i === 2 ? SERIF : MONO,
-          i === 2 ? 0 : 1.2
+          introFont,
+          isQuote ? 0.5 : 0.6
         );
       }
     });
-    if (introT > INTRO.length * 2.6 + 1 && Math.floor(time * 1.2) % 2 === 0) {
-      drawText(ctx, "PRESS ANY KEY TO LAND", VW / 2, 150, 5.5, "#5f6664", "center", 1, MONO, 1.5);
-    }
     return;
   }
 

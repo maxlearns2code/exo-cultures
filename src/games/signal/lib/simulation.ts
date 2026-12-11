@@ -1,5 +1,5 @@
 import { SignalAudio } from "./audio";
-import { ENDING, INSIDE_X, INTRO, LOGS, MAXP, MH, MW, SEQ_ORDER, TS, VH, VW } from "./constants";
+import { ENDING, INSIDE_X, INTRO_TOTAL_SEC, LOGS, MAXP, MH, MW, SEQ_ORDER, TS, VH, VW } from "./constants";
 import type { SignalMouseState } from "./input";
 import {
   addLidarPoint,
@@ -753,16 +753,22 @@ export function createSignalEngine(
 
       if (state === "intro") {
         introT += dt;
-        const total = INTRO.length * 2.6 + 1;
+        const startLanding = () => {
+          resetGame();
+          state = "play";
+          stateT = 0;
+          sfx.spaceship();
+          setHint("move", "Joystick to move     A to jump", 6);
+        };
+        if (introT >= INTRO_TOTAL_SEC + 5) {
+          startLanding();
+          return;
+        }
         if (stateT > 0.4 && IN.anyKey) {
-          if (introT < total) {
-            introT = total;
+          if (introT < INTRO_TOTAL_SEC) {
+            introT = INTRO_TOTAL_SEC;
           } else {
-            resetGame();
-            state = "play";
-            stateT = 0;
-            sfx.spaceship();
-            setHint("move", "Joystick to move     A to jump", 6);
+            startLanding();
           }
         }
         return;
