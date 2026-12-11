@@ -149,7 +149,6 @@ export interface SceneryLayer {
 
 export interface SignalScenery {
   layers: SceneryLayer[];
-  endLayers: SceneryLayer[];
   grain: CanvasPattern | null;
 }
 
@@ -168,6 +167,9 @@ export interface SignalAssets {
   building: HTMLImageElement;
   spaceship: HTMLImageElement;
   flower: HTMLImageElement;
+  endingBackground: HTMLImageElement;
+  endingForeground: HTMLImageElement;
+  endingGrass: HTMLImageElement;
   alienRun: HTMLImageElement[];
   alienWalk: HTMLImageElement[];
   portalFrames: HTMLImageElement[];

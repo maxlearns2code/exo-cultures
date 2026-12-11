@@ -23,6 +23,9 @@ export function loadSignalAssets(): SignalAssets {
     building: loadImg(SIGNAL_ASSET_PATHS.building),
     spaceship: loadImg(SIGNAL_ASSET_PATHS.spaceship),
     flower: loadImg(SIGNAL_ASSET_PATHS.flower),
+    endingBackground: loadImg(SIGNAL_ASSET_PATHS.endingBackground),
+    endingForeground: loadImg(SIGNAL_ASSET_PATHS.endingForeground),
+    endingGrass: loadImg(SIGNAL_ASSET_PATHS.endingGrass),
     alienRun: SIGNAL_ASSET_PATHS.alienRun.map(loadImg),
     alienWalk: SIGNAL_ASSET_PATHS.alienWalk.map(loadImg),
     portalFrames: SIGNAL_ASSET_PATHS.portalFrames.map(loadImg),
@@ -34,6 +37,47 @@ export function getForegroundRect(img: HTMLImageElement, camY = 0) {
   const height = width * (img.naturalHeight / img.naturalWidth);
   const top = Math.round(20 * TS - height * 0.62) - camY;
   return { width, height, top };
+}
+
+export const ENDING_WORLD_W = 640;
+
+export function getEndingLayerRect(img: HTMLImageElement) {
+  const width = ENDING_WORLD_W;
+  const height = width * (img.naturalHeight / img.naturalWidth);
+  const top = VH - height;
+  return { width, height, top };
+}
+
+let cachedEndingGroundY: Float32Array | null = null;
+let cachedEndingGroundImg: HTMLImageElement | null = null;
+
+export function getEndingGroundY(img: HTMLImageElement, worldX: number): number {
+  if (!img.complete || img.naturalWidth <= 0) return 150;
+  if (!cachedEndingGroundY || cachedEndingGroundImg !== img) {
+    const { width, height, top } = getEndingLayerRect(img);
+    const c = document.createElement("canvas");
+    c.width = width;
+    c.height = VH;
+    const g = c.getContext("2d");
+    if (!g) return 150;
+    g.drawImage(img, 0, top, width, height);
+    const pixels = g.getImageData(0, 0, width, VH).data;
+    const ys = new Float32Array(width);
+    for (let x = 0; x < width; x++) {
+      let found = 150;
+      for (let y = 0; y < VH; y++) {
+        if (pixels[(y * width + x) * 4 + 3] > 128) {
+          found = y + 1;
+          break;
+        }
+      }
+      ys[x] = found;
+    }
+    cachedEndingGroundY = ys;
+    cachedEndingGroundImg = img;
+  }
+  const ix = Math.max(0, Math.min(cachedEndingGroundY.length - 1, Math.round(worldX)));
+  return cachedEndingGroundY[ix];
 }
 
 export function buildForegroundMask(img: HTMLImageElement): ForegroundMask | null {
@@ -297,33 +341,6 @@ export function buildScenery(ctx: CanvasRenderingContext2D): SignalScenery {
     },
   ];
 
-  const endLayers = [
-    {
-      c: makeLayer(900, {
-        count: 14,
-        hMax: 110,
-        col: "#b9beba",
-        base: 140,
-        thick: 2.4,
-        blur: 1.5,
-        even: true,
-      }),
-      par: 0.3,
-    },
-    {
-      c: makeLayer(1200, {
-        count: 9,
-        hMax: 160,
-        col: "#2a2e2c",
-        base: 158,
-        thick: 4.5,
-        blur: 0.3,
-        even: true,
-      }),
-      par: 0.7,
-    },
-  ];
-
   const n = document.createElement("canvas");
   n.width = n.height = 220;
   const ng = n.getContext("2d");
@@ -339,5 +356,5 @@ export function buildScenery(ctx: CanvasRenderingContext2D): SignalScenery {
     grain = ctx.createPattern(n, "repeat");
   }
 
-  return { layers, endLayers, grain };
+  return { layers, grain };
 }

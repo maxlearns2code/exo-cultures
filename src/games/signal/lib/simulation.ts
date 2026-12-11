@@ -747,7 +747,7 @@ export function createSignalEngine(
 
       if (state === "intro") {
         introT += dt;
-        const startLanding = () => {
+        const startPlay = () => {
           resetGame();
           state = "play";
           stateT = 0;
@@ -755,14 +755,14 @@ export function createSignalEngine(
           setHint("move", "Joystick to move     A to jump", 6);
         };
         if (introT >= INTRO_TOTAL_SEC + 5) {
-          startLanding();
+          startPlay();
           return;
         }
         if (stateT > 0.4 && IN.anyKey) {
           if (introT < INTRO_TOTAL_SEC) {
             introT = INTRO_TOTAL_SEC;
           } else {
-            startLanding();
+            startPlay();
           }
         }
         return;

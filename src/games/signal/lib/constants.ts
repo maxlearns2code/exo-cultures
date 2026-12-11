@@ -29,6 +29,9 @@ export const SIGNAL_ASSET_PATHS = {
   building: "/assets/signal/Building.png",
   spaceship: "/assets/signal/Spaceship.png",
   flower: "/assets/signal/Flower_1.png",
+  endingBackground: "/assets/signal/Ending scene/Ending_Scene_Background.png",
+  endingForeground: "/assets/signal/Ending scene/Ending scene_foreground.png",
+  endingGrass: "/assets/signal/Ending scene/Ending_scene_Grass.png",
   alienRun: [
     "/assets/signal/alien/alien-run-1.png",
     "/assets/signal/alien/alien-run-2.png",

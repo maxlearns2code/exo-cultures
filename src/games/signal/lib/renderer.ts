@@ -15,7 +15,13 @@ import {
   VH,
   VW,
 } from "./constants";
-import { getCaveGroundRect, getForegroundRect } from "./scenery";
+import {
+  ENDING_WORLD_W,
+  getCaveGroundRect,
+  getEndingGroundY,
+  getEndingLayerRect,
+  getForegroundRect,
+} from "./scenery";
 import type {
   EndingPlayerState,
   FakeEye,
@@ -578,19 +584,25 @@ function drawOutsideGrass(rc: RenderContext, inside: number) {
   ctx.restore();
 }
 
+function drawParallaxBackground(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  camX: number,
+  worldWidth: number
+): boolean {
+  if (!img.complete || img.naturalWidth <= 0) return false;
+  const bgW = Math.max(VW * 1.15, VH * (img.naturalWidth / img.naturalHeight));
+  const bgProgress = clamp(camX / Math.max(1, worldWidth - VW), 0, 1);
+  const bgX = -bgProgress * (bgW - VW);
+  ctx.drawImage(img, bgX, 0, bgW, VH);
+  return true;
+}
+
 function drawOutside(rc: RenderContext) {
   const { ctx, cam, time, world, scenery, assets, state, playTime, P } = rc;
   const yo = cam.y - 80;
 
-  if (assets.background.complete && assets.background.naturalWidth > 0) {
-    const bgW = Math.max(
-      VW * 1.15,
-      VH * (assets.background.naturalWidth / assets.background.naturalHeight)
-    );
-    const bgProgress = clamp(cam.x / Math.max(1, 90 * TS - VW), 0, 1);
-    const bgX = -bgProgress * (bgW - VW);
-    ctx.drawImage(assets.background, bgX, 0, bgW, VH);
-  } else {
+  if (!drawParallaxBackground(ctx, assets.background, cam.x, 90 * TS)) {
     drawSky(ctx, "#1c201f", "#7d8582", "#b4bab6");
     glow(ctx, 250 - cam.x * 0.02, 30, 140, "235,238,236", 0.45);
 
@@ -957,15 +969,19 @@ function drawInside(rc: RenderContext) {
 }
 
 function drawEnding(rc: RenderContext) {
-  const { ctx, endP, endT, time, scenery, lidar, endCamX } = rc;
+  const { ctx, endP, endT, time, assets, lidar, endCamX } = rc;
   if (!endP) return;
   const g = Math.max(0, endP.lock ? (endT - 2) / 10 : 0);
-  drawSky(ctx, "#cfd3d0", "#e6e8e5", "#f1f2f0");
-  drawLayer(ctx, scenery.endLayers[0], endCamX, 0);
-  drawFog(ctx, time, "255,255,255", 2, 0.35, 70);
-  drawLayer(ctx, scenery.endLayers[1], endCamX, 0);
-  ctx.fillStyle = "#121413";
-  ctx.fillRect(0, 150, VW, 40);
+
+  ctx.fillStyle = "#0d0f0e";
+  ctx.fillRect(0, 0, VW, VH);
+
+  drawParallaxBackground(ctx, assets.endingBackground, endCamX, ENDING_WORLD_W);
+
+  if (assets.endingForeground.complete && assets.endingForeground.naturalWidth > 0) {
+    const fg = getEndingLayerRect(assets.endingForeground);
+    ctx.drawImage(assets.endingForeground, -endCamX, fg.top, fg.width, fg.height);
+  }
 
   const tw = 600 - endCamX;
   for (const [i, off] of [
@@ -974,20 +990,28 @@ function drawEnding(rc: RenderContext) {
   ] as const) {
     const gx = g > 0.2 && Math.random() < g * 0.5 ? rnd(-4, 4) * g * 3 : 0;
     const bx = tw + off + gx;
+    const by = getEndingGroundY(assets.endingForeground, 600 + off);
     if (g > 0.3) {
       ctx.globalAlpha = 0.45;
-      drawChild(ctx, bx + g * 2, 150, i, "rgb(255,70,70)", g);
-      drawChild(ctx, bx - g * 2, 150, i, "rgb(70,255,200)", g);
+      drawChild(ctx, bx + g * 2, by, i, "rgb(255,70,70)", g);
+      drawChild(ctx, bx - g * 2, by, i, "rgb(70,255,200)", g);
       ctx.globalAlpha = 1;
     }
-    drawChild(ctx, bx, 150, i, "#0d0f0e", g);
+    drawChild(ctx, bx, by, i, "#0d0f0e", g);
     if (g > 0.4 && Math.random() < g * 0.3) {
       ctx.fillStyle = "rgba(140,190,140,.8)";
-      ctx.fillRect(bx - 7, 138 + ri(12), 14, 0.6);
+      ctx.fillRect(bx - 7, by - 12 + ri(12), 14, 0.6);
     }
   }
 
-  drawMan(ctx, endP.x - endCamX, 150, endP.face, endP.anim, "#0d0f0e", 1);
+  const py = getEndingGroundY(assets.endingForeground, endP.x);
+  drawMan(ctx, endP.x - endCamX, py, endP.face, endP.anim, "#0d0f0e", 1);
+
+  if (assets.endingGrass.complete && assets.endingGrass.naturalWidth > 0) {
+    const grass = getEndingLayerRect(assets.endingGrass);
+    ctx.drawImage(assets.endingGrass, -endCamX, grass.top, grass.width, grass.height);
+  }
+
   drawPoints(ctx, lidar, time, endCamX, 0, 3);
   drawVignette(ctx, 0.35, "120,125,122");
   if (g > 0) drawGlitch(rc, Math.min(3, g * 3));
