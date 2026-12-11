@@ -414,7 +414,6 @@ export function createSignalEngine(
 
     inside = clamp(inside + (isIn ? dt : -dt) * 5, 0, 1);
     if (P.x > 76 * TS && !isIn) setHint("tower", "The signal came from inside the tower", 5);
-    if (isIn) setHint("scan", "Hold X to scan     Y to pulse     B to interact", 8);
 
     pulseCd -= dt;
     const eyeX = P.x;
@@ -756,7 +755,6 @@ export function createSignalEngine(
           state = "play";
           stateT = 0;
           sfx.spaceship();
-          setHint("move", "Joystick to move     A to jump", 6);
         };
         if (introT >= INTRO_TOTAL_SEC + 5) {
           startPlay();
