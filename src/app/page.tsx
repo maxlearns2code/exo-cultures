@@ -185,7 +185,7 @@ export default function ArcadeLauncherHub() {
 
     const interval = setInterval(() => {
       const idleTime = Date.now() - lastEyeCatcherRef.current;
-      if (idleTime >= 10000) {
+      if (idleTime >= 60000) {
         triggerFX();
         lastEyeCatcherRef.current = Date.now();
       }

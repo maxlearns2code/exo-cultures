@@ -51,52 +51,52 @@ export function WelcomeHero({
       <h1 className="sr-only">LOST SIGNAL — Intergalactic Worlds Expo 2026</h1>
       <div className="flex flex-col items-center gap-10 md:gap-12 w-full max-w-md">
         {/* Game Launch Buttons + Concept Dossier */}
-        <nav
-          aria-label="Main menu"
-          className={`w-full max-w-[176px] flex flex-col gap-4 transition-transform duration-200 ${
-            isFlashing ? "scale-[1.6]" : "scale-100"
-          }`}
-        >
-          {menuItems.map((item, idx) => {
-            const isSelected = selectedIndex === idx;
-            return (
-              <button
-                key={item.key}
-                id={item.id}
-                type="button"
-                onClick={item.onClick}
-                onMouseEnter={() => setSelectedIndex(idx)}
-                onFocus={() => setSelectedIndex(idx)}
-                className="group relative w-full p-1.5 bg-transparent cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f2d4ae] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050606] active:translate-x-0.5 active:translate-y-0.5 transition-all"
-              >
-                <svg
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 w-full h-full"
+        {!isFlashing && (
+          <nav
+            aria-label="Main menu"
+            className="w-full max-w-[176px] flex flex-col gap-4"
+          >
+            {menuItems.map((item, idx) => {
+              const isSelected = selectedIndex === idx;
+              return (
+                <button
+                  key={item.key}
+                  id={item.id}
+                  type="button"
+                  onClick={item.onClick}
+                  onMouseEnter={() => setSelectedIndex(idx)}
+                  onFocus={() => setSelectedIndex(idx)}
+                  className="group relative w-full p-1.5 bg-transparent cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f2d4ae] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050606] active:translate-x-0.5 active:translate-y-0.5 transition-all"
                 >
-                  <rect
-                    x="1"
-                    y="1"
-                    width="calc(100% - 2px)"
-                    height="calc(100% - 2px)"
-                    fill="none"
-                    stroke="#b3421a"
-                    strokeWidth="1.5"
-                    strokeDasharray="10 8"
-                  />
-                </svg>
-                <span
-                  className={`relative block w-full py-4 byte-police-black-ital text-xs sm:text-sm tracking-widest uppercase transition-colors ${
-                    isSelected
-                      ? "bg-[#b3421a] text-[#f2d4ae]"
-                      : "bg-transparent text-[#b3421a] group-hover:bg-[#b3421a] group-hover:text-[#f2d4ae]"
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
+                  <svg
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 w-full h-full"
+                  >
+                    <rect
+                      x="1"
+                      y="1"
+                      width="calc(100% - 2px)"
+                      height="calc(100% - 2px)"
+                      fill="none"
+                      stroke="#b3421a"
+                      strokeWidth="1.5"
+                      strokeDasharray="10 8"
+                    />
+                  </svg>
+                  <span
+                    className={`relative block w-full py-4 byte-police-black-ital text-xs sm:text-sm tracking-widest uppercase transition-colors ${
+                      isSelected
+                        ? "bg-[#b3421a] text-[#f2d4ae]"
+                        : "bg-transparent text-[#b3421a] group-hover:bg-[#b3421a] group-hover:text-[#f2d4ae]"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
       </div>
     </div>
   );
