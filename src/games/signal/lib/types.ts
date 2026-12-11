@@ -159,6 +159,7 @@ export interface SignalAssets {
   foregroundGrass: HTMLImageElement;
   caveGround: HTMLImageElement;
   caveRoof: HTMLImageElement;
+  caveWall: HTMLImageElement;
   box: HTMLImageElement;
   boxOpen: HTMLImageElement;
   virus: HTMLImageElement;

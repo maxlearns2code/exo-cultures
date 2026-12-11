@@ -20,6 +20,7 @@ export const SIGNAL_ASSET_PATHS = {
   foregroundGrass: "/assets/signal/Foreground_grass.png",
   caveGround: "/assets/signal/Cave_ground.png",
   caveRoof: "/assets/signal/Cave_roof.png",
+  caveWall: "/assets/signal/Cave_wall.png",
   box: "/assets/signal/Box.png",
   boxOpen: "/assets/signal/Box_open.png",
   virus: "/assets/signal/Virus.png",

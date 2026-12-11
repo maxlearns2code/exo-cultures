@@ -14,6 +14,7 @@ export function loadSignalAssets(): SignalAssets {
     foregroundGrass: loadImg(SIGNAL_ASSET_PATHS.foregroundGrass),
     caveGround: loadImg(SIGNAL_ASSET_PATHS.caveGround),
     caveRoof: loadImg(SIGNAL_ASSET_PATHS.caveRoof),
+    caveWall: loadImg(SIGNAL_ASSET_PATHS.caveWall),
     box: loadImg(SIGNAL_ASSET_PATHS.box),
     boxOpen: loadImg(SIGNAL_ASSET_PATHS.boxOpen),
     virus: loadImg(SIGNAL_ASSET_PATHS.virus),

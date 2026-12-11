@@ -770,6 +770,7 @@ function drawInside(rc: RenderContext) {
 
   const hasCaveGround = assets.caveGround.complete && assets.caveGround.naturalWidth > 0;
   const hasCaveRoof = assets.caveRoof.complete && assets.caveRoof.naturalWidth > 0;
+  const hasCaveWall = assets.caveWall.complete && assets.caveWall.naturalWidth > 0;
   if (hasCaveGround || hasCaveRoof) {
     const cg = getCaveGroundRect(cam.x, cam.y);
     if (hasCaveGround) {
@@ -780,12 +781,35 @@ function drawInside(rc: RenderContext) {
     }
   }
 
+  const drawCaveWallAt = (tileX: number, y0: number, y1: number) => {
+    const topY = (y0 - 1) * TS - cam.y;
+    const botY = (y1 + 1) * TS - cam.y;
+    const wallH = botY - topY;
+    const wallW = wallH * (assets.caveWall.naturalWidth / assets.caveWall.naturalHeight);
+    const centerX = tileX * TS + TS * 0.5 - cam.x;
+    ctx.drawImage(assets.caveWall, centerX - wallW * 0.5, topY, wallW, wallH);
+  };
+
+  if (hasCaveWall) {
+    for (const d of world.doors) {
+      if (!d.open) drawCaveWallAt(d.x, d.y0, d.y1);
+    }
+    if (world.chase.done) {
+      drawCaveWallAt(world.chase.gate, 9, 17);
+    }
+  }
+
   ctx.fillStyle = "#000000";
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
       if (c < 90) continue;
+      const ch = chAt(world.map, c, r);
+      if (ch === "D" && !hasCaveWall) {
+        ctx.fillRect(c * TS - cam.x - 0.2, r * TS - cam.y - 0.2, TS + 0.4, TS + 0.4);
+        continue;
+      }
       if (hasCaveGround && c < 416 && (hasCaveRoof || r >= 10)) continue;
-      if (solid(chAt(world.map, c, r))) {
+      if (solid(ch)) {
         ctx.fillRect(c * TS - cam.x - 0.2, r * TS - cam.y - 0.2, TS + 0.4, TS + 0.4);
       }
     }
