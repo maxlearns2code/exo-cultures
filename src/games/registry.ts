@@ -6,7 +6,7 @@ export const GAMES: GameDefinition[] = [
   {
     id: "lost-signal",
     title: "LOST SIGNAL",
-    buttonLabel: "LOST SIGNAL",
+    buttonLabel: "PLAY",
     subtitle: "2D LiDAR & Stealth Horror",
     theme: "monochrome",
     component: SignalGame,

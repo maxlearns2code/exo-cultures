@@ -9,6 +9,14 @@
 }
 
 @font-face {
+  font-family: 'BytePoliceBlackItal';
+  src: url('/assets/Fonts/Signal/Main%20Font/byte_police/bytepoliceblackital.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'FutrFW';
   src: url('/assets/Fonts/Signal/Supplementary/FUTRFW.TTF') format('truetype');
   font-weight: normal;
@@ -99,6 +107,10 @@ body.arcade-cursor-hidden * {
 .arcade-text {
   font-family: 'Press Start 2P', monospace;
   letter-spacing: -0.05em;
+}
+
+.byte-police-black-ital {
+  font-family: 'BytePoliceBlackItal', monospace;
 }
 
 @keyframes slowTextReveal {
