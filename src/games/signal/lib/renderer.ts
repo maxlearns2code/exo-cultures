@@ -706,8 +706,12 @@ function drawOutside(rc: RenderContext) {
     }
   }
 
+  drawDust(ctx, cam.x, time);
+}
+
+function drawDust(ctx: CanvasRenderingContext2D, camX: number, time: number) {
   for (let i = 0; i < 50; i++) {
-    const sx = (((hash(i) * 900 - cam.x * 0.9 + time * (3 + hash(i + 3) * 5)) % 900) + 900) % 900 - 250;
+    const sx = (((hash(i) * 900 - camX * 0.9 + time * (3 + hash(i + 3) * 5)) % 900) + 900) % 900 - 250;
     const sy = (hash(i + 9) * VH + Math.sin(time * 0.7 + i) * 5 + VH) % VH;
     if (sx >= 0 && sx < VW) {
       ctx.fillStyle = `rgba(240,244,242,${(0.25 + hash(i + 4) * 0.4).toFixed(2)})`;
@@ -1012,6 +1016,7 @@ function drawEnding(rc: RenderContext) {
     ctx.drawImage(assets.endingGrass, -endCamX, grass.top, grass.width, grass.height);
   }
 
+  drawDust(ctx, endCamX, time);
   drawPoints(ctx, lidar, time, endCamX, 0, 3);
   drawVignette(ctx, 0.35, "120,125,122");
   if (g > 0) drawGlitch(rc, Math.min(3, g * 3));
