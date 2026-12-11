@@ -502,19 +502,23 @@ export function createSignalEngine(
 
     for (const l of world.logs) {
       if (l.taken) continue;
-      if (l.x <= INSIDE_X) {
-        if (Math.abs(P.x - l.x) < 18 && Math.abs(P.y - 7 - l.y) < 24) {
-          setHint("box", "Press B to open", 3);
-        }
-      } else if (Math.abs(P.x - l.x) < 10 && Math.abs(P.y - 7 - l.y) < 22) {
-        collectLog(l);
+      if (Math.abs(P.x - l.x) < 18 && Math.abs(P.y - 7 - l.y) < 24) {
+        setHint(`box-${l.id}`, "Press B to open", 3);
+      }
+    }
+
+    for (let i = 0; i < world.nodes.length; i++) {
+      const n = world.nodes[i];
+      if (n.on) continue;
+      if (Math.abs(P.x - n.x) < 18 && Math.abs(P.y - n.y) < 18) {
+        setHint(`node-${i}`, "Press B to open", 3);
       }
     }
 
     if (IN.use && !P.hidden) {
       let used = false;
       for (const l of world.logs) {
-        if (!l.taken && l.x <= INSIDE_X && Math.abs(P.x - l.x) < 18 && Math.abs(P.y - 7 - l.y) < 24) {
+        if (!l.taken && Math.abs(P.x - l.x) < 18 && Math.abs(P.y - 7 - l.y) < 24) {
           used = true;
           collectLog(l);
           break;
